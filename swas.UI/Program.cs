@@ -225,7 +225,7 @@ builder.Services.AddCors(options =>
     {
         var allowedOrigins = new[]
         {
-            "https://192.168.10.92",
+           
             "https://dgisapp.army.mil:55102"
         };
 

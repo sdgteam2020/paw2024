@@ -205,7 +205,7 @@ function PrintDiv() {
         popupWin.document.write(table_style);
         popupWin.document.write('</style>');
 
-    popupWin.document.write('<html><body onload="window.print()">' + divToPrint.innerHTML + '<div class="watermark">' + '@(TempData["ipadd"])' + " " + '</div></html>');
+    popupWin.document.write('<html><body >' + divToPrint.innerHTML + '<div class="watermark">' + '@(TempData["ipadd"])' + " " + '</div></html>');
 
     popupWin.document.close();
     }

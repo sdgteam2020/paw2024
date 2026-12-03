@@ -458,21 +458,7 @@ namespace swas.BAL.Repository
                                 });
                             }
 
-                            // Group approved counts by StatusId and StatusActionsMappingId as in your original logic
-                            //                       db.DTOApprovedCountlst = approvedList
-                            //.GroupBy(p => new
-                            //{
-                            //    p.StatusId,
-                            //    p.StatusActionsMappingId,
-                            //    p.Is_AI_ML
-                            //})
-                            //.Select(g => new DTOApprovedCount
-                            //{
-                            //    StatusId = g.Key.StatusId,
-                            //    StatusActionsMappingId = g.Key.StatusActionsMappingId,
-                            //    Is_AI_ML = g.Key.Is_AI_ML,
-                            //    Total = g.Sum(x => x.Total)
-                            //}).ToList();
+                           
                             db.DTOApprovedCountlst = approvedList;
                             // Move to 6th result set => BISAG-N count
                             await reader.NextResultAsync();

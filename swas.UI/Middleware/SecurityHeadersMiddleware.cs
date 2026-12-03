@@ -28,7 +28,7 @@ namespace swas.UI.NewFolder
 
                 var connectSrc =
                     "connect-src 'self' " +
-                    "https://192.168.10.92 " +
+                   
                     "https://dgisapp.army.mil:55102";
 
                 if (_env.IsDevelopment())

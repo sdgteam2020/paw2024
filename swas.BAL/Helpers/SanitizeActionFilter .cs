@@ -19,13 +19,12 @@ namespace swas.BAL.Helpers
 
         private sealed record Finding(string Field, string Reason);
 
-        private const RegexOptions Opts =
-            RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant;
+        private const RegexOptions Opts = RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant;
         private static readonly TimeSpan Timeout = TimeSpan.FromMilliseconds(100);
 
         private static Regex R(string pattern) => new(pattern, Opts, Timeout);
 
-        // (reason shown to user, pattern)
+        //(reason shown to user, pattern)
         private static readonly (string Reason, Regex Pattern)[] Rules =
         {
             ("script tag",                R(@"<\s*/?\s*script\b")),
@@ -150,9 +149,7 @@ namespace swas.BAL.Helpers
             }
         }
 
-        private static void Inspect(
-            object? value, string path, List<Finding> findings,
-            HashSet<object> visited, int depth)
+        private static void Inspect(object? value, string path, List<Finding> findings, HashSet<object> visited, int depth)
         {
             if (value == null || depth > MaxDepth || findings.Count >= MaxFindings)
                 return;

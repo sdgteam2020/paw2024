@@ -795,48 +795,60 @@ s.IsDashboard,
         {
             try
             {
-                if (string.IsNullOrEmpty(id))
+                if (string.IsNullOrWhiteSpace(id))
                 {
-                    return BadRequest("Invalid file request.");
+                    TempData["FailureMessage"] = "Invalid PDF request.";
+                    return RedirectToAction("NewProject", "Home");
                 }
 
-                // Allow only safe file name
+                // Accept only a file name, not a path, and only PDF files.
                 var safeFileName = Path.GetFileName(id);
 
-                var ip = _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                if (string.IsNullOrWhiteSpace(safeFileName) ||
+                    !string.Equals(Path.GetExtension(safeFileName), ".pdf",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    TempData["FailureMessage"] = "Invalid PDF request.";
+                    return RedirectToAction("NewProject", "Home");
+                }
 
                 var filePath = Path.Combine(_env.WebRootPath, "PDF", safeFileName);
 
                 if (!System.IO.File.Exists(filePath))
                 {
-                    return NotFound("File not found.");
+                    TempData["FailureMessage"] = "The requested PDF file was not found.";
+                    return RedirectToAction("NewProject", "Home");
                 }
 
-                filepathpdf = generate2(filePath, ip);
+                var ip = _httpContextAccessor.HttpContext?
+                    .Connection.RemoteIpAddress?.ToString();
+
+                var generatedPdfPath = generate2(filePath, ip);
+
+                if (string.IsNullOrWhiteSpace(generatedPdfPath))
+                {
+                    throw new InvalidOperationException("PDF generation returned no file path.");
+                }
 
                 aTimer = new System.Timers.Timer(60000);
                 aTimer.Elapsed += OnTimer;
                 aTimer.Enabled = true;
 
-                var downloadPath = Path.GetFileName(filepathpdf);
+                var downloadPath = Path.GetFileName(generatedPdfPath);
+                var downloadUrl = Url.Content($"~/Download/{downloadPath}.pdf");
 
-                return Redirect($"../../Download/{downloadPath}.pdf");
+                return Redirect(downloadUrl);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unhandled exception in WaterMark2.");
 
-                swas.BAL.Utility.Error.ExceptionHandle(
-                    "Unhandled exception occurred in HomeController.");
+                TempData["FailureMessage"] =
+                    "The PDF could not be opened. Please try again later.";
 
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Something went wrong. Please try again later."
-                });
+                return RedirectToAction("NewProject", "Home");
             }
         }
-
 
         public IActionResult WaterMark(string id)
         {

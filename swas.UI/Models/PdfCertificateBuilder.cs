@@ -314,10 +314,10 @@ namespace swas.UI.Models
                 .SetMargin(0)
                 .SetFixedPosition(textX, textY - 20, 150));
 
-            document.Add(new Paragraph(logins.Appontment?.ToString())
-                .SetFontSize(10)
-                .SetMargin(0)
-                .SetFixedPosition(textX, textY - 40, 150));
+            //document.Add(new Paragraph(logins.Appontment?.ToString())
+            //    .SetFontSize(10)
+            //    .SetMargin(0)
+            //    .SetFixedPosition(textX, textY - 40, 150));
 
             document.Add(new Paragraph(logins.UserName.Trim())
                 .SetFontSize(10)

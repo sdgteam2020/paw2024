@@ -1,12 +1,8 @@
 ﻿using System.Security.Cryptography;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Timers;
 using ASPNetCoreIdentityCustomFields.Data;
-using iText.Commons.Actions.Contexts;
-using iText.IO.Font;
 using iText.IO.Font.Constants;
-using iText.Kernel.Events;
 using iText.Kernel.Font;
 using iText.Kernel.Geom;
 using iText.Kernel.Pdf;
@@ -15,33 +11,27 @@ using iText.Kernel.Pdf.Canvas;
 using iText.Kernel.Pdf.Extgstate;
 using iText.Kernel.Pdf.Xobject;
 using iText.Layout;
-using iText.Layout.Element;
-using iText.Layout.Properties;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
+
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using swas.BAL.DTO;
 using swas.BAL.Helpers;
 using swas.BAL.Interfaces;
-using swas.BAL.Repository;  
+
 using swas.BAL.Utility;
 using swas.DAL;
 using swas.DAL.Models;
 using swas.UI.Helpers;
 
 using swas.UI.Models;
-using swas.UI.Services;
-using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 using static swas.DAL.Models.LegacyHistory;
-using static swas.UI.Helpers.Helper;
-using Document = iText.Layout.Document;
 using Path = System.IO.Path;
 
 namespace swas.UI.Controllers
@@ -234,14 +224,14 @@ namespace swas.UI.Controllers
                 var projectTypes = await _projectsRepository.GetProjectSearchTypesAsync();
 
                 var Projoptions = projectTypes
- .Select(x => new SelectListItem
- {
-     Text = x.ProjectSearchTypeName,
-     Value = x.ProjectSearchTypeId.ToString(),
-     Selected = x.ProjectSearchTypeCode == "ALL"
- })
- .ToList();
-
+                .Select(x => new SelectListItem
+                {
+                    Text = x.ProjectSearchTypeName,
+                    Value = x.ProjectSearchTypeId.ToString(),
+                    Selected = x.ProjectSearchTypeCode == "ALL"
+                })
+                .ToList();
+                
                 Projoptions.Insert(0, new SelectListItem
                 {
                     Text = "--Select--",
@@ -399,11 +389,7 @@ namespace swas.UI.Controllers
 
         [HttpPost]
         [RequestFormLimits(MultipartBodyLengthLimit = 83_886_080)]
-        public async Task<IActionResult> UploadMultiFile(
-            IFormFile uploadfile,
-            string Reamarks,
-            int PsmId,
-            int DocumentTypeId)
+        public async Task<IActionResult> UploadMultiFile( IFormFile uploadfile, string Reamarks,int PsmId,int DocumentTypeId)
         {
             // Guard: file must exist and be ≤ 10 MB
             if (uploadfile == null || uploadfile.Length == 0 || uploadfile.Length > 10 * 1024 * 1024)
@@ -526,9 +512,7 @@ namespace swas.UI.Controllers
                     {
                         success = false,
                         message = "Invalid submitted data.",
-                        errors = ModelState
-                            .Where(x => x.Value != null && x.Value.Errors.Count > 0)
-                            .ToDictionary(x => x.Key, x => x.Value!.Errors.Select(e => e.ErrorMessage).ToArray())
+                        errors = ModelState.Where(x => x.Value != null && x.Value.Errors.Count > 0).ToDictionary(x => x.Key, x => x.Value!.Errors.Select(e => e.ErrorMessage).ToArray())
                     });
                 }
 
@@ -1691,12 +1675,7 @@ namespace swas.UI.Controllers
 
         // ── Save attachment (reusable) ────────────────────────────────────────────
 
-        public async Task<IActionResult> SaveAttachmentAsync(
-            IFormFile attdata,
-            string remarks,
-            int psmid,
-            Login Logins,
-            DateTime? TimeStamp)
+        public async Task<IActionResult> SaveAttachmentAsync(IFormFile attdata,string remarks,int psmid, Login Logins,DateTime? TimeStamp)
         {
             const long MaxFileSizeBytes = 10 * 1024 * 1024;
 
@@ -2741,65 +2720,132 @@ namespace swas.UI.Controllers
         // IS-READ COMMENT
         // ═════════════════════════════════════════════════════════════════════════
 
+
         [HttpPost]
         public async Task<IActionResult> IsReadComment(string encrypted_payload)
         {
-            if (string.IsNullOrWhiteSpace(encrypted_payload))
-                return BadRequest(new { success = false, message = "Invalid request." });
-
-            int PsmId = 0;
-
-            var Logins = GetSessionLogin();
-            if (Logins == null) return Redirect("/Identity/Account/login");
-
-            var cryptoKey = Logins.CryptoKey;
-            if (string.IsNullOrWhiteSpace(cryptoKey))
-                return StatusCode(500, new { success = false, message = "Server configuration error." });
-
             try
             {
-                string decrypted = CryptoHelper.SafeDecrypt(encrypted_payload, cryptoKey);
-                if (string.IsNullOrWhiteSpace(decrypted))
-                    return BadRequest(new { success = false, message = "Invalid request data." });
+                if (string.IsNullOrWhiteSpace(encrypted_payload))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request."
+                    });
+                }
 
-                var obj = JsonConvert.DeserializeObject<dynamic>(decrypted.Trim('"'));
-                if (obj == null || !int.TryParse((string?)obj.PsmId, out PsmId))
-                    return BadRequest(new { success = false, message = "Invalid identifier." });
-            }
-            catch (CryptographicException)
-            {
-                return BadRequest(new { success = false, message = "Invalid encrypted data." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error in IsReadComment decryption");
-                return StatusCode(500, new { success = false, message = "Internal server error." });
-            }
+                var logins = GetSessionLogin();
 
-            try
-            {
-                var inboxComments = await _projectsRepository.GettXNByPsmIdAsync(PsmId);
+                if (logins == null)
+                {
+                    return Unauthorized(new
+                    {
+                        success = false,
+                        message = "Session expired. Please login again."
+                    });
+                }
+
+                var cryptoKey = logins.CryptoKey;
+
+                if (string.IsNullOrWhiteSpace(cryptoKey))
+                {
+                    _logger.LogError("CryptoKey is missing for IsReadComment.");
+
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Something went wrong. Please try again later."
+                    });
+                }
+
+                int psmId;
+
+                try
+                {
+                    string decrypted = CryptoHelper.SafeDecrypt(
+                        encrypted_payload, cryptoKey);
+
+                    if (string.IsNullOrWhiteSpace(decrypted))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid request data."
+                        });
+                    }
+
+                    var obj = JsonConvert.DeserializeObject<JObject>(
+                        decrypted.Trim('"'));
+
+                    if (obj == null ||
+                        !int.TryParse(
+                            obj["PsmId"]?.ToString(),
+                            out psmId) ||
+                        psmId <= 0)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid identifier."
+                        });
+                    }
+                }
+                catch (CryptographicException ex)
+                {
+                    _logger.LogWarning(
+                        ex, "Invalid encrypted payload in IsReadComment.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid encrypted data."
+                    });
+                }
+                catch (JsonException ex)
+                {
+                    _logger.LogWarning(
+                        ex, "Invalid JSON payload in IsReadComment.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                var inboxComments =
+                    await _projectsRepository.GettXNByPsmIdAsync(psmId);
+
                 if (inboxComments != null && !inboxComments.IsRead)
                 {
                     inboxComments.IsRead = true;
+
                     await _projectsRepository.UpdateTxnAsync(inboxComments);
                 }
 
-                int getunreadComments = _dbContext.ProjStakeHolderMov
-                    .Count(x => x.ToUnitId == Logins.unitid
-                             && x.IsRead == false
-                             && x.IsComment == true);
+                int unreadComments = await _dbContext.ProjStakeHolderMov
+                    .CountAsync(x =>
+                        x.ToUnitId == logins.unitid &&
+                        x.IsRead == false &&
+                        x.IsComment == true);
 
-                return Json(getunreadComments);
+                return Ok(unreadComments);
             }
             catch (Exception ex)
             {
-                var eventId = new EventId(DateTime.UtcNow.Ticks.GetHashCode(), "IsReadComment");
-                _logger.LogError(eventId, ex, "Unhandled error in ProjectsController.IsReadComment.");
-                Error.ExceptionHandle("Unhandled error in IsReadComment.");
-                return Json(new { success = false, message = "Something went wrong." });
+                _logger.LogError(
+                    ex,
+                    "Unhandled exception in ProjectsController.IsReadComment.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Something went wrong. Please try again later."
+                });
             }
         }
+
 
         // ═════════════════════════════════════════════════════════════════════════
         // SESSION / CALENDAR
