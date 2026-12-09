@@ -1122,8 +1122,12 @@ function GetAllComments(PsmId, projId) {
 
 
 function IsReadComment(ProjId, PsmId) {
+    const psmId = Number.parseInt(PsmId, 10);
+    if (!Number.isInteger(psmId) || psmId <= 0) {
+        return;
+    }
 
-    let userdata = { "ProjId": ProjId, "PsmId": PsmId };
+    let userdata = { "ProjId": ProjId, "PsmId": psmId };
     let encrypted_payload = encryptData(userdata);
     $.ajax({
         url: '/Projects/IsReadComment',

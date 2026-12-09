@@ -13,7 +13,12 @@
 
    
    
-    sessionStorage.setItem("spntabType", $("#spntabType").html());
+    const tabType = $("#spntabType").text().trim();
+    if (tabType) {
+        sessionStorage.setItem("spntabType", tabType);
+    } else {
+        sessionStorage.removeItem("spntabType");
+    }
 
     //GetAllComments2();
     getProjWiseStatus();

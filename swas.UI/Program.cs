@@ -288,6 +288,37 @@ builder.Logging.AddConsole();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+    {
+        var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+
+        if (exception != null)
+        {
+            app.Logger.LogError(exception,
+                "Unhandled exception while processing {Method} {Path}.",
+                context.Request.Method,
+                context.Request.Path);
+        }
+
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        context.Response.ContentType = "application/json";
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            success = false,
+            message = "An unexpected error occurred. Please try again later."
+        });
+    }));
+
+    app.UseHsts();
+}
+
 // ===============================
 // BLOCK DANGEROUS METHODS + REMOVE HEADERS
 // ===============================
@@ -321,31 +352,14 @@ app.Use(async (ctx, next) =>
 
     await next();
 });
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-}
-else
-{
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
-}
-
-// ===============================
-// ERROR / HSTS
-// ===============================
-app.UseExceptionHandler("/Home/Error");
-//app.UseHsts();
-
 //app.UseResponseCompression();
 
 // ===============================
 // HTTPS / STATIC FILES
 // ===============================
-app.UseStaticFiles();   
-app.UseHttpsRedirection();
-
 app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 
 app.UseCookiePolicy();

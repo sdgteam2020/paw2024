@@ -66,31 +66,11 @@ namespace swas.UI.Controllers
         private readonly LoginCryptoKeyService _loginCryptoKeyService;
 
         // ── Constructor ───────────────────────────────────────────────────────────
-        public ProjectsController(
-            IProjectsRepository projectsRepository,
-            IDdlRepository ddlRepository,
-            IProjStakeHolderMovRepository psmRepository,
-            IHttpContextAccessor httpContextAccessor,
-            IDdlRepository DDLRepository,
-            IAttHistoryRepository attHistoryRepository,
-            IWebHostEnvironment environment,
-            IProjStakeHolderMovRepository stkholdmove,
-            IDataProtectionProvider DataProtector,
-            IWebHostEnvironment _webHostEnvironment,
-            ICommentRepository commentRepository,
-            IActionsRepository actionsRepository,
-            IProjComments projComments,
-            IStkCommentRepository stkCommentRepository,
-            IProjStakeHolderMovRepository projStakeHolderMovRepository,
-            UserManager<ApplicationUser> userManager,
-            IUnitRepository unitRepository,
-            IConfiguration configuration,
-            ApplicationDbContext context,
-            ILogger<ProjectsController> logger,
-            ILegacyHistoryRepository legacyHistoryRepository,
-            IProjStakeHolderCcMovRepository projStakeHolderCcMovRepository,
-            IRemainder Remainder,
-            LoginCryptoKeyService loginCryptoKeyService)
+        public ProjectsController(IProjectsRepository projectsRepository,IDdlRepository ddlRepository,IProjStakeHolderMovRepository psmRepository,IHttpContextAccessor httpContextAccessor,IDdlRepository DDLRepository,
+            IAttHistoryRepository attHistoryRepository,IWebHostEnvironment environment,IProjStakeHolderMovRepository stkholdmove,IDataProtectionProvider DataProtector,IWebHostEnvironment _webHostEnvironment,
+            ICommentRepository commentRepository,IActionsRepository actionsRepository,IProjComments projComments,IStkCommentRepository stkCommentRepository,IProjStakeHolderMovRepository projStakeHolderMovRepository,
+            UserManager<ApplicationUser> userManager,IUnitRepository unitRepository,IConfiguration configuration,ApplicationDbContext context,ILogger<ProjectsController> logger, ILegacyHistoryRepository legacyHistoryRepository,
+            IProjStakeHolderCcMovRepository projStakeHolderCcMovRepository,IRemainder Remainder,LoginCryptoKeyService loginCryptoKeyService)
         {
             _projectsRepository = projectsRepository;
             _dlRepository = ddlRepository;
@@ -326,43 +306,47 @@ namespace swas.UI.Controllers
                 {
                     string decryptedValue = _dataProtector.Unprotect(id);
                     int ids = int.Parse(decryptedValue);
-                    tbl_Projects tbl_Projects = new tbl_Projects();
 
                     tbl_Projects proj = await _projectsRepository.GetProjectByPsmIdAsync(ids);
 
-                    ViewBag.issubmit = tbl_Projects?.IsSubmited == true;
-                    // ===============================
-                    // Safety: Handle null values
-                    // ===============================
-                    if (proj != null)
+                    if (proj == null)
                     {
-                        // These fields can be null for Proposal 7 & 8
-                        proj.Aim ??= string.Empty;
-                        proj.Scope ??= string.Empty;
-                        proj.Puropose ??= string.Empty;
-                        proj.ReqmtJustification ??= string.Empty;
-                        proj.DetlsofUserBase ??= string.Empty;
-                        proj.EnvisagedCost ??= string.Empty;
-                        proj.TechStackProposed ??= string.Empty;
-                        proj.NWBandWidthReqmt ??= string.Empty;
-                        proj.Detlsof_OS ??= string.Empty;
-                        proj.ProposedDB_Engine ??= string.Empty;
-                        proj.operation_system_hosting_env ??= string.Empty;
-                      
-                      
-                        proj.Technology_dependencies ??= string.Empty;
-                        proj.InitialRemark ??= string.Empty;
-                        proj.Background ??= string.Empty;
-                        proj.DecisionSoughtWayForward ??= string.Empty;
-                        proj.Sponsor ??= string.Empty;
-                        proj.ProjName ??= string.Empty;
-
-                        // Optional: Set a flag for JavaScript
-                        ViewBag.IsSpecialForm = (proj.ProposalId == 7 || proj.ProposalId == 8);
+                        TempData["FailureMessage"] = "Project not found.";
+                        return RedirectToAction("/Projects/Create"); // Change if your project-list action has another name.
                     }
 
+                    if (proj.IsProcess)
+                    {
+                        TempData["FailureMessage"] =
+                            "This project is currently being processed and cannot be edited.";
+
+                        return Redirect("/Projects/Create"); // Change if your project-list action has another name.
+                    }
+
+                    ViewBag.issubmit = proj.IsSubmited;
+
+                    proj.Aim ??= string.Empty;
+                    proj.Scope ??= string.Empty;
+                    proj.Puropose ??= string.Empty;
+                    proj.ReqmtJustification ??= string.Empty;
+                    proj.DetlsofUserBase ??= string.Empty;
+                    proj.EnvisagedCost ??= string.Empty;
+                    proj.TechStackProposed ??= string.Empty;
+                    proj.NWBandWidthReqmt ??= string.Empty;
+                    proj.Detlsof_OS ??= string.Empty;
+                    proj.ProposedDB_Engine ??= string.Empty;
+                    proj.operation_system_hosting_env ??= string.Empty;
+                    proj.Technology_dependencies ??= string.Empty;
+                    proj.InitialRemark ??= string.Empty;
+                    proj.Background ??= string.Empty;
+                    proj.DecisionSoughtWayForward ??= string.Empty;
+                    proj.Sponsor ??= string.Empty;
+                    proj.ProjName ??= string.Empty;
+
+                    ViewBag.IsSpecialForm = proj.ProposalId == 7 || proj.ProposalId == 8;
                     ViewBag.ProjectEncyId = id;
                     ViewBag.Projects = await _projectsRepository.GetMyProjects();
+
                     return View(proj);
                 }
 
@@ -458,6 +442,15 @@ namespace swas.UI.Controllers
                     if (existingProject == null)
                         return NotFound(new { success = false, message = "Project not found." });
 
+                    // Add the check here
+                    if (existingProject.IsProcess)
+                    {
+                        return Conflict(new
+                        {
+                            success = false,
+                            message = "This project is currently being processed and cannot be edited."
+                        });
+                    }
                     _dbContext.Entry(existingProject).State = EntityState.Detached;
 
                     Data.IsSubmited = existingProject.IsSubmited;
@@ -1345,10 +1338,7 @@ namespace swas.UI.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> FwdToProject(
-            [FromForm] tbl_ProjStakeHolderMov psmove,
-            [FromForm] string encryptedData,
-            [FromForm] string currentpsmid)
+        public async Task<IActionResult> FwdToProject([FromForm] tbl_ProjStakeHolderMov psmove,[FromForm] string encryptedData,[FromForm] string currentpsmid)
         {
             try
             {
@@ -1990,13 +1980,7 @@ namespace swas.UI.Controllers
 
         [HttpPost]
         [RequestFormLimits(MultipartBodyLengthLimit = 26_214_400)]
-        public async Task<IActionResult> SendCommentonProject(
-            IFormFile uploadfile,
-            string Comments,
-            string StkStatusId,
-            string ProjectId,
-            string psmid,
-            string CommentDate)
+        public async Task<IActionResult> SendCommentonProject(IFormFile uploadfile, string Comments,string StkStatusId, string ProjectId,string psmid,string CommentDate)
         {
             var Logins = GetSessionLogin();
             if (Logins == null)
@@ -2092,10 +2076,15 @@ namespace swas.UI.Controllers
 
         #region Project History
 
-           [HttpGet]
+        [HttpGet]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 
         public async Task<IActionResult> ProjHistory(string userid, int? dataProjId, int? dtaProjID, string? AttPath, int? psmid, string? Projpin, string? EncyID, EncryModel? encryModel, string Type)
         {
+            Response.Headers.CacheControl = "private, no-store, must-revalidate";
+            Response.Headers.Pragma = "no-cache";
+            Response.Headers.Expires = "0";
+
             
             try
             {
@@ -2814,15 +2803,10 @@ namespace swas.UI.Controllers
                     });
                 }
 
-                var inboxComments =
-                    await _projectsRepository.GettXNByPsmIdAsync(psmId);
-
-                if (inboxComments != null && !inboxComments.IsRead)
-                {
-                    inboxComments.IsRead = true;
-
-                    await _projectsRepository.UpdateTxnAsync(inboxComments);
-                }
+                await _dbContext.ProjStakeHolderMov
+                    .Where(x => x.PsmId == psmId && !x.IsRead)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(x => x.IsRead, true));
 
                 int unreadComments = await _dbContext.ProjStakeHolderMov
                     .CountAsync(x =>
@@ -2864,11 +2848,7 @@ namespace swas.UI.Controllers
 
         [HttpPost("Projects/LogDateApprovalWithRemarks")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> LogDateApproval(
-            int ProjId,
-            bool UserReq,
-            int actiontype,
-            string remarks)
+        public async Task<IActionResult> LogDateApproval(int ProjId,bool UserReq,int actiontype,string remarks)
         {
             var user = GetSessionLogin();
 
@@ -3230,11 +3210,7 @@ namespace swas.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateStkcomments(
-            int stkcommentid,
-            string comments,
-            int ddlstatus,
-            DateTime? CommentDateFwd)
+        public async Task<IActionResult> UpdateStkcomments(int stkcommentid,string comments, int ddlstatus,DateTime? CommentDateFwd)
         {
             if (stkcommentid <= 0)
                 return BadRequest("Invalid Comment ID");
@@ -3668,13 +3644,13 @@ namespace swas.UI.Controllers
 
 
         // NEW: Bulk "Not Applicable" endpoint
-        [HttpPost]
         //[Authorize(Policy = "StakeHolders")]
         /// <summary>
         /// Provides data for the SendBulkNotApplicable operation.
         /// <param name="items">The value used by the operation.</param>
         /// <returns>The result produced by the operation.</returns>
         /// </summary>
+        [HttpPost]
         public async Task<IActionResult> SendBulkNotApplicable([FromBody] List<NotApplicableItemDto> items)
         {
             if (items == null || items.Count == 0)

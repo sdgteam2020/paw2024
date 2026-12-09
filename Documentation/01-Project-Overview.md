@@ -2,7 +2,7 @@
 
 ## Purpose
 
-SWAS is an authenticated web application for managing software-whitelisting/project workflows. The implemented UI contains project creation and movement, stages/status/actions, stakeholder coordination, document and attachment handling, dashboards/reports, audit history, permissions, notifications, reminders, certificates, and chat features.
+PAW is an authenticated web application for managing software-whitelisting/project workflows. The implemented UI contains project creation and movement, stages/status/actions, stakeholder coordination, document and attachment handling, dashboards/reports, audit history, permissions, notifications, reminders, certificates, and chat features.
 
 The exact organizational meaning of every workflow state is not fully defined in the repository; the descriptions above are based on controller, view, model, and repository names.
 

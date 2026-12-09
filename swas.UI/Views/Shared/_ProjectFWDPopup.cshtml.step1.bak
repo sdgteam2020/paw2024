@@ -236,8 +236,11 @@
 	</div>
 </div>
 
-<script src="~/lib/pdfjs/pdf.js"></script>
-<script src="~/lib/pdfjs/pdf.worker.js"></script>
+<script type="module">
+	import * as pdfjsLib from "/lib/pdfjs/build/pdf.mjs";
+	window.pdfjsLib = pdfjsLib;
+	pdfjsLib.GlobalWorkerOptions.workerSrc = "/lib/pdfjs/build/pdf.worker.mjs";
+</script>
 <script src="~/DeveloperJs/FwdProject.js"></script> 
  <script src="~/DeveloperJs/AttHistory.js"></script>
 <script src="~/DeveloperJs/Mtable.js"></script>

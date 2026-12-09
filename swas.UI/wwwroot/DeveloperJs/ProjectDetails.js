@@ -42,7 +42,7 @@
             $("#completed").addClass("active-tab");
 
         }
-        sessionStorage.setItem("spntabType", null);
+        sessionStorage.removeItem("spntabType");
     }
 
 

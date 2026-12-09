@@ -58,7 +58,7 @@ Size       File
 7.59 MB    PDF/SOP on Whitelisitng of Appl Sw in IA dt 28 May 24.pdf
 4.32 MB    assets/images/icons/question-unscreen.gif
 4.00 MB    PDF/SOP on Whitelisting of Appl Sw in IA dt 19 Jul 2022.pdf
-3.10 MB    lib/pdfjs/pdf.worker.js
+3.10 MB    lib/pdfjs/build/pdf.worker.mjs
 2.23 MB    assets/images/icons/notification-unscreen.gif
 1.52 MB    font-awesome/js/all.js
 1.42 MB    assets/images/icons/hostory.gif
@@ -80,9 +80,9 @@ Views/Shared/_Layout.cshtml directly references approximately 6.52 MB uncompress
 
 The largest globally loaded assets are:
 
-  lib/pdfjs/pdf.worker.js                              3.10 MB
+	lib/pdfjs/build/pdf.worker.mjs                       3.10 MB
   assets/dataTable/js/vfs_fonts.js                     0.83 MB
-  lib/pdfjs/pdf.js                                     0.56 MB
+	lib/pdfjs/build/pdf.mjs                              0.56 MB
   assets/plugins/chartjs/chart.min.js                  0.22 MB
   assets/css/bootstrap.min.css                         0.26 MB
   assets/dataTable/css/bootstrap.css                   0.20 MB

@@ -1,5 +1,4 @@
-﻿/// <reference path="../lib/pdfjs/pdf.worker.js" />
-let TimeStampForcheckdate = new Date();
+﻿let TimeStampForcheckdate = new Date();
 $(document).ready(function () {
 
     $("#searchBox").select2({
@@ -453,7 +452,6 @@ function generateCertificate(substage, ddlaction, ddlRemarks, Projid) {
 // 🔹 CERTIFICATE RESPONSEE:
 // 🔹 CERTIFICATE RESPONSE
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = "/lib/pdfjs/pdf.worker.js";
 function handleCertificateResponse(response) {
     $('.uploadLoader').addClass('d-none');
 
@@ -498,7 +496,9 @@ async function renderPdfToCanvases(arrayBuffer) {
     const wrap = document.getElementById("pdfPagesWrap");
 
     try {
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const pdfjs = window.pdfjsLib ?? await import("/lib/pdfjs/build/pdf.mjs");
+        pdfjs.GlobalWorkerOptions.workerSrc = "/lib/pdfjs/build/pdf.worker.mjs";
+        const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
 
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
 

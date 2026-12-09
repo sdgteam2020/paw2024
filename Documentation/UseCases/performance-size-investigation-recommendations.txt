@@ -38,14 +38,14 @@ PROPOSED CHANGES AND ESTIMATED SAVINGS
 
 Current global references in _Layout.cshtml:
 
-  ~/lib/pdfjs/pdf.js
-  ~/lib/pdfjs/pdf.worker.js
+	~/lib/pdfjs/build/pdf.mjs
+  ~/lib/pdfjs/build/pdf.worker.mjs
 
 PDF.js is used by:
 
   DeveloperJs/FwdProject.js
 	- Uses pdfjsLib.
-	- Configures /lib/pdfjs/pdf.worker.js.
+	- Configures /lib/pdfjs/build/pdf.worker.mjs.
 	- Is loaded through _ProjectFWDPopup.cshtml.
 
   DeveloperJs/ProjectstckholdercommentforProjHistory.js
@@ -56,7 +56,7 @@ Recommendation:
 
   Remove PDF.js from the global layout only after moving its references to the PDF-dependent page or partial. Preserve execution order:
 
-	pdf.js
+	pdf.mjs
 	PDF-dependent application script
 	worker configuration/use
 
