@@ -517,7 +517,7 @@ function ProjectSubmited(thisdata) {
         type: 'POST',
         data: { "projid": $("#spanProjectId").html(), "type": 1, "Remarks": Remarks },
         success: function (response) {
-            console.log(response);
+           
             if (response.type == 404) {
                 Swal.fire({
                     position: "center",
@@ -540,6 +540,7 @@ function ProjectSubmited(thisdata) {
                 current_fs = $(thisdata).parent();
                 next_fs = $(thisdata).parent().next();
                 $("#progressbar li").eq($("fieldset").index(next_fs)).addClass("active");
+                updateButtonText();
                 next_fs.show();
                 current_fs.animate({ opacity: 0 }, {
                     step: function (now) {
@@ -1029,6 +1030,7 @@ if (result === -8) {
                 $("#spanCurrentPslmId").html(result.currentPslmId || 0);
                 const creatid = "PROJECT ID : " + projid;
                 $("#projectId").html(creatid);
+              
 
                 if (typeof AttechHistory === "function") {
                     AttechHistory();
@@ -1111,9 +1113,12 @@ function updateButtonText() {
     var isAIML = $("#Is_AI_ML").val();
 
     if (isAIML === "true") {
+
         $("#finalupload").val("Submit to HQ DGIS");
+        $("#aaprovingautho").text("HQ DGIS");
     } else {
         $("#finalupload").val("Submit to DDGIT");
+        $("#aaprovingautho").text("DDGIT");
     }
 }
 

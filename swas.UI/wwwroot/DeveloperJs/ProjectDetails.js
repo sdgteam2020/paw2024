@@ -1315,7 +1315,11 @@ function CloseProjectAgain(psmId, projId) {
     $.ajax({
         url: '/Projects/CloseProjectAgain',
         type: 'POST',
-        data: { psmId: psmId, projId: projId },
+        data: {
+            psmId: psmId,
+            projId: projId,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        },
 
         success: function (response) {
 
@@ -1337,7 +1341,11 @@ function SendForecloseToInbox(psmId, projId) {
     $.ajax({
         url: '/Projects/SendForecloseToInbox',
         type: 'POST',
-        data: { Psmid: psmId, ProjId: projId },
+        data: {
+            Psmid: psmId,
+            ProjId: projId,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        },
 
         success: function (response) {
 

@@ -843,8 +843,7 @@ s.IsDashboard,
             {
                 _logger.LogError(ex, "Unhandled exception in WaterMark2.");
 
-                TempData["FailureMessage"] =
-                    "The PDF could not be opened. Please try again later.";
+                TempData["FailureMessage"] ="The PDF could not be opened. Please try again later.";
 
                 return RedirectToAction("NewProject", "Home");
             }

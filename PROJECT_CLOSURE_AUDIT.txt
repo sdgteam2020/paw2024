@@ -1,0 +1,366 @@
+PROJECT CLOSURE / FORECLOSURE AUDIT
+Repository: E:\VersionControl\PAW2.0\ (swas.sln)
+Review date: 2026-12-09
+Review method: Read-only source and checked-in SQL/documentation review. No database connection, data-changing command, schema change, stored-procedure execution, or application-source modification was performed.
+Evidence convention: CONFIRMED means visible in checked-in source. REFERENCED means called or modeled but its definition/result contract is unavailable locally. NOT ESTABLISHED means the available source does not prove the behavior.
+
+1. REVIEW SCOPE AND DATE
+
+Reviewed projects and relevant artifacts:
+- swas.UI: ProjectsController, HomeController, Projects views, ProjectDetails.js, permission infrastructure, Program.cs, and data_swas_new.sql.
+- swas.BAL: IProjectsRepository, ProjectsRepository, dashboard/movement repositories, DTOs, and registered services.
+- swas.DAL: ApplicationDbContext, ProjectForeclose, tbl_ProjStakeHolderMov, tbl_Projects, status/action models, migration, and DTOForeClose.
+- Documentation/UseCases and Documentation/05-Database-Documentation.md, which document the same implementation and explicitly identify unavailable deployed procedure definitions.
+
+The review covered:
+- Present-closed and past-closed UI tabs and their actions.
+- GetForecloseitems, SendForecloseToInbox, and CloseProjectAgain.
+- EF Core transaction and entity writes.
+- Project movement, status/action mapping, history, documents, comments, approvals, notifications, reports, dashboard counts, and normal-list procedure calls.
+- Checked-in table/model definitions, migrations, stored-procedure references, and SQL text.
+
+Secrets were not copied into this report. Connection strings and sensitive configuration values were not inspected for reporting purposes.
+
+2. CLOSURE WORKFLOW SUMMARY
+
+The locally confirmed workflow is:
+1. An authenticated user reaches Projects/ProjDetails. The Foreclosed tab is rendered only when the current principal has the Permission claim ForeclosedPermission (swas.UI/Views/Projects/ProjDetails.cshtml:24-27, 78-84).
+2. The tab has Present Closed and Past Closed buttons (ProjDetails.cshtml:418-448).
+3. JavaScript requests type 1 for Present Closed and type 2 for Past Closed. The integer is encrypted in the browser and sent as Type to GET /Projects/GetForecloseitems (swas.UI/wwwroot/DeveloperJs/ProjectDetails.js:1133-1174).
+4. ProjectsController decrypts Type, parses an integer closetype, and calls IProjectsRepository.GetForecloseitems (swas.UI/Controllers/ProjectsController.cs:3421-3469).
+5. ProjectsRepository obtains the session unit ID and calls the stored procedure GetForeCloseitems with @StakeHolderId and @CloseType (swas.BAL/Repository/ProjectsRepository.cs:2101-2121).
+6. The result is a keyless DTO. The repository adds a protected project ID for the history link (ProjectsRepository.cs:2123-2126). The procedure result is displayed with project name, sponsor, approved-by, timestamp, stage, status, and an action (ProjectDetails.js:1175-1267).
+7. For unit ID 1 only, type 1 rows receive Open Project and type 2 rows receive Close Again. Other units receive informational text rather than an action (ProjectDetails.js:1192-1216).
+8. Open Project POSTs to /Projects/SendForecloseToInbox. Close Again POSTs to /Projects/CloseProjectAgain (ProjectDetails.js:1269-1369).
+9. Each repository method starts an EF transaction, selects the latest active/non-deleted movement for the supplied project, changes that movement's ForeClosed flag, updates or inserts the latest foreclosure row for the project, saves, and commits. Exceptions roll back (ProjectsRepository.cs:2139-2200 and 2201-2265).
+
+The source does not show a separate initial-close workflow. The only visible close mutation is CloseProjectAgain. It may be used for projects returned by the procedure as past closed, but the procedure's exact selection and type semantics require database verification.
+
+3. CLOSURE ELIGIBILITY CONDITIONS
+
+Confirmed conditions enforced by application code before the two closure mutations:
+- The ProjectsController has controller-level [Authorize] (swas.UI/Controllers/ProjectsController.cs:39-40).
+- SendForecloseToInbox and CloseProjectAgain do not have a visible action-level AuthorizePermission attribute or ValidateAntiForgeryToken attribute (ProjectsController.cs:3493-3522).
+- Repository selection requires at least one movement matching the project ID, IsActive = true, and IsDeleted = false; the latest PsmId is selected (ProjectsRepository.cs:2145-2155 and 2207-2218).
+- If no such movement exists, the method returns false.
+- The supplied Psmid/psmId is not used to select the movement. It is only written to the foreclosure row after the latest movement is selected.
+
+Not found in the closure methods:
+- No pending-task or outstanding-action count check.
+- No approval or previous-approval check.
+- No required-document check.
+- No payment, financial, or settlement check.
+- No complaint or stakeholder-comment check.
+- No whitelist/certificate check.
+- No project status, stage, completion-date, submission, process, or active-project eligibility check.
+- No check that the requested project ID and PSM ID belong together.
+- No check that the current unit is the permitted closure unit in the backend.
+- No check preventing closure of an already closed movement.
+
+Other lifecycle code does enforce documents at submission time: active DocumentTypes are compared to AttHistory before Projects.IsSubmited is set, as documented in Documentation/UseCases/Project-Lifecycle.md:24-35. That is a submission gate, not a closure gate. It is not called by either closure mutation.
+
+4. PAST-CLOSED PROJECT HANDLING
+
+UI behavior:
+- Present Closed calls GetCloseProjects(1); Past Closed calls GetCloseProjects(2) (ProjectDetails.js:1133-1143).
+- The response is stored in allClosedData and filtered by the project-type dropdown (ProjectDetails.js:1152-1169 and 1377-1410).
+- The table links project history using a protected project identifier and Type=XR12 (ProjectDetails.js:1223-1229).
+- Type 1/unit 1 displays Open Project. Type 2/unit 1 displays Close Again. Other units cannot initiate either action through the rendered UI (ProjectDetails.js:1192-1216).
+- The table displays approved-by and the procedure result timestamp as Closed On, but the source does not establish that the displayed values are read from tbl_project_foreclose or which procedure columns produce them.
+
+Backend behavior:
+- GetForecloseitems uses session unitid as @StakeHolderId and the caller-provided decrypted integer as @CloseType (ProjectsRepository.cs:2105-2119).
+- The stored procedure body is absent from the repository. Therefore the inclusion rules for present versus past closed, unit scoping, project-type filtering, joins, and whether active/opened/foreclosed flags are required are unverified.
+- Normal inbox and project-list paths call other database-defined procedures, including usp_GetActInbox and GetMyProjects/GetMyProjects_Dapper (ProjectsRepository.cs:861-930 and 1191-1208). Their closure exclusions are not visible locally.
+
+Reopen behavior:
+- SendForecloseToInbox changes the latest active movement ForeClosed to false and marks the latest foreclosure row IsPresentClosed=false, IsOpened=true, OpenedDate=DateTime.Now (ProjectsRepository.cs:2145-2185).
+- It does not update Projects.IsActive, Projects.IsProcess, Projects.IsSubmited, CurrentPslmId, status mappings, or any separate inbox flag in the visible method.
+- The method can update a foreclosure row selected by Projid while replacing its Psmid with the request value.
+
+5. CURRENT CLOSURE PROCESSING
+
+The application representation of currently closed/foreclosed work is two-part:
+A. The latest active movement row has ForeClosed=true in the movement model tbl_ProjStakeHolderMov.ForeClosed (swas.DAL/Models/tbl_ProjStakeHolderMov.cs:8-63).
+B. A row in ProjectForeclose maps to tbl_project_foreclose and has IsPresentClosed=true, IsOpened=false, Psmid, Projid, and ClosedDate (swas.DAL/Models/ProjectForeclose.cs:11-34; ProjectsRepository.cs:2220-2249).
+
+CloseProjectAgain details:
+- Inputs: psmId and projId from the POST body (ProjectsController.cs:3519-3529; ProjectDetails.js:1292-1318).
+- Read: latest active/non-deleted ProjStakeHolderMov by ProjId ordered descending PsmId.
+- Change: movement.ForeClosed=true.
+- Read: latest ProjectForeclose row by Projid ordered descending ForecloseId.
+- Update path: Psmid=request psmId, IsPresentClosed=true, IsOpened=false, ClosedDate=DateTime.Now.
+- Insert path: Psmid, Projid, IsPresentClosed=true, IsOpened=false, ClosedDate=DateTime.Now.
+- Save/transaction: EF SaveChangesAsync and transaction commit; exception rollback.
+- ClosedByUserId is defined as a required-looking int property in the model but is not assigned in either close or reopen method. The actual database default/constraint behavior is unknown.
+
+There is no visible closure queue, asynchronous worker, scheduled closure job, or state machine processing after the repository transaction. The timer code found in HomeController and DocumentsController is for temporary generated PDF deletion, not project closure.
+
+6. APPLICATION CODE AND DATA FLOW
+
+UI and request data:
+- View permission check: User.HasClaim("Permission", "ForeclosedPermission") (ProjDetails.cshtml:24-27, 78-84).
+- Type request: browser encrypts 1 or 2 using encryptData and sends it as Type (ProjectDetails.js:1152-1162).
+- Mutation request: browser sends psmId/projId or Psmid/ProjId as ordinary POST form values without an anti-forgery token (ProjectDetails.js:1313-1340).
+- Confirmation dialogs are client-side only and are not security controls (ProjectDetails.js:1275-1307).
+
+Controller:
+- GET /Projects/GetForecloseitems validates the session, decrypts Type, requires an integer, and delegates to the repository (ProjectsController.cs:3421-3491).
+- POST /Projects/SendForecloseToInbox delegates the two integer values directly and returns a JSON success flag (ProjectsController.cs:3493-3517).
+- POST /Projects/CloseProjectAgain delegates the two integer values directly and returns a JSON success flag (ProjectsController.cs:3519-3531).
+- Controller-level authentication is confirmed. Endpoint-level closure permission, unit authorization, ownership validation, anti-forgery protection, and input relationship validation are not confirmed and appear absent in the shown actions.
+
+Repository and models:
+- IProjectsRepository declares GetForecloseitems, SendForecloseToInbox, and CloseProjectAgain (swas.BAL/Interfaces/IProjectsRepository.cs:76-79).
+- ApplicationDbContext exposes keyless DTOForeClose and ProjectForecloses DbSets (swas.DAL/ApplicationDbContext.cs:57-74, 124-125).
+- DTOForeClose fields include projid, PsmId, project name, sponsor, approved-by, process/submission/comment/completion flags, timestamp, stage, status, and action (swas.DAL/Mapper/DTOForeClose.cs:10-42). The result-column mapping is not locally defined because it comes from the stored procedure.
+- ProjectForeclose fields are ForecloseId, Psmid, Projid, ClosedByUserId, ClosedDate, IsPresentClosed, IsOpened, and OpenedDate (ProjectForeclose.cs:11-34).
+- tbl_Projects contains lifecycle fields such as CurrentPslmId, InitiatedDate, CompletionDate, IsActive, IsDeleted, IsProcess, and IsSubmited (swas.DAL/Models/tbl_Projects.cs:35-94). The closure methods do not write them.
+- Movement status and stage are represented through StatusActionsMappingId, TrnStatusActionsMapping, tbl_mStatus, tbl_mStages, and actions. CloseProjectAgain does not change StatusActionsMappingId or related status/action rows.
+
+Related read/write flows:
+- Project history is loaded by GetProjectHistoryByID_Dapper and displayed by ProjHistory; the procedure definition is unavailable (ProjectsRepository.cs:1307-1356 and Views/Projects/ProjHistory.cshtml:24-37).
+- Dashboard counts and charts use dbo.usp_DashboardCount and dbo.usp_DashboardChartSummary. They read status/stage/action/count result sets, but their definitions are unavailable and no local closure join is shown (ProjStakeHolderMovRepository.cs:361-625).
+- Normal inbox uses usp_GetActInbox with @UnitId and expects status, stage, action, read/process, and timestamp columns (ProjectsRepository.cs:861-930). Its foreclosure filtering is unknown.
+- No closure-specific audit-log, notification, comment, document, payment, complaint, or report write is made in the close/reopen methods.
+
+7. RELATED DATABASE TABLES, VIEWS, AND RELATIONSHIPS
+
+The following are relevant objects or modeled relationships. Exact physical definitions are marked as confirmed only when visible in the repository; the checked-in SQL and migration do not provide a complete current schema.
+
+Table: tbl_project_foreclose; type: table; application definition/model at swas.DAL/Models/ProjectForeclose.cs:11-34; EF DbSet at swas.DAL/ApplicationDbContext.cs:72.
+Inputs/changes: Psmid and Projid originate from POST request values; IsPresentClosed, IsOpened, OpenedDate, ClosedDate are assigned by repository; ClosedByUserId is not assigned. Reads latest row by Projid and ForecloseId.
+Columns: ForecloseId, Psmid, Projid, ClosedByUserId, ClosedDate, IsPresentClosed, IsOpened, OpenedDate.
+Purpose: separate present-closed/opened state and closure dates.
+Status: table name and application mapping confirmed; physical columns, constraints, defaults, indexes, triggers, and foreign keys require live schema verification. No create-table statement was found in the checked-in migration or data_swas_new.sql search.
+
+Table: tbl_ProjStakeHolderMov; type: table; model at swas.DAL/Models/tbl_ProjStakeHolderMov.cs:8-63; EF DbSet is exposed by ApplicationDbContext.
+Inputs/changes: ProjId comes from the request; repository reads IsActive/IsDeleted and latest PsmId; repository changes ForeClosed only.
+Relevant columns: PsmId, ProjId, IsActive, IsDeleted, ForeClosed, StatusActionsMappingId, IsComplete, IsRead, IsComment, IsCc, IsPullBack, IsParked, TimeStamp, ToUnitId, FromUnitId, UserDetails.
+Purpose: routed project movement and the visible foreclosure flag; status/stage/action are resolved through mapping tables.
+Status: application model/read/write confirmed; physical constraints and the complete procedure joins require database verification.
+
+Table: tbl_Projects/Projects; type: project table/entity. Model at swas.DAL/Models/tbl_Projects.cs:9-94.
+Relevant columns: ProjId, CurrentPslmId, StakeHolderId, InitiatedDate, CompletionDate, IsActive, IsDeleted, IsProcess, IsSubmited, Is_AI_ML, and project metadata.
+Purpose: project master and lifecycle state.
+Status: existence/model fields confirmed in source; closure methods do not update this table. Whether database procedures exclude closed projects using these columns requires live procedure review.
+
+Tables: TrnStatusActionsMapping, tbl_mStatus, tbl_mStages, mActions; types: workflow configuration tables; models at swas.DAL/Models/TrnStatusActionsMapping.cs:11-28, tbl_mStatus.cs:6-63, tbl_mStages.cs:6-40.
+Purpose: map movement mapping IDs to status, action, and stage displayed in closure rows.
+Status: relationships are confirmed by model annotations/property names and repository documentation; closure-specific selection and transition semantics are not established.
+
+Tables: AttHistory and DocumentTypes; types: document/evidence tables; referenced by submission and document APIs, including ProjectsController.cs:3400-3413.
+Purpose: required-document gate at submission and document display.
+Status: relevant to eligibility review but not read by closure methods; no closure link is confirmed.
+
+Tables: Comment, StkComment, StkStatus; types: project/stakeholder comment tables.
+Purpose: comments and stakeholder statuses in the broader workflow.
+Status: no closure-method read or write found; complaint semantics and closure eligibility are not established.
+
+Tables: DateApproval and LegacyHistory; types: date approval/history tables.
+Purpose: approval request and legacy audit history for editable dates.
+Status: no closure-method read or write found; closure date is written only to ProjectForeclose. Whether closure should also update project completion or history is a business/database verification item.
+
+Tables: AuditLog, Notification, trnRemainder, and related collaboration tables.
+Purpose: audit, notifications, reminders, and communication.
+Status: no closure-specific write found. Database triggers or procedure side effects are unavailable and must be checked in the deployed database.
+
+Views: no closure-specific view was found in checked-in source or SQL. Any view used by GetForeCloseitems or dashboards is unverified because the procedure definitions are absent.
+
+8. RELATED STORED PROCEDURES, FUNCTIONS, AND TRIGGERS
+
+Stored procedure: GetForeCloseitems; type: stored procedure; called at swas.BAL/Repository/ProjectsRepository.cs:2114-2119.
+Parameters: @StakeHolderId from session Logins.unitid; @CloseType from decrypted Type, parsed as an integer by ProjectsController.cs:3437-3464.
+Expected result fields: DTOForeClose fields including projid, PsmId, is_ai_ml, ProjName, Sponsor, Approved_By, process/submission/comment/completion flags, UserDetails, TimeStamp, Stages, Status, Actions (DTOForeClose.cs:10-42).
+Purpose: list present/past foreclosure items and their display data.
+Status: referenced only; procedure definition is not in the repository. Close-type semantics, filters, joins, ordering, and side effects require live database verification.
+
+Stored procedure: usp_GetActInbox; type: stored procedure; called at ProjectsRepository.cs:879-885 with @UnitId from session.
+Purpose: normal inbox list.
+Status: referenced; definition absent. It must be checked for ForeClosed and tbl_project_foreclose exclusions.
+
+Stored procedures: GetMyProjects_Dapper and GetMyProjects; type: stored procedures; calls at ProjectsRepository.cs:1175 and 1200.
+Purpose: project lists for the current stakeholder/unit.
+Status: referenced; definitions absent. Closed-project exclusion/reinclusion is unverified.
+
+Stored procedure: GetProjectHistoryByID_Dapper; type: stored procedure; call at ProjectsRepository.cs:1338 and history display at ProjHistory.cshtml.
+Purpose: project history/report detail.
+Status: referenced; definition absent. Whether closure rows and reopen events are included is unverified.
+
+Stored procedures: dbo.usp_DashboardCount and dbo.usp_DashboardChartSummary; type: stored procedures; calls at ProjStakeHolderMovRepository.cs:377-385 and 549-550.
+Purpose: dashboard counts, status/action counts, approved counts, and chart summaries.
+Status: referenced; definitions absent. The application reads status/stage/action/count columns but does not locally prove whether ForeClosed or tbl_project_foreclose is included/excluded.
+
+Stored procedures documented as broader workflow dependencies: usp_GetProjectWiseStatus, usp_GetDashboardApproved, usp_GetActCompleteItems, usp_GetActDraftItems, usp_GetActSendItems, usp_GetActCcItems, GetLatestWhiteListedProjects, GetParkedProjects, usp_GetProjLogView, CheckPreviousApprovals_Dapper, and USP_GetAuditLogHistory (Documentation/UseCases/Database-Workflow.md:63-89).
+Status: no closure-specific definition was found. Check these for status/foreclosure filters and side effects when verifying the deployed database.
+
+Functions: no closure-related SQL function definition or application call was found.
+Triggers: no closure-related trigger definition or reference was found. This is not proof that the live database has none; inspect sys.triggers and table metadata in a controlled read-only database session.
+Views: no closure-related view definition or application reference was found locally.
+
+Checked-in SQL/migration status:
+- swas.UI/data_swas_new.sql contains legacy/core definitions and seed data, but no located tbl_project_foreclose definition, GetForeCloseitems body, or closure trigger.
+- swas.DAL/Migrations/20230731110252_initial.cs is an older migration and does not provide a confirmed ProjectForeclose table creation in the reviewed content.
+- Documentation/UseCases/Database-Workflow.md:63-89 explicitly states that many current procedure definitions are unavailable.
+
+9. FINDINGS AND RISKS
+
+Finding F-001: Closure mutation endpoints lack visible closure-specific authorization.
+Priority: HIGH.
+Affected: swas.UI/Controllers/ProjectsController.cs:3493-3531; swas.UI/wwwroot/DeveloperJs/ProjectDetails.js:1313-1340.
+Evidence: controller-level [Authorize] exists at lines 39-40, but SendForecloseToInbox and CloseProjectAgain have no visible [AuthorizePermission("ForeclosedPermission")]. The UI permission check only controls tab rendering at ProjDetails.cshtml:78-84; PermissionAuthorizationHandler checks claims only where a policy is applied (PermissionAuthorizationHandler.cs:8-30).
+Current behavior: any authenticated caller who can reach the actions may be able to invoke the two POST routes, regardless of the UI claim or unit-1 display restriction.
+Impact: an authenticated non-closure user or non-DDGIT unit could reopen or close projects directly; open, currently closing, and already closed projects could be affected.
+Recommendation: enforce the closure permission and allowed unit/role server-side on both mutation actions or in the repository/service; do not rely on hidden buttons or client-side unit checks. Verify deployed authorization policies and integration-test direct POST access.
+
+Finding F-002: Closure requests do not validate project/PSM ownership or request consistency.
+Priority: HIGH.
+Affected: ProjectsController.cs:3494-3522; ProjectsRepository.cs:2145-2185 and 2207-2252.
+Evidence: psmId/Psmid is accepted from the request. Repository movement lookup filters only by ProjId/ProjId and active/non-deleted state, then writes the request PSM ID to ProjectForeclose. It never verifies that request PSM ID is the selected movement's PsmId or belongs to the project.
+Current behavior: the movement changed may differ from the PSM ID recorded in the foreclosure row.
+Impact: inconsistent history and possible cross-project/cross-movement state, especially for direct calls or stale UI rows.
+Recommendation: validate the supplied PSM ID belongs to the supplied project and is the intended latest eligible movement; preferably derive both identifiers server-side from an authorized selection.
+
+Finding F-003: No closure eligibility/business-rule checks are present.
+Priority: HIGH.
+Affected: ProjectsRepository.cs:2145-2255.
+Evidence: only active/non-deleted movement existence is checked. No tasks, approvals, documents, payments, complaints, whitelist, status, or date conditions are read.
+Current behavior: any project with a latest active/non-deleted movement can be toggled closed/reopened by the reachable methods.
+Impact: open or currently closing projects may be foreclosed before required work is complete; already closed records can be rewritten without confirming a valid state transition.
+Recommendation: define a single authoritative eligibility service/procedure and verify all required records in the same transaction, with explicit business rules and failure reasons.
+
+Finding F-004: Close/reopen does not record the acting user.
+Priority: HIGH.
+Affected: ProjectForeclose.cs:21; ProjectsRepository.cs:2167-2185 and 2229-2249.
+Evidence: ClosedByUserId exists in the model but is never assigned in either mutation method. The UI displays Approved_By from the procedure DTO, not a locally proven closure actor.
+Current behavior: the closure row may retain a default/old/zero actor, depending on database constraints/defaults.
+Impact: unreliable auditability and inaccurate “Closed By” reporting.
+Recommendation: derive the authenticated user ID server-side, write it for close/reopen as appropriate, and record immutable transition history including actor, timestamp, old state, new state, project, and movement.
+
+Finding F-005: Closure is a repeatable rewrite rather than an immutable transition history.
+Priority: MEDIUM-HIGH.
+Affected: ProjectsRepository.cs:2162-2187 and 2224-2252.
+Evidence: methods update the latest ProjectForeclose row selected by Projid; they do not append a transition record. Close Again sets a new ClosedDate; reopen sets OpenedDate; another close overwrites state again.
+Current behavior: close/reopen/close cycles are allowed whenever a qualifying movement exists, and prior state changes may be lost from the foreclosure table.
+Impact: past-closed history, reporting, and accountability can be ambiguous; repeated direct calls may produce unexpected lifecycle state.
+Recommendation: use an immutable transition/audit table or append-only rows, enforce legal state transitions, and retain close/reopen actor and reason.
+
+Finding F-006: Request forgery protection is not visible on closure POSTs.
+Priority: HIGH.
+Affected: ProjectsController.cs:3493-3522; ProjectDetails.js:1313-1340.
+Evidence: ProcessMail has [ValidateAntiForgeryToken] at ProjectsController.cs:1159-1162, but the two closure actions do not. The JavaScript mutation calls do not include the view anti-forgery token.
+Current behavior: authenticated browser sessions may be exposed to cross-site POST attempts if other application protections do not compensate.
+Impact: unauthorized state changes against the victim's session.
+Recommendation: add antiforgery validation and send the token, and verify cookie/SameSite and middleware configuration.
+
+Finding F-007: Normal lists and dashboards may not consistently exclude closed projects.
+Priority: HIGH pending database verification.
+Affected: GetForeCloseitems, usp_GetActInbox, GetMyProjects, dashboard procedures, history procedure.
+Evidence: closure filtering is procedure-defined. GetForeCloseitems body and normal-list/dashboard definitions are absent. Normal inbox calls usp_GetActInbox (ProjectsRepository.cs:861-930); dashboard calls usp_DashboardCount/usp_DashboardChartSummary (ProjStakeHolderMovRepository.cs:361-625).
+Current behavior: source cannot establish whether present/past closed projects are excluded from normal inbox, counted in dashboards, shown in reports, or returned as active.
+Impact: duplicate visibility, incorrect counts, or closed work remaining actionable.
+Recommendation: obtain deployed procedure definitions and test each list/report for open, present-closed, reopened, and past-closed fixtures.
+
+Finding F-008: Closure does not update project status, completion dates, or status/action mappings.
+Priority: MEDIUM-HIGH.
+Affected: ProjectsRepository.cs:2220-2255; tbl_Projects.cs:35-94; TrnStatusActionsMapping.cs:11-28.
+Evidence: only movement.ForeClosed and ProjectForeclose fields are changed. CurrentPslmId, IsProcess, IsSubmited, CompletionDate, StatusActionsMappingId, and status/action master rows are untouched.
+Current behavior: closure is represented outside the normal status/action lifecycle.
+Impact: status-based reports, dashboards, downstream workflow, and date calculations may disagree with the foreclosure tab.
+Recommendation: define whether foreclosure is a first-class status transition; update all authoritative state consistently or document the intentional separation and test consumers.
+
+Finding F-009: No closure notification, audit-log, related-record update, or report side effect is locally visible.
+Priority: MEDIUM.
+Affected: ProjectsRepository.cs:2139-2265; Notification/AuditLog/LegacyHistory repositories and models.
+Evidence: close/reopen methods only touch movement and ProjectForeclose. No notification, comment, attachment, audit, legacy-history, payment, complaint, or whitelist repository is called.
+Current behavior: users and auditors may not be notified, and related records remain unchanged unless a database trigger/procedure side effect exists.
+Impact: operational users may see stale inboxes; audit and compliance evidence may be incomplete.
+Recommendation: define required side effects and implement them transactionally or verify equivalent database triggers/procedures.
+
+Finding F-010: UI and backend unit restrictions differ.
+Priority: HIGH.
+Affected: ProjectDetails.js:1192-1216; ProjectsController.cs:3493-3522.
+Evidence: UI only renders actions when currentUnitId == 1, while backend mutation methods do not read session unitid or enforce unit 1.
+Current behavior: the UI suggests DDGIT/unit 1 is the only acting unit, but backend enforcement is not visible.
+Impact: direct endpoint callers can bypass the intended unit restriction.
+Recommendation: enforce the same rule server-side and return a clear authorization failure.
+
+Finding F-011: Stored-procedure result and close-type semantics are not traceable locally.
+Priority: MEDIUM.
+Affected: ProjectsRepository.cs:2101-2128; data_swas_new.sql; DTOForeClose.cs:10-42.
+Evidence: the application expects multiple display fields, but GetForeCloseitems definition is absent. Type 1/type 2 labels are assigned in JavaScript, not verified by SQL.
+Current behavior: the report cannot confirm which records are present versus past closed or whether the result's “Closed On” and “Closed By” are foreclosure values.
+Impact: UI labels and actions may not match database state.
+Recommendation: obtain the exact deployed procedure definition and result metadata, then test both close types and unit scopes.
+
+Finding F-012: Database schema coverage is incomplete.
+Priority: HIGH for deployment assurance.
+Affected: tbl_project_foreclose, current migrations, data_swas_new.sql.
+Evidence: ProjectForeclose maps to tbl_project_foreclose, but no matching table definition was found in the reviewed checked-in SQL/migration content. The model contains ClosedByUserId and date/state fields whose constraints/defaults are unknown.
+Current behavior: application behavior depends on an unavailable physical schema.
+Impact: runtime failures, silent default values, missing indexes, or unexpected trigger behavior cannot be ruled out.
+Recommendation: obtain a read-only schema extract including columns, nullability, defaults, keys, indexes, constraints, triggers, and permissions.
+
+10. MISSING INFORMATION AND VERIFICATION REQUIRED
+
+The following prevent a complete end-to-end closure trace:
+1. Exact deployed definition of GetForeCloseitems, including @StakeHolderId/@CloseType logic, joins, filters, ordering, and side effects.
+2. Physical definition of dbo.tbl_project_foreclose, including primary/foreign keys, defaults, nullability, indexes, and triggers.
+3. Deployed definitions of usp_GetActInbox, GetMyProjects/GetMyProjects_Dapper, GetProjectHistoryByID_Dapper, usp_DashboardCount, usp_DashboardChartSummary, and all report procedures that may consume project movements.
+4. Complete deployed status/action/unit mappings and the business meaning of close type 1 versus 2.
+5. Whether the database has triggers that populate audit, notification, dates, status, or related records when tbl_ProjStakeHolderMov.ForeClosed or tbl_project_foreclose changes.
+6. Role-to-unit and permission assignments for ForeclosedPermission, particularly the intended unit/role represented by unit ID 1.
+7. Whether a separate initial closure operation exists in production but is absent from this repository.
+8. Whether payments, complaints, tasks, approvals, or required closure documents are represented by tables/procedures outside the checked-in models.
+9. Whether normal inbox, sent, completed, parked, search, project history, reports, and dashboard paths exclude ForeClosed movements and/or tbl_project_foreclose rows.
+10. Whether reopening should preserve the original closure date/actor and whether reopening is permitted for every past-closed record.
+
+Recommended read-only database verification queries/exports (execute only against an approved read-only connection; not run during this audit):
+- Script definitions for GetForeCloseitems and every procedure listed above from sys.sql_modules.
+- Inspect sys.tables, sys.columns, sys.indexes, sys.foreign_keys, sys.default_constraints, sys.triggers for tbl_project_foreclose and tbl_ProjStakeHolderMov.
+- Export relevant rows from mStages, mStatus, mActions, TrnStatusActionsMapping, TrnUnitStatusMapping, PermissionMaster, and UnitClaims.
+- Trace procedure dependencies using sys.sql_expression_dependencies and inspect references to ForeClosed, tbl_project_foreclose, IsPresentClosed, and IsOpened.
+- Compare sample open, present-closed, reopened, and past-closed projects across movement, project, foreclosure, history, inbox, dashboard, and report outputs.
+
+11. RECOMMENDED REVIEW ORDER
+
+1. Confirm production authorization: intended roles/units, ForeclosedPermission assignment, and direct endpoint behavior.
+2. Obtain and review tbl_project_foreclose schema, constraints, defaults, indexes, and triggers.
+3. Obtain GetForeCloseitems definition and document type 1/type 2 semantics and returned columns.
+4. Review CloseProjectAgain and SendForecloseToInbox against the intended state machine, including request ID validation and actor attribution.
+5. Define and verify closure eligibility across approvals, tasks, documents, payments, complaints, whitelist/certificates, and status.
+6. Review normal inbox/list/history/report/dashboard procedure filters for closed and reopened projects.
+7. Verify required audit, notification, date, status, and related-record side effects, including database-trigger behavior.
+8. Test repeated close/reopen/close cycles, stale PSM IDs, cross-project IDs, unauthorized units, missing movements, and direct POST calls.
+9. Reconcile UI labels/actions with backend authorization and stored-procedure results.
+10. Produce a signed-off closure state-machine and data dictionary before changing implementation or database objects.
+
+SUMMARY OF LOCALLY FOUND CLOSURE OBJECTS
+
+Source files:
+- swas.UI/Views/Projects/ProjDetails.cshtml
+- swas.UI/wwwroot/DeveloperJs/ProjectDetails.js
+- swas.UI/Controllers/ProjectsController.cs
+- swas.BAL/Interfaces/IProjectsRepository.cs
+- swas.BAL/Repository/ProjectsRepository.cs
+- swas.DAL/ApplicationDbContext.cs
+- swas.DAL/Models/ProjectForeclose.cs
+- swas.DAL/Models/tbl_ProjStakeHolderMov.cs
+- swas.DAL/Mapper/DTOForeClose.cs
+- swas.DAL/Models/tbl_Projects.cs
+- swas.DAL/Models/TrnStatusActionsMapping.cs
+- swas.DAL/Models/tbl_mStatus.cs
+- swas.DAL/Models/tbl_mStages.cs
+- swas.UI/Helpers/PermissionAuthorizationHandler.cs
+- swas.UI/Services/UnitClaimsTransformation.cs
+- swas.BAL/Repository/ProjStakeHolderMovRepository.cs
+- swas.UI/Controllers/HomeController.cs
+
+Database objects found or referenced:
+- Confirmed application-mapped table name: tbl_project_foreclose (physical schema not locally available).
+- Confirmed application movement entity/table convention: tbl_ProjStakeHolderMov, with ForeClosed.
+- Referenced stored procedure: GetForeCloseitems(@StakeHolderId, @CloseType), definition unavailable.
+- Related referenced procedures: usp_GetActInbox, GetMyProjects/GetMyProjects_Dapper, GetProjectHistoryByID_Dapper, usp_DashboardCount, usp_DashboardChartSummary, and other workflow/report procedures documented above; definitions unavailable.
+- No closure-specific view, function, or trigger definition was found in the repository.
+
+END OF REPORT

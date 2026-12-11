@@ -352,7 +352,7 @@ app.Use(async (ctx, next) =>
 
     await next();
 });
-//app.UseResponseCompression();
+
 
 // ===============================
 // HTTPS / STATIC FILES

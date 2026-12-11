@@ -1632,7 +1632,7 @@ namespace swas.BAL.Repository
                     await using var cmtConnection = new SqlConnection(connectionStringForCmt);
 
                     cmtreqd = await cmtConnection.QueryFirstOrDefaultAsync<bool?>(
-                        @"SELECT commentreqdid 
+                        @"SELECT commentreqd 
                   FROM tbl_mUnitBranch 
                   WHERE unitid = @UnitId",
                         new { UnitId = logins.unitid }
@@ -2019,7 +2019,7 @@ namespace swas.BAL.Repository
 								var dto = new DTOProjectsFwd
 								{
 									ProjId = reader.GetInt32(reader.GetOrdinal("ProjId")),
-									PsmIds = reader.GetInt32(reader.GetOrdinal("PsmIds")), // column name fix
+									PsmIds = reader.GetInt32(reader.GetOrdinal("PsmIds")),
 									ProjName = reader["ProjName"]?.ToString(),
 									Sponsor = reader["Sponsor"]?.ToString(),
 									StakeHolderId = reader["StakeHolderId"] != DBNull.Value ? Convert.ToInt32(reader["StakeHolderId"]) : 0,
@@ -2033,7 +2033,7 @@ namespace swas.BAL.Repository
                                     FromUnitName = string.IsNullOrWhiteSpace(reader["FromUnitUserDetail"]?.ToString())
 ? reader["UserDetails"]?.ToString()
 : $"{reader["FromUnitUserDetail"]} ({reader["UserDetails"]})",
-                                    ToUnitId = reader["ToUnitId"] != DBNull.Value ? Convert.ToInt32(reader["ToUnitId"]) : 0,
+                                    ToUnitId = reader.GetInt32(reader.GetOrdinal("ToUnitId")),
 									ToUnitName = reader["ToUnitName"]?.ToString(),
 									Action = reader["Actions"]?.ToString(),
 									ActionId = reader["ActionId"] != DBNull.Value ? Convert.ToInt32(reader["ActionId"]) : 0,
@@ -2041,16 +2041,21 @@ namespace swas.BAL.Repository
 									TimeStamp = reader["TimeStamp"] != DBNull.Value ? Convert.ToDateTime(reader["TimeStamp"]) : DateTime.MinValue,
 									IsProcess = reader["IsProcess"] != DBNull.Value && Convert.ToBoolean(reader["IsProcess"]),
 									IsRead = reader["IsRead"] != DBNull.Value && Convert.ToBoolean(reader["IsRead"]),
+									IsComplete = reader["IsComplete"] != DBNull.Value && Convert.ToBoolean(reader["IsComplete"]),
+									IsPullBack = reader["IsPullBack"] != DBNull.Value && Convert.ToBoolean(reader["IsPullBack"]),
 									UnitName = reader["StakeHolder"]?.ToString(),
 									EncyID = _dataProtector.Protect(reader["ProjId"].ToString()),
 									EncyPsmID = _dataProtector.Protect(reader["PsmIds"].ToString()),
-									IsHosted = reader["IsHosted"] != DBNull.Value ? Convert.ToInt32(reader["IsHosted"]) : 0,
+									PullbackAction = reader["PullbackAction"] != DBNull.Value && Convert.ToBoolean(reader["PullbackAction"]),
+									IsHosted = Convert.ToInt32(reader["IsHosted"] != DBNull.Value ? Convert.ToInt32(reader["IsHosted"]) : 0),
+									HasRemainder = reader["HasRemainder"] != DBNull.Value && Convert.ToBoolean(reader["HasRemainder"]),
 									IsCc = reader["IsCc"] != DBNull.Value && Convert.ToBoolean(reader["IsCc"]),
 									CCUnitName = reader["CCUnitName"]?.ToString(),
-									ReadDate = reader["ReadDate"] != DBNull.Value ? Convert.ToDateTime(reader["ReadDate"]) : DateTime.MinValue,
-									UserDetails = reader["UserDetails"]?.ToString(),
-                                    AIML = (bool)reader["Is_AI_ML"],
 
+
+                                    ReadDate = reader["ReadDate"] != DBNull.Value ? Convert.ToDateTime(reader["ReadDate"]) : DateTime.MinValue,
+                                    UserDetails = reader["UserDetails"]?.ToString(),
+                                    AIML = (bool)reader["Is_AI_ML"],
                                 };
 
 								lst.Add(dto);
@@ -2068,11 +2073,9 @@ namespace swas.BAL.Repository
 				throw;
 			}
 
-           
-        #endregion
+            #endregion
 
-    }
-
+        }
         public async Task<List<SelectListItem>> GetDropdown(string categoryName)
         {
             string connectionString =
@@ -2138,7 +2141,15 @@ namespace swas.BAL.Repository
 
         public async Task<bool> SendForecloseToInbox(int Psmid, int ProjId)
         {
-            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            var login = SessionHelper.GetObjectFromJson<Login>(
+                _httpContextAccessor.HttpContext?.Session,
+                "User");
+
+            if (login?.unitid != 1)
+                return false;
+
+            using var transaction = await _dbContext.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
 
             try
             {
@@ -2156,7 +2167,7 @@ namespace swas.BAL.Repository
                     return false;
 
                 movement.ForeClosed = false;
-            
+
 
                 // Check by ProjId to prevent duplicate project records
                 var foreclose = await _dbContext.ProjectForecloses
@@ -2168,9 +2179,9 @@ namespace swas.BAL.Repository
                 {
                     // Update existing record
                     foreclose.Psmid = Psmid;
-                    foreclose.IsPresentClosed = false;
-                    foreclose.IsOpened = true;
-                    foreclose.OpenedDate = DateTime.Now;
+                foreclose.IsPresentClosed = false;
+                foreclose.IsOpened = true;
+                foreclose.OpenedDate = DateTime.Now;
                 }
                 else
                 {
@@ -2200,7 +2211,15 @@ namespace swas.BAL.Repository
         }
         public async Task<bool> CloseProjectAgain(int psmId, int projId)
         {
-            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            var login = SessionHelper.GetObjectFromJson<Login>(
+                _httpContextAccessor.HttpContext?.Session,
+                "User");
+
+            if (login?.unitid != 1)
+                return false;
+
+            using var transaction = await _dbContext.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
 
             try
             {
@@ -2230,9 +2249,9 @@ namespace swas.BAL.Repository
                 {
                     // Update existing record
                     foreclose.Psmid = psmId;
-                    foreclose.IsPresentClosed = true;
-                    foreclose.IsOpened = false;
-                    foreclose.ClosedDate = DateTime.Now;
+                foreclose.IsPresentClosed = true;
+                foreclose.IsOpened = false;
+                foreclose.ClosedDate = DateTime.Now;
 
                
                    

@@ -453,46 +453,6 @@ $(".btn-FwdFromMOv").on('click', function () {
 
 
 
-// function PrintDiv() {
-  
-//     const projectName =
-//         document.getElementById('projectNameCell')?.innerText.trim() || 'Print';
-
-//     const divToPrint = document.getElementById('widget-content');
-//     const ipText = $('.IpAddress').text() || '';
-   
-//     const popupWin = window.open('', '_blank', 'width=800,height=800');
-//     popupWin.document.open();
-
-//     popupWin.document.write(`
-//         <!DOCTYPE html>
-//         <html>
-//         <head>
-//             <title>${projectName}</title>
-
-//             <!-- Load SAME CSS file -->
-//             <link rel="stylesheet" href="/css/projhistory.css">
-   
-//         </head>
-//         <body>
-//             <div id="print-container">
-//                 ${divToPrint.innerHTML}
-//             </div>
-
-//             <div class="print-watermark">
-//                 ${ipText}
-//             </div>
-
-//             <script src="/js/print.js"></script>
-//         </body>
-//         </html>
-//     `);
-
-//     popupWin.document.close();
-// }
-
-
-    //let projectid = $(".ProjectcommentprojId").html();
   
 
 $('#btnGenerateAndOpenAppxC').on('click', function() {
@@ -500,7 +460,7 @@ $('#btnGenerateAndOpenAppxC').on('click', function() {
     var $btn = $(this);
     var documentTypeId = $btn.data('document-id');
     var projid = $btn.data('projid');
-
+  
     const projectName = document.getElementById('projectNameCell')?.innerText.trim() || 'Print';
     const divToPrint = document.getElementById('widget-content');
     const ipText = $('.IpAddress').text() || '';
@@ -564,8 +524,8 @@ $('#btnGenerateAndOpenAppxC').on('click', function() {
         type: "GET",
         url: "/Projects/GetUploadedDocument",
         data: {
-            projid: projid,
-            DocumentTypeId: documentTypeId
+            projid: encryptData(projid),
+            DocumentTypeId: encryptData(documentTypeId)
         },
         success: function(response) {
 

@@ -439,10 +439,21 @@ namespace swas.UI.Controllers
                 if (isEdit)
                 {
                     existingProject = await _projectsRepository.GetProjectByIdAsync(Data.ProjId);
+
                     if (existingProject == null)
                         return NotFound(new { success = false, message = "Project not found." });
 
-                    // Add the check here
+                    var logins = GetSessionLogin();
+
+                    if (logins == null || logins.unitid == null ||
+                        existingProject.StakeHolderId != logins.unitid.Value)
+                    {
+                        TempData["FailureMessage"] =
+                            "You are not authorized to edit this project.";
+
+                        return Redirect("/Projects/Create");
+                    }
+
                     if (existingProject.IsProcess)
                     {
                         return Conflict(new
@@ -451,12 +462,14 @@ namespace swas.UI.Controllers
                             message = "This project is currently being processed and cannot be edited."
                         });
                     }
+
                     _dbContext.Entry(existingProject).State = EntityState.Detached;
 
                     Data.IsSubmited = existingProject.IsSubmited;
                     Data.IsProcess = existingProject.IsProcess;
 
-                    datesLocked = existingProject.IsSubmited == true && existingProject.IsProcess != true;
+                    datesLocked = existingProject.IsSubmited == true &&
+                                  existingProject.IsProcess != true;
                 }
                 else
                 {
@@ -675,7 +688,7 @@ namespace swas.UI.Controllers
                 var eventId = new EventId(DateTime.UtcNow.Ticks.GetHashCode(), "AddProjectError");
                 _logger.LogError(eventId, ex, "An error occurred while adding/updating a project in ProjectsController.");
                 Error.ExceptionHandle("Add Project failed in ProjectsController.");
-
+                
                 return StatusCode(500, new { success = false, message = "Unable to add project at this time. Please try again later." });
             }
         }
@@ -2078,21 +2091,20 @@ namespace swas.UI.Controllers
 
         [HttpGet]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-
-        public async Task<IActionResult> ProjHistory(string userid, int? dataProjId, int? dtaProjID, string? AttPath, int? psmid, string? Projpin, string? EncyID, EncryModel? encryModel, string Type)
+        public async Task<IActionResult> ProjHistory(string userid,int? dataProjId,int? dtaProjID,string? AttPath,int? psmid,string? Projpin,string? EncyID,EncryModel? encryModel,string Type)
         {
             Response.Headers.CacheControl = "private, no-store, must-revalidate";
             Response.Headers.Pragma = "no-cache";
             Response.Headers.Expires = "0";
 
-            
             try
             {
-
                 var Logins = SessionHelper.GetObjectFromJson<Login>(
-                    _httpContextAccessor.HttpContext.Session, "User");
+                    _httpContextAccessor.HttpContext.Session,
+                    "User");
 
                 ViewBag.logins = Logins;
+
                 string actufilename = "";
                 string AttDocuDescs = "";
 
@@ -2103,38 +2115,53 @@ namespace swas.UI.Controllers
                     ViewBag.Type = Type;
                 }
 
-                if (userid == null && dataProjId == null && dtaProjID == null && AttPath == null && psmid == null && EncyID == null)
+                if (userid == null &&
+                    dataProjId == null &&
+                    dtaProjID == null &&
+                    AttPath == null &&
+                    psmid == null &&
+                    EncyID == null)
                 {
                     EncyID = ViewBag.EncyID;
-                    if (TempData.ContainsKey("Psmiiddel"))
-                    {
-                        if (TempData["Psmiiddel"] is int)
-                        {
 
-                            psmid = (int)TempData["Psmiiddel"];
-                            TempData.Remove("Psmiiddel");
-                            dataProjId = null;
-                            userid = Logins.UserName;
-                            ViewBag.SubmitCde = true;
-                        }
+                    if (TempData.ContainsKey("Psmiiddel") &&
+                        TempData["Psmiiddel"] is int tempPsmId)
+                    {
+                        psmid = tempPsmId;
+                        TempData.Remove("Psmiiddel");
+
+                        dataProjId = null;
+                        userid = Logins.UserName;
+                        ViewBag.SubmitCde = true;
                     }
                 }
 
                 if (encryModel?.EncryItem != null)
                 {
-                    var UnprotectedValue = _dataProtector.Unprotect(encryModel.EncryItem.ToString() ?? "");
-                    var originalData = JsonConvert.DeserializeObject<MyRequestModel>(UnprotectedValue);
-                    dtaProjID = originalData?.DtaProjID;
+                    var unprotectedValue =
+                        _dataProtector.Unprotect(encryModel.EncryItem.ToString() ?? "");
+
+                    var originalData =
+                        JsonConvert.DeserializeObject<MyRequestModel>(unprotectedValue);
+
+                    if (originalData == null)
+                    {
+                        TempData["FailureMessage"] = "Invalid project link.";
+                        return RedirectToAction("Index", "Home");
+                    }
+
+                    dtaProjID = originalData.DtaProjID;
+
                     if (dtaProjID == 0)
                     {
                         dtaProjID = null;
                     }
 
-                    AttPath = originalData?.AttPath;
-                    Projpin = originalData?.Projpin;
-                    psmid = originalData?.PsmId;
-                    actufilename = originalData.ActFileName;
-                    AttDocuDescs = originalData.AttDocuDesc;
+                    AttPath = originalData.AttPath;
+                    Projpin = originalData.Projpin;
+                    psmid = originalData.PsmId;
+                    actufilename = originalData.ActFileName ?? "";
+                    AttDocuDescs = originalData.AttDocuDesc ?? "";
 
                     ViewBag.SubmitCde = true;
                     encryModel.EncryItem = null;
@@ -2144,170 +2171,303 @@ namespace swas.UI.Controllers
                     ViewBag.SubmitCde = false;
                 }
 
-                if (EncyID != null)
-                {
-
-                    TempData["EncyID"] = EncyID;
-                }
-                else
-                {
-                    dataProjId = dataProjId;
-                }
-
-                var ipAddress = HttpContext.Connection.RemoteIpAddress.MapToIPv4().ToString();
-                var currentDatetime = DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss");
-                var watermarkText = $" {ipAddress}\n  {currentDatetime}";
-                TempData["ipadd"] = watermarkText;
-
-                if (EncyID != null)
+                // ADDED: Decrypt EncyID before checking project access.
+                if (!string.IsNullOrWhiteSpace(EncyID))
                 {
                     try
                     {
                         string decryptedValue = _dataProtector.Unprotect(EncyID);
-                        dataProjId = int.Parse(decryptedValue);
-                        var udpate = await _Remainder.UpdateReaminderRead(dataProjId, 0);
-                        ViewBag.IsCommentPsmiId = await _projectsRepository.GetIsCommentPsmiId(dataProjId, Logins.unitid);
+
+                        if (!int.TryParse(decryptedValue, out int decryptedProjId))
+                        {
+                            // ADDED: Stop if the encrypted project ID is invalid.
+                            TempData["FailureMessage"] = "Invalid project link.";
+                            return RedirectToAction("Index", "Home");
+                        }
+
+                        dataProjId = decryptedProjId;
                     }
                     catch (Exception ex)
                     {
-                        string ss = ex.Message;
                         swas.BAL.Utility.Error.ExceptionHandle(ex.Message);
+
+                        // ADDED: Stop if EncyID cannot be decrypted.
+                        TempData["FailureMessage"] = "Invalid project link.";
+                        return RedirectToAction("Index", "Home");
                     }
-
                 }
-                else
+
+                // ADDED: Resolve the project ID requested by this URL.
+                int? accessProjectId = dtaProjID ?? dataProjId;
+                int? psmProjectId = null;
+
+                // ADDED: Find the project associated with the supplied PSM ID.
+                if (psmid.HasValue && psmid.Value > 0)
                 {
-                    dataProjId = dataProjId;
+                    psmProjectId = await _dbContext.ProjStakeHolderMov
+                        .Where(x => x.PsmId == psmid.Value)
+                        .Select(x => (int?)x.ProjId)
+                        .FirstOrDefaultAsync();
+
+                    if (!accessProjectId.HasValue)
+                    {
+                        accessProjectId = psmProjectId;
+                    }
                 }
 
+                // ADDED: Only run this check for requests identifying a specific project.
+                bool requestedSpecificProject =
+                    dataProjId.HasValue ||
+                    dtaProjID.HasValue ||
+                    !string.IsNullOrWhiteSpace(EncyID) ||
+                    (psmid.HasValue && psmid.Value > 0);
 
-                int statgeIDMAx = await _stkholdmove.GetlaststageId(dataProjId);
+                if (requestedSpecificProject)
+                {
+                    // ADDED: Do not allow a URL to combine one project's ID
+                    // with a PSM ID belonging to another project.
+                    bool psmBelongsToProject =
+                        !psmid.HasValue ||
+                        psmid.Value <= 0 ||
+                        (psmProjectId.HasValue &&
+                         accessProjectId.HasValue &&
+                         psmProjectId.Value == accessProjectId.Value);
+
+                    // ADDED: The logged-in unit must appear as FromUnitId or ToUnitId
+                    // in at least one movement record for this project.
+                    bool unitCanAccessProject =
+                        psmBelongsToProject &&
+                        accessProjectId.HasValue &&
+                        await _dbContext.ProjStakeHolderMov.AnyAsync(x =>
+                            x.ProjId == accessProjectId.Value &&
+                            (x.FromUnitId == Logins.unitid ||
+                             x.ToUnitId == Logins.unitid));
+
+                    if (!unitCanAccessProject)
+                    {
+                        // ADDED: Set the message and stop before loading project details.
+                        TempData["FailureMessage"] =
+                            "You are not authorized to view this project's movement history.";
+
+                        return RedirectToAction("Index", "Home");
+                    }
+                }
+
+                // Existing EncyID behavior, performed after access is confirmed.
+                if (!string.IsNullOrWhiteSpace(EncyID))
+                {
+                    var update =
+                        await _Remainder.UpdateReaminderRead(dataProjId, 0);
+
+                    ViewBag.IsCommentPsmiId =
+                        await _projectsRepository.GetIsCommentPsmiId(
+                            dataProjId,
+                            Logins.unitid);
+
+                    TempData["EncyID"] = EncyID;
+                }
+
+                var ipAddress =
+                    HttpContext.Connection.RemoteIpAddress?
+                        .MapToIPv4()
+                        .ToString() ?? "";
+
+                var currentDatetime = DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss");
+                var watermarkText = $" {ipAddress}\n  {currentDatetime}";
+                TempData["ipadd"] = watermarkText;
+
+                int statgeIDMAx =
+                    await _stkholdmove.GetlaststageId(dataProjId);
+
                 ViewBag.stageid = statgeIDMAx;
-                var projdetails = await _projectsRepository.GetProjectByIdAsync1(dataProjId);
 
+                var projdetails =
+                    await _projectsRepository.GetProjectByIdAsync1(dataProjId);
 
-                var dto3 = await _commentRepository.GetCommentByPsmIdAsync(projdetails.CurrentPslmId);
+                var dto3 =
+                    await _commentRepository.GetCommentByPsmIdAsync(
+                        projdetails.CurrentPslmId);
 
                 ViewBag.CommentByStakeholderList = dto3;
 
-                var ProjMovementHist = await _projStakeHolderMovRepository.ProjectMovHistory(dataProjId);
-                ViewBag.ProjMovementHist = ProjMovementHist.DTOProjectMovHistorypsmlst;
-                ViewBag.ProjMovementHistcomd = ProjMovementHist.DTOProjectMovHistorycmdlst;
+                var ProjMovementHist =
+                    await _projStakeHolderMovRepository.ProjectMovHistory(dataProjId);
+
+                ViewBag.ProjMovementHist =
+                    ProjMovementHist.DTOProjectMovHistorypsmlst;
+
+                ViewBag.ProjMovementHistcomd =
+                    ProjMovementHist.DTOProjectMovHistorycmdlst;
+
                 ViewBag.Projid = dataProjId;
 
-                bool isprocess = _dbContext.Projects.FirstOrDefault(x => x.ProjId == dataProjId).IsProcess;
+                bool isprocess = _dbContext.Projects
+                    .FirstOrDefault(x => x.ProjId == dataProjId)
+                    .IsProcess;
+
                 ViewBag.Isprocess = isprocess;
-                var latestpsmid = _projStakeHolderMovRepository.GetLastRecProjectMov(dataProjId);
-                ViewBag.lasttounit = _dbContext.ProjStakeHolderMov.FirstOrDefault(x => x.PsmId == latestpsmid)?.ToUnitId;
-                var getcurrentpsmid = _dbContext.Projects.Find(dataProjId).CurrentPslmId;
+
+                var latestpsmid =
+                    _projStakeHolderMovRepository.GetLastRecProjectMov(dataProjId);
+
+                ViewBag.lasttounit = _dbContext.ProjStakeHolderMov
+                    .FirstOrDefault(x => x.PsmId == latestpsmid)
+                    ?.ToUnitId;
+
+                var getcurrentpsmid =
+                    _dbContext.Projects.Find(dataProjId).CurrentPslmId;
 
                 ViewBag.documenttype = _dbContext.AttHistory
-               .Any(x => x.PsmId == getcurrentpsmid && x.DocumentTypeId == 3);
+                    .Any(x =>
+                        x.PsmId == getcurrentpsmid &&
+                        x.DocumentTypeId == 3);
+
                 ViewBag.PsmId = psmid ?? 0;
                 ViewBag.PjIR = Projpin;
 
-
-
-
-
                 List<tbl_AttHistory> atthis = new List<tbl_AttHistory>();
+
                 if (dtaProjID != null)
                 {
+                    List<ProjHistory> prohis =
+                        await _projectsRepository.GetProjectHistorybyID(dtaProjID);
 
-                    List<ProjHistory> prohis = await _projectsRepository.GetProjectHistorybyID(dtaProjID);
-                    tbl_Projects projects = await _projectsRepository.GetProjectByIdAsync(dtaProjID ?? 0);
+                    tbl_Projects projects =
+                        await _projectsRepository.GetProjectByIdAsync(dtaProjID ?? 0);
 
-
-                    if (prohis.Count > 0)
+                    if (prohis != null && prohis.Count > 0)
                     {
                         prohis[0].Attachments = AttPath;
                         prohis[0].ActFileName = actufilename;
                         prohis[0].DocumentDesc = AttDocuDescs;
+
+                        atthis =
+                            await _attHistoryRepository.GetAttHistoryByIdAsync(
+                                psmid ?? 0);
+
+                        prohis[0].Atthistory = atthis;
+                        prohis[0].ProjectDetl.Add(projects);
                     }
-
-                    atthis = await _attHistoryRepository.GetAttHistoryByIdAsync(psmid ?? 0);
-
-                    prohis[0].Atthistory = atthis;
-                    prohis[0].ProjectDetl.Add(projects);
-
 
                     return View(prohis);
                 }
 
                 ViewBag.DataProjId = dataProjId;
-                List<ProjHistory> projHistory = await _projectsRepository.GetProjectHistorybyID(Logins.unitid);
+
+                List<ProjHistory> projHistory =
+                    await _projectsRepository.GetProjectHistorybyID(Logins.unitid);
+
                 if (dataProjId == null && userid != null)
                 {
-                    if (projHistory == null)
+                    // ADDED: Handle null or empty history without dereferencing it.
+                    if (projHistory == null || projHistory.Count == 0)
                     {
-                        ViewBag.DataProjId = projHistory.Select(a => a.ProjId).FirstOrDefault();
-
                         return View(new List<ProjHistory>());
                     }
+
+                    ViewBag.DataProjId = projHistory
+                        .Select(a => a.ProjId)
+                        .FirstOrDefault();
+
+                    // ADDED: Return a result when this branch has history.
+                    return View(projHistory);
                 }
                 else if (psmid > 0)
                 {
                     int psmId = psmid ?? 0;
 
-                    tbl_ProjStakeHolderMov psmove = new tbl_ProjStakeHolderMov();
+                    tbl_ProjStakeHolderMov psmove =
+                        await _psmRepository.GetProjStakeHolderMovByIdAsync(psmId);
 
-                    psmove = await _psmRepository.GetProjStakeHolderMovByIdAsync(psmId);
-                    List<ProjHistory> projHist = await _projectsRepository.GetProjectHistorybyID(psmove.ProjId);
-                    tbl_Projects projects = await _projectsRepository.GetProjectByIdAsync(psmove.ProjId);
-                    projHist[0].ProjectDetl.Add(projects);
-                    ViewBag.DataProjId = projHist.Select(a => a.ProjId).FirstOrDefault();
+                    List<ProjHistory> projHist =
+                        await _projectsRepository.GetProjectHistorybyID(psmove.ProjId);
 
-                    if (projHist != null)
+                    tbl_Projects projects =
+                        await _projectsRepository.GetProjectByIdAsync(psmove.ProjId);
+
+                    // ADDED: Handle a missing project history list.
+                    if (projHist == null || projHist.Count == 0)
                     {
-                        projHist[0].Attachments = AttPath;
-                        projHist[0].ActFileName = actufilename;
-                        projHist[0].DocumentDesc = AttDocuDescs;
-                        atthis = await _attHistoryRepository.GetAttHistoryByIdAsync(psmove.PsmId);
-                        projHist[0].Atthistory = atthis;
+                        return View(new List<ProjHistory>());
                     }
 
+                    projHist[0].ProjectDetl.Add(projects);
+
+                    ViewBag.DataProjId = projHist
+                        .Select(a => a.ProjId)
+                        .FirstOrDefault();
 
                     projHist[0].Attachments = AttPath;
                     projHist[0].ActFileName = actufilename;
                     projHist[0].DocumentDesc = AttDocuDescs;
+
+                    atthis =
+                        await _attHistoryRepository.GetAttHistoryByIdAsync(psmove.PsmId);
+
+                    projHist[0].Atthistory = atthis;
+
                     return View(projHist);
                 }
                 else if (dataProjId > 0)
                 {
+                    List<ProjHistory> projHist =
+                        await _projectsRepository.GetProjectHistorybyID(dataProjId);
 
-                    List<ProjHistory> projHist = await _projectsRepository.GetProjectHistorybyID(dataProjId);
-                    tbl_Projects projects = await _projectsRepository.GetProjectByIdAsync(dataProjId ?? 0);
+                    tbl_Projects projects =
+                        await _projectsRepository.GetProjectByIdAsync(dataProjId ?? 0);
+
+                    // ADDED: Handle a missing project history list.
+                    if (projHist == null || projHist.Count == 0)
+                    {
+                        return View(new List<ProjHistory>());
+                    }
+
                     projHist[0].ProjectDetl.Add(projects);
 
-                    var stholder = await _psmRepository.GetProjStakeHolderMovByIdAsync(projects.CurrentPslmId);
+                    var stholder =
+                        await _psmRepository.GetProjStakeHolderMovByIdAsync(
+                            projects.CurrentPslmId);
 
-                    ViewBag.DataProjId = projHist.Select(a => a.ProjId).FirstOrDefault();
+                    ViewBag.DataProjId = projHist
+                        .Select(a => a.ProjId)
+                        .FirstOrDefault();
+
                     return View(projHist);
-
                 }
                 else
                 {
-                    List<ProjHistory> projHist = await _projectsRepository.GetProjectHistorybyID(dataProjId);
-                    tbl_Projects projects = await _projectsRepository.GetProjectByIdAsync(projHist[0].ProjId);
+                    List<ProjHistory> projHist =
+                        await _projectsRepository.GetProjectHistorybyID(dataProjId);
+
+                    // ADDED: Handle a missing project history list.
+                    if (projHist == null || projHist.Count == 0)
+                    {
+                        return View(new List<ProjHistory>());
+                    }
+
+                    tbl_Projects projects =
+                        await _projectsRepository.GetProjectByIdAsync(
+                            projHist[0].ProjId);
+
                     projHist[0].ProjectDetl.Add(projects);
 
-                    ViewBag.DataProjId = projHist.Select(a => a.ProjId).FirstOrDefault();
-                    if (projHist != null)
-                        projHist[0].Attachments = AttPath;
+                    ViewBag.DataProjId = projHist
+                        .Select(a => a.ProjId)
+                        .FirstOrDefault();
+
+                    projHist[0].Attachments = AttPath;
                     projHist[0].ActFileName = actufilename;
                     projHist[0].DocumentDesc = AttDocuDescs;
-                    return View(projHist);
 
+                    return View(projHist);
                 }
-                return null;
             }
             catch (Exception ex)
             {
                 swas.BAL.Utility.Error.ExceptionHandle(ex.Message);
                 return Redirect("/Home/Error");
             }
-            }
-
+        }
         #endregion
 
         // ═════════════════════════════════════════════════════════════════════════
@@ -3396,21 +3556,140 @@ namespace swas.UI.Controllers
 
             return Json(docs);
         }
-
         [HttpGet]
-        public async Task<IActionResult> GetUploadedDocument(int projid, int DocumentTypeId)
+        public async Task<IActionResult> GetUploadedDocument(
+        string projid, string DocumentTypeId)
         {
-            var currentpsmid = _dbContext.Projects.Find(projid)?.CurrentPslmId;
+            try
+            {
+                // Get logged-in user from session
+                Login Logins = SessionHelper.GetObjectFromJson<Login>(
+                    _httpContextAccessor.HttpContext.Session, "User");
 
-            var doc = await _dbContext.AttHistory
-                .Where(x => x.PsmId == currentpsmid && x.DocumentTypeId == DocumentTypeId)
-                .OrderByDescending(x => x.TimeStamp)
-                .FirstOrDefaultAsync();
+                if (Logins == null)
+                {
+                    return Unauthorized(new
+                    {
+                        success = false,
+                        message = "Session expired. Please login again."
+                    });
+                }
 
-            if (doc == null)
-                return Json(new { success = false });
+                var cryptoKey = Logins.CryptoKey;
 
-            return Json(new { success = true, filePath = doc.AttPath });
+                // Validate encrypted arguments
+                if (string.IsNullOrWhiteSpace(projid) ||
+                    string.IsNullOrWhiteSpace(DocumentTypeId))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // Decrypt both arguments
+                var decryptedProjId = CryptoHelper.SafeDecrypt(
+                    projid, cryptoKey);
+
+                var decryptedDocumentTypeId = CryptoHelper.SafeDecrypt(
+                    DocumentTypeId, cryptoKey);
+
+                // Validate decrypted arguments
+                if (string.IsNullOrWhiteSpace(decryptedProjId) ||
+                    string.IsNullOrWhiteSpace(decryptedDocumentTypeId))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid decrypted data."
+                    });
+                }
+
+                // ADDED: Convert decrypted Project ID from string to int
+                int projectId = 0;
+
+                if (!int.TryParse(decryptedProjId, out projectId) ||
+                    projectId <= 0)
+                {
+                    _logger.LogWarning(
+                        "Invalid Project ID in GetUploadedDocument");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid Project ID."
+                    });
+                }
+
+                // MODIFIED: Pass integer Project ID instead of string
+                var currentpsmid = (await _dbContext.Projects
+                    .FindAsync(projectId))?.CurrentPslmId;
+
+                if (currentpsmid == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Project not found."
+                    });
+                }
+
+                // Fetch latest uploaded document
+                var doc = await _dbContext.AttHistory
+                    .Where(x => x.PsmId == currentpsmid &&
+                        x.DocumentTypeId == Convert.ToInt32(decryptedDocumentTypeId))
+                    .OrderByDescending(x => x.TimeStamp)
+                    .FirstOrDefaultAsync();
+
+                if (doc == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Document not found."
+                    });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    filePath = doc.AttPath
+                });
+            }
+            catch (JsonReaderException ex)
+            {
+                _logger.LogError(ex,
+                    "JSON parsing failed in GetUploadedDocument");
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid data format."
+                });
+            }
+            catch (System.Security.Cryptography.CryptographicException ex)
+            {
+                _logger.LogWarning(ex,
+                    "Decryption failed in GetUploadedDocument");
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid encrypted request data."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Error while getting uploaded document.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "An error occurred while fetching data."
+                });
+            }
         }
 
         // ═════════════════════════════════════════════════════════════════════════
@@ -3490,9 +3769,25 @@ namespace swas.UI.Controllers
                 });
             }
         }
+        [AuthorizePermission("ForeclosedPermission")]
         [HttpPost]
         public async Task<IActionResult> SendForecloseToInbox(int Psmid, int projid)
         {
+            var login = GetSessionLogin();
+            if (login == null)
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = "Session expired. Please login again."
+                });
+            }
+
+            if (login.unitid != 1)
+            {
+                return Forbid();
+            }
+
             try
             {
                 var result = await _projectsRepository.SendForecloseToInbox(Psmid, projid);
@@ -3516,9 +3811,25 @@ namespace swas.UI.Controllers
                 });
             }
         }
+        [AuthorizePermission("ForeclosedPermission")]
         [HttpPost]
         public async Task<IActionResult> CloseProjectAgain(int psmId, int projid)
         {
+            var login = GetSessionLogin();
+            if (login == null)
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = "Session expired. Please login again."
+                });
+            }
+
+            if (login.unitid != 1)
+            {
+                return Forbid();
+            }
+
             var result = await _projectsRepository.CloseProjectAgain(psmId, projid);
 
             return Json(new

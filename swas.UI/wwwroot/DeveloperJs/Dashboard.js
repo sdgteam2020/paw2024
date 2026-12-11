@@ -476,7 +476,7 @@ function GetAllDashbaordCount() {
                             '</span>' +
 
 
-                            '<h5 class="db-h5-mt8" ' +
+                            '<h5 class="db-h5-mt8 totalcount" ' +
                             'data-toggle="tooltip" ' +
                             'title="Total No of proj approved at this stage">' +
                             approvedTotal +
@@ -758,154 +758,96 @@ function GetAllDashbaordCount() {
             // ================= APPROVED CLICK EVENT =================
 
 
-            $(document).on("click", ".ApprovedProj", function() {
-                
-                let spnstatusId = $(this).closest("div").find("#spnstatusId").html();
+            $(document)
+                .off("click.approvedProj", ".ApprovedProj")
+                .on("click.approvedProj", ".ApprovedProj", function () {
+                    debugger;
+                    const $container = $(this).closest("div");
+                    const tot = $container.find(".totalcount").text();
+                    
+                    const spnstatusId = $container.find("#spnstatusId").html();
+                    const spnstatusActionsMappingId =
+                        $container.find("#spnstatusActionsMappingId").html();
 
-                let spnstatusActionsMappingId = $(this).closest("div").find("#spnstatusActionsMappingId").html();
+                    const statusId = parseInt(spnstatusId, 10);
+                    const mappingId = parseInt(spnstatusActionsMappingId, 10);
 
-                tittle =  $(this).closest("div").find(".statusprojsummry").html();
-                tittleIPA =  $(this).closest("div").find(".statusprojsummry").html() + " (Parallel Processing)";
+                    const title = $container.find(".statusprojsummry").html();
+                    const titleIPA = title + " (Parallel Processing)";
 
-
-
-                let mappingId =
-                    parseInt(spnstatusActionsMappingId);
-
-
-
-                if (mappingId === 1)
-                    Status = "Accepted";
-
-                else if (mappingId === 9)
-                    Status = "obsn Raised";
-
-                else if (mappingId === 113)
-                    Status = "Rectified";
-
-                else if (mappingId === 48 || mappingId === 53)
-                    Status = "Approved";
-
-                else if (mappingId === 60) {
-
-                    tittle = "Closed Project";
-                    Status = "Closed";
-
-                }
-
-                else if ([68, 73, 63, 78, 83, 88].includes(mappingId))
-                    Status = "Completed";
-
-                else if ([26, 31, 37].includes(mappingId))
-                    Status = "Approved";
-
-
-
-
-                if (mappingId === 0) {
-
-
-                    Swal.fire({
-
-                        icon: "error",
-                        title: "Oops...",
-                        text: "Data Not Found!"
-
-                    });
-
-
-                    return;
-
-                }
-                else {
-                    $('#CertName').html("Cert&Att");
-
-                    var spnstatusIdInt = parseInt(spnstatusId);
-                    var mappingIdInt = parseInt(spnstatusActionsMappingId);
-
-                    // Status: 2, 3, 22
-                    if ([2, 3, 22].includes(spnstatusIdInt)) {
+                    if (Number.isNaN(statusId) || Number.isNaN(mappingId) || mappingId === 0 || parseInt(tot)===0) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            text: "Data Not Found!"
+                        });
                         return;
                     }
 
-                    // BISAG-N
-                    else if ([44, 46].includes(spnstatusIdInt)) {
-                        $('#ProjectApprovedTittleBisag').html(tittle);
-                        $('#BISAG-N').modal('show');
+                    // These status IDs do not display a details modal.
+                    if ([2, 3, 22].includes(statusId)) {
+                        return;
+                    }
 
-                        getProjBisagN(
-                            spnstatusId,
-                            spnstatusActionsMappingId,
-                            
-                        );
+                    $("#CertName").html("Cert&Att");
+
+                    // BISAG-N
+                    if ([44, 46].includes(statusId)) {
+                        $("#ProjectApprovedTittleBisag").html(title);
+                        $("#BISAG-N").modal("show");
+
+                        getProjBisagN(spnstatusId, spnstatusActionsMappingId);
+                        return;
                     }
 
                     // IPA
-                    else if (spnstatusIdInt === 21) {
-                        $('.IPAProjectApprovedTittle').html(tittle);
-                        $('#IPAProjApproved').modal('show');
+                    if (statusId === 21) {
+                        $(".IPAProjectApprovedTittle").html(title);
+                        $("#IPAProjApproved").modal("show");
 
-                        getProjApproved(
-                            spnstatusId,
-                            spnstatusActionsMappingId,1
-                        );
+                        getProjApproved(spnstatusId, spnstatusActionsMappingId, 1);
+                        return;
                     }
 
                     // Process Approved
-                    else if ([1, 55, 60].includes(spnstatusIdInt)) {
-                        $('.IPAProjectApprovedTittle').html(tittle);
+                    if ([1, 55, 60].includes(statusId)) {
+                        $(".IPAProjectApprovedTittle").html(title);
+                        $("#ProcessApproved").modal("show");
 
-                        $('#ProcessApproved').modal('show');
-
-                        if (spnstatusIdInt === 60) {
-                            $('.btnaimltoggle').removeClass('d-none');
+                        if (statusId === 60) {
+                            $(".btnaimltoggle").removeClass("d-none");
                         }
 
-                        getProjApproved(
-                            spnstatusId,
-                            spnstatusActionsMappingId,
-                            1
-                        );
+                        getProjApproved(spnstatusId, spnstatusActionsMappingId, 1);
+                        return;
                     }
 
                     // Project Approved with IPA mapping
-                    else if ([26, 31, 37].includes(mappingIdInt)) {
-                        $('#ProjectApprovedTittle').html(tittleIPA);
-                        $('#ProjApproved').modal('show');
+                    if ([26, 31, 37].includes(mappingId)) {
+                        $("#ProjectApprovedTittle").html(titleIPA);
+                        $("#ProjApproved").modal("show");
+                        $(".timestampheader").html("Approved Date");
 
-                        $('.timestampheader').html('Approved Date');
-
-                        getProjApproved(
-                            spnstatusId,
-                            spnstatusActionsMappingId,
-                            1
-                        );
+                        getProjApproved(spnstatusId, spnstatusActionsMappingId, 1);
+                        return;
                     }
 
                     // Certificate / Normal Project
-                    else {
-                        const hascert = [24, 25, 26, 27, 28, 29].includes(spnstatusIdInt);
+                    const hasCertificate = [24, 25, 26, 27, 28, 29].includes(statusId);
 
-                        if (hascert) {
-                            $('.IPAProjectApprovedTittle').html(tittle);
-                            $('#IPAProjApproved').modal('show');
-                        } else {
-                            $('#ProjectApprovedTittle').html(tittle);
-                            $('#ProjApproved').modal('show');
-
-                            $('.timestampheader').html('Approved Date');
-                        }
-
-                        getProjApproved(
-                            spnstatusId,
-                            spnstatusActionsMappingId,
-                            1
-                        );
+                    if (hasCertificate) {
+                        $(".IPAProjectApprovedTittle").html(title);
+                        $("#IPAProjApproved").modal("show");
+                    } else {
+                        $("#ProjectApprovedTittle").html(title);
+                        $("#ProjApproved").modal("show");
+                        $(".timestampheader").html("Approved Date");
                     }
-                }
+
+                    getProjApproved(spnstatusId, spnstatusActionsMappingId, 1);
                 });
 
-
+         
 
 
 
@@ -1180,197 +1122,262 @@ function GetAllDashbaordCount() {
    
 
 
-
 function getProjApproved(spnstatusId, spnstatusActionsMappingId, IsAIML) {
+    const tableSelectors = [
+        "#dashboardApproved",
+        "#IPAdashboardApproved",
+        "#dashboardApprovedSTC"
+    ];
 
-    let listItem = "";
-    var table = new DataTable('#dashboardApproved');
-    table.destroy();
-    var table = new DataTable('#IPAdashboardApproved');
-    table.destroy();
-    var table = new DataTable('#dashboardApprovedSTC');
-    table.destroy();
+    const tableBodies = [
+        "#DetailBodyApproved",
+        "#IPADetailBodyApproved",
+        "#DetailBodyApprovedWithSTCCheck"
+    ];
 
+    function destroyDataTableIfInitialized(selector) {
+        if ($.fn.DataTable.isDataTable(selector)) {
+            $(selector).DataTable().clear().destroy();
+        }
+    }
 
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char];
+        });
+    }
+
+    // Destroy only tables that have already been initialized.
+    tableSelectors.forEach(destroyDataTableIfInitialized);
+
+    // Clear the table bodies before loading the new response.
+    tableBodies.forEach(function (selector) {
+        $(selector).empty();
+    });
 
     $.ajax({
-        url: '/Home/GetDashboardApproved',
-        contentType: 'application/x-www-form-urlencoded',
+        url: "/Home/GetDashboardApproved",
+        type: "POST",
+        contentType: "application/x-www-form-urlencoded",
         data: {
             StatusId: encryptData(spnstatusId),
             statusActionsMappingId: encryptData(spnstatusActionsMappingId),
             projecttype: encryptData(IsAIML)
         },
-        type: 'POST',
-        success: function(response) {
-            
-            if (response != "null" && response != null) {
 
-                const hasIPA = Array.isArray(response) && response.some(item => [53, 63, 68, 73, 78, 83, 88].includes(item.statusactionMappingid));
-                var hasProccesedWithSTC = Array.isArray(response) && response.some(item => [21, 60, 159].includes(item.statusactionMappingid));
-                if (response == -1) {
-                    Swal.fire({ text: "" });
-                } else if (response == 0) {
+        success: function (response) {
+            if (response === -1 || response === "-1") {
+                Swal.fire({
+                    icon: "error",
+                    text: "Unable to retrieve approved project data."
+                });
+                return;
+            }
 
-                    $('#DetailBodyApproved').empty();
-                    $('#DetailBodyApprovedWithSTCCheck').empty();
+            // Handle null, "null", zero, and an empty result array.
+            if (
+                response == null ||
+                response === "null" ||
+                response === 0 ||
+                response === "0" ||
+                (Array.isArray(response) && response.length === 0)
+            ) {
+                const noRecordRow =
+                    "<tr><td class='text-center' colspan='7'>No Record Found</td></tr>";
 
-                    $('#IPADetailBodyApproved').empty();
-                    listItem += "<tr><td class='text-center' colspan='7'>No Record Found</td></tr>";
+                tableBodies.forEach(function (selector) {
+                    $(selector).html(noRecordRow);
+                });
 
+                $("#lblTotal").html("0");
 
-                    $("#DetailBodyApproved").html(listItem);
-                    $("#IPADetailBodyApproved").html(listItem);
-                    $("#DetailBodyApprovedWithSTCCheck").html(listItem);
-                    $("#lblTotal").html(0);
+                // Initialize the tables after inserting the no-record row.
+                tableSelectors.forEach(function (selector) {
+                    initializeDataTable(selector);
+                });
 
+                return;
+            }
+
+            if (!Array.isArray(response)) {
+                Swal.fire({
+                    icon: "error",
+                    text: "Unexpected response received from the server."
+                });
+                return;
+            }
+
+            const hasIPA = response.some(function (item) {
+                return [53, 63, 68, 73, 78, 83, 88]
+                    .includes(Number(item.statusactionMappingid));
+            });
+
+            const hasProcessedWithSTC = response.some(function (item) {
+                return [21, 60, 159]
+                    .includes(Number(item.statusactionMappingid));
+            });
+
+            const unitId = $("#spndashboardUnitId").text().trim();
+            let listItem = "";
+
+            response.forEach(function (item, index) {
+                const projName = String(item.projName ?? "");
+                const words = projName.trim().split(/\s+/);
+                const shortProjName =
+                    words.length > 6
+                        ? words.slice(0, 6).join(" ") + "..."
+                        : projName;
+
+                const safeProjName = escapeHtml(projName);
+                const safeShortProjName = escapeHtml(shortProjName);
+                const safeProjId = escapeHtml(item.projId);
+                const safeStakeHolder = escapeHtml(item.stakeHolder);
+                const safeTimestamp = escapeHtml(
+                    DateFormateddMMyyyyhhmmss(item.timeStamp)
+                );
+                const mappingId = Number(item.statusactionMappingid);
+
+                listItem += "<tr>";
+                listItem += "<td class='align-middle dp-w-3'>" + (index + 1) + "</td>";
+                listItem += "<td class='align-middle dp-w-3'>" + safeProjId + "</td>";
+
+                if (["1", "2", "3", "4", "5", "7"].includes(unitId)) {
+                    listItem +=
+                        "<td class='align-middle nowrap'>" +
+                        "<a class='ProjName' " +
+                        "title='" + safeProjName + "' " +
+                        "data-proj-id='" + safeProjId + "' " +
+                        "data-proj-name='" + safeShortProjName + "' " +
+                        "href='/Projects/ProjHistory?EncyID=" +
+                        encodeURIComponent(item.encyID ?? "") +
+                        "&Type=XRDC'>" +
+                        safeShortProjName +
+                        "</a>" +
+                        "<span class='d-none'>" + safeProjName + "</span>" +
+                        "</td>";
                 } else {
-                    let count = 1;
+                    listItem +=
+                        "<td class='align-middle nowrap'>" +
+                        "<span class='ProjName' title='" + safeProjName + "'>" +
+                        safeShortProjName +
+                        "</span></td>";
+                }
 
-                    const unitId = $('#spndashboardUnitId').text().trim();
+                listItem +=
+                    "<td class='align-middle'>" + safeStakeHolder + "</td>";
 
-                    $('#DetailBodyApproved').empty();
-                    $('#dashboardApproved').dataTable().fnClearTable();
-                    $('#dashboardApproved').dataTable().fnDestroy();
+                listItem +=
+                    "<td class='align-middle'>" + safeTimestamp + "</td>";
 
-                    for (let i = 0; i < response.length; i++) {
-
-                        const projName = response[i].projName;
-                        const words = projName.split(" ");
-                        const shortProjName = words.length > 6 ? words.slice(0, 6).join(" ") + "..." : projName;
-
-                        listItem += "<tr>";
-                        listItem += "<td class='align-middle dp-w-3'>" + count + "</td>";
-                        listItem += "<td class='align-middle dp-w-3'>" + response[i].projId + "</td>";
-                        if (unitId == 1 || unitId == 2 || unitId == 3 || unitId == 4 || unitId == 5 || unitId == 7) {
-                            listItem += "<td class='align-middle nowrap'>" +
-                                "<a class='ProjName' title='" + projName + "' data-proj-id='" + response[i].projId + "' data-proj-name='" + shortProjName + "' " +
-                                "href='/Projects/ProjHistory?EncyID=" + response[i].encyID + "&Type=XRDC'>" +
-                                shortProjName + "</a><span class='d-none'>'" + projName + "'</span></td>";
-                        } else {
-                            listItem += "<td class='align-middle nowrap'><span id='ProjName' title='" + projName + "'>" + shortProjName + "</span></td>";
-                        }
-
-                        listItem += "<td class='align-middle'><span id='ProjName'>" + response[i].stakeHolder + "</span></td>";
-                        listItem += "<td class='align-middle'><span id='ProjName'>" + DateFormateddMMyyyyhhmmss(response[i].timeStamp) + "</span></td>";
-                        // listItem += "<td ><span class='badge badge-success' id='divName'>" + Status + "</span></td>";
-
-                        if (response[i].statusactionMappingid == 53) {
-                            if (response[i].approvedDt != null && response[i].approvedRemarks != null) {
-                                const visClass = (response[i].statusactionMappingid == 53) ? "dp-vis-visible" : "dp-vis-hidden";
-
-                                listItem += `
-<td class="text-center noExport">
-  <button 
-      class="badge badge-success generateCertificate ${visClass}"
-      data-project="${encodeURIComponent(response[i].projName)}"
-      data-remarks="${encodeURIComponent(response[i].approvedRemarks)}"
-      data-date="${encodeURIComponent(response[i].approvedDt)}">
-      PDF
-  </button>
-</td>`;
-
-                            } else {
-                                listItem += `<td></td>`;
-                            }
-
-                        } else if ([63, 68, 73, 78, 83, 88].includes(response[i].statusactionMappingid)) {
-
-                            if (response[i].hasAttachment == true && response[i].isSponsor == true) {
-                                listItem += `
-<td>
-    <a href="javascript:void(0);" 
-       class="anchorDetail" 
-       data-id="${response[i].psmIds}">
-        <img src="/assets/images/icons/attachemnts_clip.png" 
-             alt="Icon" 
-             class="dp-attach-icon">
-    </a>
-</td>`;
-                            }
-                           
-                            else {
-                                listItem += `<td>No Attachemnts</td>`;
-                            }
-
-
-                        } else if (response[i].statusactionMappingid == 21 || response[i].statusactionMappingid == 60 || response[i].statusactionMappingid == 159) {
-                            if (unitId == 1 || unitId == 2) {
-                                listItem += `
-<td class="text-center noExport">   
-    <div class="toggle-container d-flex">
-        <span class="toggle-label text-danger mr-2">NO</span>
-
-        <div class="form-check form-switch">
-            <input class="form-check-input toggleSwitch"
-                   data-projid="${response[i].encyID}"
-                   type="checkbox"
-                   ${response[i].fieldInSTC ? 'checked' : ''}>
-            <label class="form-check-label"></label>
-        </div>
-
-        <span class="toggle-label text-success">YES</span>
-    </div>
-</td>`;
-                            }
-                            else {
-                                listItem += `
-<td class="text-center noExport">
-    <div class="toggle-container d-flex">
-        <span class="toggle-label text-danger mr-2">NO</span>
-
-        <div class="form-check form-switch">
-            <input class="form-check-input"
-                   data-projid="${response[i].encyID}"
-                   type="checkbox"
-                   ${response[i].fieldInSTC ? 'checked' : ''} disabled>
-            <label class="form-check-label"></label>
-        </div>
-
-        <span class="toggle-label text-success">YES</span>
-    </div>
-</td>`;
-                            }
-
-                        }
-
-                        listItem += "</tr>";
-                        count++;
-                    }
-
-                    if (hasIPA) {
-                        refreshDataTable('#IPAdashboardApproved');
-                        $("#IPADetailBodyApproved").html(listItem);
-
-                        initializeDataTable('#IPAdashboardApproved')
-
-                    }
-
-                    else if (hasProccesedWithSTC) {
-
-                        $("#DetailBodyApprovedWithSTCCheck").html(listItem);
-                        initializeDataTable('#dashboardApprovedSTC');
-                    }
-                    else {
-
-                        refreshDataTable('#dashboardApproved');
-                        $("#DetailBodyApproved").html(listItem);
-
-                        initializeDataTable('#dashboardApproved')
-
+                // Certificate PDF
+                if (mappingId === 53) {
+                    if (item.approvedDt != null && item.approvedRemarks != null) {
+                        listItem += `
+                            <td class="text-center noExport">
+                                <button
+                                    type="button"
+                                    class="badge badge-success generateCertificate dp-vis-visible"
+                                    data-project="${encodeURIComponent(item.projName ?? "")}"
+                                    data-remarks="${encodeURIComponent(item.approvedRemarks)}"
+                                    data-date="${encodeURIComponent(item.approvedDt)}">
+                                    PDF
+                                </button>
+                            </td>`;
+                    } else {
+                        listItem += "<td></td>";
                     }
                 }
-            }
-            else {
 
-                $('#DetailBodyApproved').empty();
-                listItem += "<tr><td class='text-center' colspan='7'>No Record Found</td></tr>";
-                $("#DetailBodyApproved").html(listItem);
+                // Attachments
+                else if ([63, 68, 73, 78, 83, 88].includes(mappingId)) {
+                    if (item.hasAttachment === true && item.isSponsor === true) {
+                        listItem += `
+                            <td>
+                                <a href="javascript:void(0);"
+                                   class="anchorDetail"
+                                   data-id="${escapeHtml(item.psmIds)}">
+                                    <img src="/assets/images/icons/attachemnts_clip.png"
+                                         alt="Attachments"
+                                         class="dp-attach-icon">
+                                </a>
+                            </td>`;
+                    } else {
+                        listItem += "<td>No Attachments</td>";
+                    }
+                }
 
+                // STC toggle
+                else if ([21, 60, 159].includes(mappingId)) {
+                    const checked = item.fieldInSTC ? "checked" : "";
+
+                    if (unitId === "1" || unitId === "2") {
+                        listItem += `
+                            <td class="text-center noExport">
+                                <div class="toggle-container d-flex">
+                                    <span class="toggle-label text-danger mr-2">NO</span>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input toggleSwitch"
+                                               data-projid="${escapeHtml(item.encyID)}"
+                                               type="checkbox"
+                                               ${checked}>
+                                        <label class="form-check-label"></label>
+                                    </div>
+                                    <span class="toggle-label text-success">YES</span>
+                                </div>
+                            </td>`;
+                    } else {
+                        listItem += `
+                            <td class="text-center noExport">
+                                <div class="toggle-container d-flex">
+                                    <span class="toggle-label text-danger mr-2">NO</span>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input"
+                                               data-projid="${escapeHtml(item.encyID)}"
+                                               type="checkbox"
+                                               ${checked}
+                                               disabled>
+                                        <label class="form-check-label"></label>
+                                    </div>
+                                    <span class="toggle-label text-success">YES</span>
+                                </div>
+                            </td>`;
+                    }
+                }
+
+                listItem += "</tr>";
+            });
+
+            let targetTable;
+            let targetBody;
+
+            if (hasIPA) {
+                targetTable = "#IPAdashboardApproved";
+                targetBody = "#IPADetailBodyApproved";
+            } else if (hasProcessedWithSTC) {
+                targetTable = "#dashboardApprovedSTC";
+                targetBody = "#DetailBodyApprovedWithSTCCheck";
+            } else {
+                targetTable = "#dashboardApproved";
+                targetBody = "#DetailBodyApproved";
             }
+
+            $(targetBody).html(listItem);
+            initializeDataTable(targetTable);
         },
-        error: function(result) {
-            Swal.fire({ text: "" });
+
+        error: function (xhr, status, error) {
+            console.error("GetDashboardApproved failed:", status, error);
+
+            Swal.fire({
+                icon: "error",
+                text: "An error occurred while loading approved projects."
+            });
         }
     });
 }
