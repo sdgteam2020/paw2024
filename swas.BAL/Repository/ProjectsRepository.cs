@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.EntityFrameworkCore.Query.Internal;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using swas.BAL.Constants;
 using swas.BAL.DTO;
 using swas.BAL.Helpers;
 using swas.BAL.Interfaces;
@@ -171,16 +172,16 @@ namespace swas.BAL.Repository
 
                                 };
                                 bool isAllowedUnit =
-               Logins.unitid == 1 ||
-               Logins.unitid == 2 ||
-               Logins.unitid == 3 ||
-               Logins.unitid == 4 ||
-               Logins.unitid == 5 ||
-               Logins.unitid == stakeHolderId;
+                                                    Logins.unitid == (int)UnitTypeEnum.DDGIT ||
+                                                    Logins.unitid == (int)UnitTypeEnum.DGIS ||
+                                                    Logins.unitid == (int)UnitTypeEnum.ACG ||
+                                                    Logins.unitid == (int)UnitTypeEnum.ASDC ||
+                                                    Logins.unitid == (int)UnitTypeEnum.AHCC ||
+                                                    Logins.unitid == stakeHolderId;
 
                                 item.isSponsor = isAllowedUnit;
                                 item.HasAttachment = reader.GetInt32(reader.GetOrdinal("HasAttachment")) == 1;
-                                if (item.StatusactionMappingid == 53)
+                                if (item.StatusactionMappingid == (int)StatusActionsMappingEnum.IPAStageDDGIT_ApprovedOrCompleted)
                                 {
                                     item.StakeHolderId = reader.GetInt32(reader.GetOrdinal("StakeHolderId"));
                                     if (isAllowedUnit)
@@ -312,19 +313,18 @@ namespace swas.BAL.Repository
                     cmt.DateTimeOfUpdate = DateTime.Now;
                 }
 
-                    psmove.ProjId = project.ProjId;
-             //21  //ajayupdate
+                psmove.ProjId = project.ProjId;
                 psmove.Remarks = project.InitialRemark;
                 psmove.FromUnitId = Logins.unitid ?? 0;
                 if(project.Is_AI_ML ==true)
                 {
-                    psmove.StatusActionsMappingId = 159; //21  //ajayupdate
-                    psmove.ToUnitId = 2; //  
+                    psmove.StatusActionsMappingId = (int)StatusActionsMappingEnum.NewProjectsHQDGISAIOrML_ForwardProj;
+                    psmove.ToUnitId = (int)UnitTypeEnum.DGIS;  
                 }
                 else
                 {
-                    psmove.StatusActionsMappingId = 1;
-                    psmove.ToUnitId = 1; //  
+                    psmove.StatusActionsMappingId = (int)StatusActionsMappingEnum.NewProjectDDGIT_ForwardProj;
+                    psmove.ToUnitId = (int)UnitTypeEnum.DDGIT;
 
                 }
               
@@ -1202,7 +1202,7 @@ namespace swas.BAL.Repository
                     int newToUnit = project.Is_AI_ML == true ? 2 : 1;
 
                     // Movement 1 (current)
-                    existpsmid.StatusActionsMappingId = project.Is_AI_ML == true ? 159 : 1;
+                    existpsmid.StatusActionsMappingId = project.Is_AI_ML == true ? (int)StatusActionsMappingEnum.NewProjectsHQDGISAIOrML_ForwardProj : (int)StatusActionsMappingEnum.NewProjectDDGIT_ForwardProj;
                     existpsmid.ToUnitId = newToUnit;
 
                     if (!datesLocked)
@@ -1862,7 +1862,7 @@ namespace swas.BAL.Repository
                 _httpContextAccessor.HttpContext?.Session,
                 "User");
 
-            if (login?.unitid != 1)
+            if (login?.unitid != (int)UnitTypeEnum.DDGIT)
                 return false;
 
             using var transaction = await _dbContext.Database.BeginTransactionAsync(

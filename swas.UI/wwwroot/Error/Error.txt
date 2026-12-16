@@ -1,0 +1,900 @@
+-----------------------------------------------------------------------------
+Date : 29-04-2022 16:54:09
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 16:54:09
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:07:04
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:07:04
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:07:10
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:07:10
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:07:32
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:07:32
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:09:53
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:09:53
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:09:56
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:09:56
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:10:42
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:10:42
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:15:20
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:15:20
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:15:37
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:15:37
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:15:55
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:15:55
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:15:58
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:15:58
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:16:10
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:16:10
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:18:15
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:18:15
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:18:54
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:18:54
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:19:45
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:19:45
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:28:35
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-04-2022 17:28:35
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 30-04-2026 10:56:48
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 30-04-2026 10:56:48
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 30-04-2026 11:03:11
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 30-04-2026 11:03:11
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 30-04-2026 12:47:23
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 30-04-2026 12:47:23
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 30-04-2026 14:21:48
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 30-04-2026 14:21:48
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 30-04-2026 14:22:26
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 30-04-2026 14:22:26
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-05-2026 10:07:57
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-05-2026 10:07:57
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-05-2026 10:09:32
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-05-2026 10:09:32
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-05-2026 10:39:10
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-05-2026 10:39:10
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-05-2026 10:39:48
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-05-2026 10:39:48
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-05-2026 17:09:07
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-05-2026 17:09:07
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 12:28:09
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 12:28:09
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 12:47:30
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 12:47:30
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 12:52:34
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 12:52:34
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 14:15:39
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 14:15:39
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:29:41
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:29:41
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:35:00
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:35:00
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:41:13
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:41:13
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:43:23
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:43:23
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:45:27
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:45:27
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:47:51
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:47:51
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:48:57
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:48:57
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:49:33
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:49:33
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:49:34
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 05-05-2026 15:49:34
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 16-05-2026 14:35:09
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 16-05-2026 14:35:09
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 16-05-2026 14:39:17
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 16-05-2026 14:39:17
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 16-05-2026 14:42:34
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 16-05-2026 14:42:34
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 16-05-2026 16:13:00
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 16-05-2026 16:13:00
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 19-05-2026 10:33:30
+Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 10:33:30
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 19-05-2026 11:07:34
+The ConnectionString property has not been initialized.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 11:09:32
+The ConnectionString property has not been initialized.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 11:09:45
+Unhandled error in GetWhiteListedActionProj. The ConnectionString property has not been initialized.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 11:10:08
+Unhandled error in GetWhiteListedActionProj. The ConnectionString property has not been initialized.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 11:11:22
+Unhandled error in GetWhiteListedActionProj. The ConnectionString property has not been initialized.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:24:18
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:24:30
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:24:43
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:25:07
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:25:22
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:25:29
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:25:53
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:26:15
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 19-05-2026 14:27:09
+The entity type 'DTOForeClose' requires a primary key to be defined. If you intended to use a keyless entity type, call 'HasNoKey' in 'OnModelCreating'. For more information on keyless entity types, see https://go.microsoft.com/fwlink/?linkid=2141943.
+-----------------------------------------------------------------------------
+Date : 25-05-2026 14:40:48
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 01-06-2026 10:09:07
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 01-06-2026 10:09:07
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-06-2026 11:50:33
+Error while Fetching Closeitems : Invalid column name 'ProjId'.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 15:46:59
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 15:46:59
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:27:27
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:27:27
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:27:27
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:27:31
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:27:32
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:27:32
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:32:36
+Unhandled error in IsReadComment.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:33:52
+Unhandled error in IsReadComment.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:36:17
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:36:17
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:36:17
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:36:21
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:36:22
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:36:22
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:36:30
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:57:17
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 16:57:18
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-06-2026 17:01:54
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-06-2026 17:01:54
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 03-06-2026 11:24:17
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 03-06-2026 11:24:17
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-06-2026 15:26:02
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-06-2026 15:26:02
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-06-2026 16:56:25
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-06-2026 16:56:25
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-06-2026 16:56:29
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-06-2026 16:56:29
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-06-2026 16:56:31
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 04-06-2026 16:56:35
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 04-06-2026 16:56:35
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:22:58
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:22:58
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:23:03
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:23:03
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:23:08
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:23:08
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:23:17
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:23:17
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:24:14
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:24:14
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:26:10
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:26:10
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:26:28
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:26:28
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:27:09
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:27:12
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:29:50
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:29:50
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:30:14
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:30:14
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:35:56
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:35:56
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:36:51
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 09-06-2026 15:37:11
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 10-06-2026 11:36:42
+Keyword not supported: 'integrated_security'.
+-----------------------------------------------------------------------------
+Date : 10-06-2026 11:36:53
+Keyword not supported: 'integrated_security'.
+-----------------------------------------------------------------------------
+Date : 2026-06-24 09:38:58
+An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+-----------------------------------------------------------------------------
+Date : 21-07-2026 17:11:38
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 21-07-2026 17:11:41
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 25-09-2026 11:10:52
+Argument data type nvarchar is invalid for argument 2 of string_agg function.
+-----------------------------------------------------------------------------
+Date : 25-09-2026 11:10:52
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 25-09-2026 11:11:07
+Argument data type nvarchar is invalid for argument 2 of string_agg function.
+-----------------------------------------------------------------------------
+Date : 25-09-2026 11:11:07
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 25-09-2026 14:10:06
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 25-09-2026 14:10:06
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 25-09-2026 14:10:09
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 25-09-2026 14:10:09
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 28-09-2026 12:27:11
+A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: Named Pipes Provider, error: 40 - Could not open a connection to SQL Server)
+-----------------------------------------------------------------------------
+Date : 28-09-2026 12:28:08
+A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: Named Pipes Provider, error: 40 - Could not open a connection to SQL Server)
+-----------------------------------------------------------------------------
+Date : 28-09-2026 12:40:51
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 28-09-2026 12:40:51
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 28-09-2026 12:45:09
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 28-09-2026 16:07:53
+Unable to cast object of type 'System.String' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 28-09-2026 16:07:53
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-09-2026 11:35:53
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-09-2026 11:35:53
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-09-2026 11:47:47
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-09-2026 11:47:47
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-09-2026 11:59:30
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-09-2026 11:59:30
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-09-2026 12:00:38
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-09-2026 12:00:57
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 29-09-2026 12:00:57
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 29-09-2026 12:05:40
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 09:18:48
+An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 12:42:42
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 12:42:42
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 12:42:47
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:41:04
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:41:04
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:41:24
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:41:24
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:43:58
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:44:32
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:51:33
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:51:33
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:51:40
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:51:40
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:54:33
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:54:33
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:55:10
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:55:25
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:59:08
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:59:31
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:59:45
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 16:59:45
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:03:57
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:03:57
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:04:07
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:04:07
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:05:15
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:05:32
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:07:28
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:10:51
+Add Project failed in ProjectsController.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:13:11
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:13:11
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:14:06
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:14:12
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:15:11
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:15:11
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:15:19
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:15:19
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:17:19
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:17:42
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:18:59
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:18:59
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:20:44
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:20:44
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:20:50
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:20:50
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:28:35
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 17:28:35
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 14-10-2026 18:57:32
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 14-10-2026 18:57:32
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 19-10-2026 10:36:48
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 19-10-2026 10:36:58
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:05:18
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:05:18
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:05:23
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:05:23
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:06:07
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:06:07
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:06:23
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:06:24
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:08:07
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:08:07
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 22-10-2026 12:09:54
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 26-10-2026 15:40:00
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 26-10-2026 15:40:02
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 26-10-2026 15:40:04
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 26-10-2026 15:40:05
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 26-10-2026 15:40:22
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 26-10-2026 16:07:26
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 26-10-2026 16:08:51
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 26-10-2026 16:09:07
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 26-10-2026 16:09:33
+Error while Fetching Closeitems : Unable to cast object of type 'System.Boolean' to type 'System.Int32'.
+-----------------------------------------------------------------------------
+Date : 28-10-2026 12:16:05
+The data types int and int encrypted with (encryption_type = 'DETERMINISTIC', encryption_algorithm_name = 'AEAD_AES_256_CBC_HMAC_SHA_256', column_encryption_key_name = 'AlwaysEncrypted_new', column_encryption_key_database_name = 'paw10_06_26_Latest') are incompatible in the equal to operator.
+-----------------------------------------------------------------------------
+Date : 30-10-2026 16:32:54
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 30-10-2026 16:32:54
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 30-10-2026 16:33:23
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 30-10-2026 16:33:32
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 02-11-2026 10:08:43
+Data is Null. This method or property cannot be called on Null values.
+-----------------------------------------------------------------------------
+Date : 02-11-2026 10:08:43
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 10-11-2026 11:45:17
+Add Project failed in ProjectsController.
+-----------------------------------------------------------------------------
+Date : 10-11-2026 11:46:47
+Add Project failed in ProjectsController.
+-----------------------------------------------------------------------------
+Date : 10-11-2026 12:00:14
+Add Project failed in ProjectsController.
+-----------------------------------------------------------------------------
+Date : 10-11-2026 12:02:46
+Add Project failed in ProjectsController.
+-----------------------------------------------------------------------------
+Date : 11-11-2026 17:11:52
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 11-11-2026 17:11:57
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 11-11-2026 17:13:23
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 11-11-2026 17:19:02
+Could not find a part of the path 'E:\VersionControl\PAW2.0\swas.UI\wwwroot\Download\443.pdf'.
+-----------------------------------------------------------------------------
+Date : 11-11-2026 17:19:13
+Could not find a part of the path 'E:\VersionControl\PAW2.0\swas.UI\wwwroot\Download\595.pdf'.
+-----------------------------------------------------------------------------
+Date : 11-11-2026 17:24:36
+Could not find a part of the path 'E:\VersionControl\PAW2.0\swas.UI\wwwroot\Download\793.pdf'.
+-----------------------------------------------------------------------------
+Date : 12-11-2026 16:23:58
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 12-11-2026 16:44:38
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 12-11-2026 16:46:15
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 12-11-2026 16:46:33
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 12-11-2026 16:47:46
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 13-11-2026 10:29:19
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 13-11-2026 10:30:07
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 13-11-2026 10:32:02
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 13-11-2026 11:19:14
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 13-11-2026 11:22:28
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 13-11-2026 11:46:18
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 13-11-2026 11:46:56
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 13-11-2026 11:47:14
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 20-11-2026 12:50:10
+Request failed & Status Code : 500
+-----------------------------------------------------------------------------
+Date : 10-12-2026 14:54:48
+An error occurred during a cryptographic operation. Refer to the inner exception for more information.
+-----------------------------------------------------------------------------
+Date : 10-12-2026 14:54:48
+Request failed & Status Code : 200
+-----------------------------------------------------------------------------
+Date : 2026-12-16 10:02:08 AM
+PDF version is not valid.
+-----------------------------------------------------------------------------
+Date : 2026-12-16 10:02:13 AM
+PDF header not found.
+-----------------------------------------------------------------------------
+Date : 2026-12-16 10:02:17 AM
+PDF version is not valid.

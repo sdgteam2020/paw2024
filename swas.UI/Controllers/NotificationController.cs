@@ -1,17 +1,18 @@
-﻿using iText.Commons.Actions.Contexts;
+﻿using System.Configuration;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using iText.Commons.Actions.Contexts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using swas.BAL.Constants;
 using swas.BAL.DTO;
 using swas.BAL.Helpers;
 using swas.BAL.Interfaces;
 using swas.BAL.Repository;
 using swas.DAL;
 using swas.DAL.Models;
-using System.Configuration;
-using System.Security.Claims;
-using System.Security.Cryptography;
 
 namespace swas.UI.Controllers
 {
@@ -83,10 +84,10 @@ namespace swas.UI.Controllers
                             var project = await _projectsRepository.GetProjectByIdAsync(ProjId);
 
                             unitid = project.StakeHolderId;
-                            if (unitid == 1 || unitid == 3 || unitid == 4 || unitid == 5)
+                            if (unitid == (int)UnitTypeEnum.DDGIT || unitid == (int)UnitTypeEnum.ACG || unitid == (int)UnitTypeEnum.ASDC || unitid == (int)UnitTypeEnum.AHCC)
                             {
                                 int[] stausid = { 26, 31, 37, 21 };
-                                int[] unitids = { 4, 3, 5, 1 };
+                                int[] unitids = { (int)UnitTypeEnum.ASDC, (int)UnitTypeEnum.ACG, (int)UnitTypeEnum.AHCC, (int)UnitTypeEnum.DDGIT };
                                 for (int i = 0; i < stausid.Length; i++)
                                 {
                                     Notification notify = new Notification();

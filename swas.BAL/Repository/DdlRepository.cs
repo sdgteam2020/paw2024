@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
+using swas.BAL.Constants;
 using swas.BAL.DTO;
 using swas.BAL.Interfaces;
 using swas.DAL;
@@ -158,11 +159,11 @@ namespace swas.BAL.Repository
 
             if (excludeStage1)
             {
-                stagesQuery = stagesQuery.Where(a => a.StagesId != 1 && a.StagesId !=3);
+                stagesQuery = stagesQuery.Where(a => a.StagesId != (int)ProjectStageEnum.InitialStage && a.StagesId != (int)ProjectStageEnum.PostDevelopmentStage);
             }
             else
             {
-                stagesQuery = stagesQuery.Where(a => a.StagesId == 1);
+                stagesQuery = stagesQuery.Where(a => a.StagesId == (int)ProjectStageEnum.InitialStage);
             }
 
             var stages = await stagesQuery.ToListAsync();

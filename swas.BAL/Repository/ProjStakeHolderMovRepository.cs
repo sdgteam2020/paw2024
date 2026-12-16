@@ -1,33 +1,34 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using ASPNetCoreIdentityCustomFields.Data;
+using Dapper;
+using Grpc.Core;
+using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Microsoft.Extensions.Options;
+using swas.BAL.Constants;
 using swas.BAL.DTO;
 using swas.BAL.Helpers;
 using swas.BAL.Interfaces;
+using swas.BAL.Utility;
 using swas.DAL;
 using swas.DAL.Models;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.DataProtection;
-using Grpc.Core;
-using Microsoft.Extensions.Options;
-using Microsoft.AspNetCore.Components.Routing;
-using ASPNetCoreIdentityCustomFields.Data;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using System.Xml.Linq;
-using System.Net.NetworkInformation;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Diagnostics;
-using swas.BAL.Utility;
+using System.Globalization;
+using System.Linq;
+using System.Net.NetworkInformation;
+using System.Text;
+using System.Threading.Tasks;
+using System.Xml.Linq;
 using static Grpc.Core.ChannelOption;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static swas.DAL.Models.LegacyHistory;
-using Dapper;
 
 
 namespace swas.BAL.Repository
@@ -666,7 +667,7 @@ namespace swas.BAL.Repository
                     var ret = await (from act in _dbContext.TrnStatusActionsMapping
                                      join sts in _dbContext.mStatus on act.StatusId equals sts.StatusId
                                      join mov in _dbContext.ProjStakeHolderMov on act.StatusActionsMappingId equals mov.StatusActionsMappingId
-                                     where act.ActionsId == 2 && act.StatusId == StatusId && mov.ProjId == ProjId
+                                     where act.ActionsId == (int)ProjectActionEnum.ApprovedOrCompleted && act.StatusId == StatusId && mov.ProjId == ProjId
                                      && mov.IsActive == true && mov.UndoRemarks == null
                                      select new TrnStatusActionsMapping
                                      {
@@ -683,7 +684,7 @@ namespace swas.BAL.Repository
                     var ret = await (from act in _dbContext.TrnStatusActionsMapping
                                      join sts in _dbContext.mStatus on act.StatusId equals sts.StatusId
                                      join mov in _dbContext.ProjStakeHolderMov on act.StatusActionsMappingId equals mov.StatusActionsMappingId
-                                     where act.ActionsId == 1 && mov.ProjId == ProjId && mov.ToUnitId == 1 && mov.IsComment == true
+                                     where act.ActionsId == (int)ProjectActionEnum.ForwardProject && mov.ProjId == ProjId && mov.ToUnitId == (int)UnitTypeEnum.DDGIT && mov.IsComment == true
                                      && mov.IsActive == true && mov.UndoRemarks == null
                                      select new TrnStatusActionsMapping
                                      {

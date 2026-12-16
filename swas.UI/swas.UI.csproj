@@ -73,6 +73,7 @@
 
     <Folder Include="wwwroot\lib\pdfjs\" />
     <Folder Include="wwwroot\Download\" />
+    <Folder Include="wwwroot\Uploads\" />
     <Folder Include="wwwroot\sweetalert2\" />
     <Folder Include="wwwroot\Uploads\" />
   </ItemGroup>

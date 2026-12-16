@@ -67,7 +67,6 @@ builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 builder.Services.AddScoped<IUnitRepository, UnitRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRankRepository, RankRepository>();
-builder.Services.AddScoped<IAttHistComment, AttHistCommentRepository>();
 builder.Services.AddScoped<IProjComments, ProjComments>();
 builder.Services.AddScoped<IStkStatusRepository, StkStatusRepository>();
 builder.Services.AddScoped<IStkCommentRepository, StkCommentRepository>();
