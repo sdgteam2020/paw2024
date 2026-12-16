@@ -761,7 +761,7 @@ function GetAllDashbaordCount() {
             $(document)
                 .off("click.approvedProj", ".ApprovedProj")
                 .on("click.approvedProj", ".ApprovedProj", function () {
-                    debugger;
+                    
                     const $container = $(this).closest("div");
                     const tot = $container.find(".totalcount").text();
                     
@@ -1523,7 +1523,7 @@ function getProjGetsummay(spnstatusId, IsDuplicate) {
                                         "</td>";
                                 }
                                 else {
-                                    //listItem += "<td ><span class='badge badge-danger' id='divName'>Pending</span></td>";
+                               
                                     listItem += `<td ><span class='badge badge-danger' id='divName' title='Pending with ${response[i].toUnitName}'>${response[i].toUnitName}</span></td>`;
                                 }
                             }
@@ -1760,7 +1760,7 @@ function getProjBisagN(spnstatusId, spnstatusActionsMappingId) {
 
 
 function CreateChartSummary() {
-
+    
     $.ajax({
         type: "POST",
         url: '/Home/CreateChartSummary',
@@ -1769,6 +1769,11 @@ function CreateChartSummary() {
 
         },
         success: function (data) {
+
+         
+            const TotalProjects = data.totalCount;
+            $("#TotalProjects").text(TotalProjects);
+
             const ProjectStatus = data.projectStatus;
             const colors = [
                 "#73a3f9", "#fbbb4b", "#c3cad4", "#48d0ad", "#a88bfa",
@@ -1933,7 +1938,8 @@ function CreateChartSummary() {
                 },
                 plugins: [ChartDataLabels]
             });
-            const TotalProjects = data.totalProjects;
+            // Fetch total submitted projects
+          
 
         }
 
@@ -2007,7 +2013,7 @@ $(document).ready(function () {
         $.ajax({
             type: "GET",
             url: TeamDetailPostBackURL,
-            data: { Id: id }, // no quotes needed
+            data: { Id: encryptData(id) }, // no quotes needed
             success: function (response) {
                 
                 $('#myModalContenthistoryAttechment').html(response);
@@ -2166,19 +2172,10 @@ function setToggleButtonState(showingAIML) {
     }
 }
 
-//$(document).on('click', '#btnToggleAIML', function () {
-//    stcShowingAIML = !stcShowingAIML;
-//    setToggleButtonState(stcShowingAIML);
 
-//    // Re-fetch from the server with the flag flipped each click:
-//    // 1st click -> true (AI/ML only), 2nd click -> false (regular), etc.
-//    // Adjust statusId/statusActionsMappingId to whatever this modal's
-//    // context actually needs.
-//    getProjApproved(60, 1, stcShowingAIML);
-//});
 
 $('#ProcessApproved').on('hidden.bs.modal', function () {
-    /*   setToggleButtonState(false);*/
+
     $('.btnaimltoggle').addClass('d-none');
 });
 

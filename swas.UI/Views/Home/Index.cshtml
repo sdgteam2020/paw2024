@@ -19,7 +19,7 @@
 
     <script src="~/js/chartjs-plugin-datalabels.js"></script>
     <!--plugins-->
-@* <script language="JavaScript" type="text/javascript" src="~/assets/plugins/chartjs/chart.min.js"></script> *@
+
 
 <span id="spndashboardUnitId" class="d-none">@ViewBag.UnitId</span>
 
@@ -35,12 +35,33 @@
         <!-- Year Wise Status -->
         <div class="col-12 col-md-6 col-lg-6">
             <div class="card">
+
                 <div class="header-container text-center text-white py-2">
                     Year Wise Entered Project
                 </div>
-                <div class="chart-box p-2">
-                    <canvas id="yearsStatusChart" class="w-100 db-canvas-h400"></canvas>
+
+                <!-- Total Submitted Projects -->
+                <div class="d-flex justify-content-center align-items-center
+                    gap-2 py-2 border-bottom bg-light">
+
+                    <span class="fw-bold">
+                        Total Submitted Projects :
+                    </span>
+
+                    <span id="TotalProjects"
+                          class="text-primary fw-bold fs-4">
+                        0
+                    </span>
+
                 </div>
+
+                <!-- Year Wise Chart -->
+                <div class="chart-box p-2">
+                    <canvas id="yearsStatusChart"
+                            class="w-100 db-canvas-h400">
+                    </canvas>
+                </div>
+
             </div>
         </div>
 

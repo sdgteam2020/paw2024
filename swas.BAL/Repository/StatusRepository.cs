@@ -33,7 +33,7 @@ namespace swas.BAL.Repository
                 var ret = (from Status in _dbContext.mStatus
                            join Stages in _dbContext.mStages on Status.StageId equals Stages.StagesId
 
-                           where Status.StageId == ParentId && Status.StatusId == 1 && Status.IsActive == true
+                           where Status.StageId == ParentId && Status.StatusId == 1 || Status.StatusId == 55 && Status.IsActive == true
                            select new DTODDLComman
                            {
                                Name = Status.Status,

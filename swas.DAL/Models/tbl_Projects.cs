@@ -231,25 +231,6 @@ namespace swas.DAL.Models
 
 
 
-        // [Display(Name = "Additional_Ports")]
-        //[StringLength(601, ErrorMessage = "Additional_Ports details cannot exceed 501 characters.")]
-        //public string? Additional_Ports { get; set; } 
-
-        // [Display(Name = "Concurrent_users")]
-        //[StringLength(301, ErrorMessage = "Concurrent_users details cannot exceed 50 Words.")]
-        //public string? Concurrent_users { get; set; } 
-        // [Display(Name = "API_Initegration")]
-        //[StringLength(301, ErrorMessage = "API_Initegrationdetails cannot exceed 50 characters.")]
-        //public string? API_Initegration { get; set; } 
-
-
-        // [Display(Name = "Mission_Critical_appl_justif")]
-        //[StringLength(301, ErrorMessage = "Mission_Critical_appl_justif details cannot exceed 50 Words.")]
-        //public string? Mission_Critical_appl_justif { get; set; } 
-        
-        
-     
-
         // Not present in this form view as required — optional
         [Display(Name = "Projected date of completion incl. broad timelines")]
         [StringLength(501, ErrorMessage = "Timeline details cannot exceed 501 characters.")]
@@ -274,7 +255,7 @@ namespace swas.DAL.Models
         public string? InitialRemark { get; set; }
 
         // Form: TextAreaFor, data_maxlength="500", required
-        //[Required(ErrorMessage = "No of Virtaul Machines required at data centre for hosting is required.")]
+   
         [Display(Name = "No of Virtaul Machines required at data centre for hosting")]
         [StringLength(301, ErrorMessage = "OS details cannot exceed 50 Words.")]
         public string? Detlsof_OS { get; set; }

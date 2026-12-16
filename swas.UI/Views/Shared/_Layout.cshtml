@@ -116,7 +116,7 @@
     <input type="hidden"
            id="hdnInboxUnitId"
            value="@(Logins.unitid ?? 0)" />
-    <input id="Logincrypto" value="@Logins.CryptoKey"/>
+    <input class="d-none" id="Logincrypto" value="@Logins.CryptoKey"/>
 
     <span id="IpAddress" class="da-hidden"> @TempData["ipadd"]</span>
     <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
@@ -158,258 +158,332 @@
 
        
             <!--start sidebar -->
-            <aside class=" sidebar-wrapper" data-simplebar="true">
-                <div class="particles"></div>
-                <div class="sidebar-header paw-sidebar-header-blue">
-                    <div>
-                        <img src="~/assets/images/icons/armylogo.png" class="logo-icon" alt="logo icon">
-                    </div>
-                    <div>
-                        <h4 class="logo-text">PAW</h4>
-                    </div>
-                    <div class="toggle-icon ms-auto">
-                        <ion-icon name="menu-sharp" class="menusharp"></ion-icon>
-                        <img src="~/assets/images/menu-sharp.256x172.png" class="paw-menu-icon" />
-                    </div>
+        <aside class="sidebar-wrapper" data-simplebar="true">
+
+            <div class="particles"></div>
+
+            <div class="sidebar-header paw-sidebar-header-blue">
+                <div>
+                    <img src="~/assets/images/icons/armylogo.png"
+                         class="logo-icon" alt="logo icon">
                 </div>
 
-                <!--navigation-->
-                <ul class="metismenu  sidebar-menu paw-sidebar-bold menu">
+                <div>
+                    <h4 class="logo-text">PAW</h4>
+                </div>
 
-                    @if (HasPermission("Dashboard"))
-                    {
-                        <li>
-                            <div class="parent-icon">
-                                <ion-icon name="home-sharp" id="iconname"></ion-icon>
-                            </div>
-                            <a href="/Home/Index">
-                                <div class="menu-title icon-name paw-menu-title-left0">
-                                    Dashboard :  @Logins.Unit
-                                </div>
-                            </a>
-                        </li>
-                    }
-                    @if (HasPermission("AddNewProject"))
-                    {
-                        <li>
-                            <a href="/Projects/Create">
-                                <div class="icon-container">
-                                    <ion-icon name="ellipse-outline"></ion-icon>
-                                    <span class="icon-name">Add New Project</span>
-                                </div>
-                            </a>
-                        </li>
-                    }
-                @if (HasPermission("InboxPermission"))
-                    {
-                        <li>
-                            <a href="/Projects/ProjDetails">
-                                <div class="inbox-container paw-inbox-ml-46">
-                                    <div class="icon-container paw-inbox-ml--43">
-                                        <ion-icon name="ellipse-outline"></ion-icon>
-                                        <span class="icon-name">Inbox</span>
-                                        <span id="InboxCount" class="badge3 d-none InboxCount">0</span>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>}
-                    @if (HasPermission("StakeholderComments"))
-                    {
-                        <li>
-                            <a href="/Projects/ProjComments"  >
-                                <div class="icon-container">
-                                    <ion-icon name="ellipse-outline"></ion-icon>
-                                    <span class="icon-name">Stakeholder Comments</span>
-                                    <span id="ProjectCommentCount" class="badge5 d-none ProjectCommentCount">0</span>
-                                </div>
-                            </a>
-                        </li>
-                    }
-                    @if (HasPermission("TrackProject"))
-                    {
-                        <li>
-                            <a href="/Search/GetProjLogview">
-                                <div class="icon-container">
-                                    <ion-icon name="ellipse-outline"></ion-icon>
-                                    <span class="icon-name">Track Project</span>
-                                </div>
-                            </a>
-                        </li>
-                    }
+                <button type="button"
+                        class="toggle-icon ms-auto paw-toggle-button"
+                        title="Minimize Sidebar"
+                        aria-label="Toggle Sidebar"
+                        aria-expanded="true">
 
-                    @if (HasPermission("Analysis"))
-                    {
-                        <li>
-                            <a href="/Home/ProjectWiseReport">
-                                <div class="icon-container">
-                                    <ion-icon name="ellipse-outline"></ion-icon>
-                                    <span class="icon-name">Analysis</span>
-                                </div>
-                            </a>
-                        </li>
-                    }
+                    <i class="fa-solid fa-bars paw-menu-toggle-icon"
+                       aria-hidden="true"></i>
 
-                @if (HasPermission("ChatPermission"))
-                    {
-                        <li>
-                            <a href="/Chat/Index">
-                                <div class="inbox-container paw-inbox-ml-46">
-                                    <div class="icon-container paw-inbox-ml--43">
-                                        <ion-icon name="ellipse-outline"></ion-icon>
-                                        <span class="icon-name mr-3">Chat</span>
-                                        <span id="InterUserMsgCount" class="badge3 d-none InterUserMsgCount mt-1">
-                                            <ion-icon name="ellipse" class="new-badge-icon"></ion-icon>
-                                            <span class="new-text">new</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                    }
-                
+                </button>
+            </div>
 
-                @if (User.HasClaim(
-                "Permission",
-                "ApproveLegacyProject"))
-                    {
-                        <li>
-                            <a href="/Home/DateApproval">
-                                <div class="icon-container">
-                                    <ion-icon name="ellipse-outline"></ion-icon>
-                                    <span class="icon-name">Approve Legacy Project</span>
-                                    <span id="ProjectlegacyCount" class="badge5 d-none ProjectlegacyCount">0</span>
-                                </div>
-                            </a>
-                        </li>
-                    }
-               
-                    @if (HasPermission("UserSetting"))
-                    {
-                        <li class="menu-items">
-                            <a href="#"><span class="icon-name">User Setting</span></a>
-
-                            <div class="submenu">
-                                @if (HasPermission("ViewActions"))
-                                {
-                                    <a href="/Actions/Index">View Actions</a>
-                                }
-                                @if (HasPermission("ActionsByStage"))
-                                {
-                                    <a href="/UnitDtls/AddOrEdit">
-                                        Actions by Stage
-                                    </a>
-                                }
-                                @if (HasPermission("ViewStage"))
-                                {
-                                    <a href="/Stages/Create">
-                                        View Stage
-                                    </a>
-                                }
-                                @if (HasPermission("ApprovingAuth"))
-                                {
-                                    <a href="/ActionException/Index">
-                                        Approving Auth
-                                    </a>
-                                }
-                                @if (HasPermission("RegisterNewUser"))
-                                {
-                                    <a href="/Identity/Account/Register"
-                                    target="_new">
-                                        Register New User
-                                    </a>
-                                }
-                                @if (HasPermission("ViewUsers"))
-                                {
-                                    <a href="/Account/GetsAllUsers">
-                                        View Users
-                                    </a>
-                                }
-                                @if (HasPermission("PermissionMaster"))
-                                {
-                                    <a href="/PermissionMaster/Index">
-                                        Permission Master
-                                    </a>
-                                }
-                               
-                            </div>
-                        </li>
-                        <li></li>
-                        <li></li>
-                    }
-
-                @if(HasPermission("UserSetting"))
+            <!-- Navigation -->
+            <ul class="metismenu sidebar-menu paw-sidebar-bold menu">
+                @if (HasPermission("Dashboard"))
                 {
-                     <li>
-                    <a href="/PermissionControl/Index">
-                            <span class="icon-name">   Centralized Permission Control</span>
-                    </a>
+                    <li>
+                        <a href="/Home/Index" title="Dashboard">
+
+                            <div class="icon-container">
+
+                                <i class="fa-solid fa-house paw-home-icon"></i>
+
+                                <span class="icon-name">
+                                    Dashboard : @Logins.Unit
+                                </span>
+
+                            </div>
+
+                        </a>
                     </li>
                 }
 
-                    @if (User.HasClaim(
-                "Permission",
-                "EditProjectMovement"))  
-                    {
-                        <li>
-                            <a href="/Projects/ProjectMovement">
-                                <div class="icon-container">
-                                    <ion-icon name="ellipse-outline"></ion-icon>
-                                    <span class="icon-name">Edit Project Movement</span>
+                @if (HasPermission("AddNewProject"))
+                {
+                    <li>
+                        <a href="/Projects/Create">
+                            <div class="icon-container">
+                                <i class="fa-solid fa-file-circle-plus paw-nav-icon"
+                                   title="Add New Project"></i>
+
+                                <span class="icon-name">Add New Project</span>
+                            </div>
+                        </a>
+                    </li>
+                }
+
+                @if (HasPermission("InboxPermission"))
+                {
+                    <li>
+                        <a href="/Projects/ProjDetails">
+                            <div class="inbox-container paw-inbox-ml-46">
+                                <div class="icon-container paw-inbox-ml--43">
+
+                                    <i class="fa-solid fa-inbox paw-nav-icon"
+                                       title="Inbox"></i>
+
+                                    <span class="icon-name">Inbox</span>
+
+                                    <span id="InboxCount"
+                                          class="badge3 d-none InboxCount">0</span>
                                 </div>
-                            </a>
-                        </li>
-                    }
+                            </div>
+                        </a>
+                    </li>
+                }
 
-                    @if (HasPermission("PolicyCorner"))
-                    {
-                        <li class="menu-items">
+                @if (HasPermission("StakeholderComments"))
+                {
+                    <li>
+                        <a href="/Projects/ProjComments">
+                            <div class="icon-container">
 
-                            <a href="#">
+                                <i class="fa-solid fa-comments paw-nav-icon"
+                                   title="Stakeholder Comments"></i>
+
+                                <span class="icon-name">Stakeholder Comments</span>
+
+                                <span id="ProjectCommentCount"
+                                      class="badge5 d-none ProjectCommentCount">0</span>
+                            </div>
+                        </a>
+                    </li>
+                }
+
+                @if (HasPermission("TrackProject"))
+                {
+                    <li>
+                        <a href="/Search/GetProjLogview">
+                            <div class="icon-container">
+
+                                <i class="fa-solid fa-magnifying-glass-location paw-nav-icon"
+                                   title="Track Project"></i>
+
+                                <span class="icon-name">Track Project</span>
+                            </div>
+                        </a>
+                    </li>
+                }
+
+                @if (HasPermission("Analysis"))
+                {
+                    <li>
+                        <a href="/Home/ProjectWiseReport">
+                            <div class="icon-container">
+
+                                <i class="fa-solid fa-chart-column paw-nav-icon"
+                                   title="Analysis"></i>
+
+                                <span class="icon-name">Analysis</span>
+                            </div>
+                        </a>
+                    </li>
+                }
+
+                @if (HasPermission("ChatPermission"))
+                {
+                    <li>
+                        <a href="/Chat/Index">
+                            <div class="inbox-container paw-inbox-ml-46">
+                                <div class="icon-container paw-inbox-ml--43">
+
+                                    <i class="fa-solid fa-comment-dots paw-nav-icon"
+                                       title="Chat"></i>
+
+                                    <span class="icon-name mr-3">Chat</span>
+
+                                    <span id="InterUserMsgCount"
+                                          class="badge3 d-none InterUserMsgCount mt-1">
+
+                                        <i class="fa-solid fa-circle new-badge-icon"></i>
+
+                                        <span class="new-text">new</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                }
+
+                @if (User.HasClaim("Permission", "ApproveLegacyProject"))
+                {
+                    <li>
+                        <a href="/Home/DateApproval">
+                            <div class="icon-container">
+
+                                <i class="fa-solid fa-file-circle-check paw-nav-icon"
+                                   title="Approve Legacy Project"></i>
+
+                                <span class="icon-name">Approve Legacy Project</span>
+
+                                <span id="ProjectlegacyCount"
+                                      class="badge5 d-none ProjectlegacyCount">0</span>
+                            </div>
+                        </a>
+                    </li>
+                }
+
+                @if (HasPermission("UserSetting"))
+                {
+                    <li class="menu-items">
+
+                        <a href="#">
+                            <i class="fa-solid fa-users-gear paw-nav-icon"
+                               title="User Setting"></i>
+
+                            <span class="icon-name">User Setting</span>
+                        </a>
+
+                        <div class="submenu">
+
+                            @if (HasPermission("ViewActions"))
+                            {
+                                <a href="/Actions/Index">
+                                    <i class="fa-solid fa-list-check paw-submenu-icon"></i>
+                                    View Actions
+                                </a>
+                            }
+
+                            @if (HasPermission("ActionsByStage"))
+                            {
+                                <a href="/UnitDtls/AddOrEdit">
+                                    <i class="fa-solid fa-diagram-project paw-submenu-icon"></i>
+                                    Actions by Stage
+                                </a>
+                            }
+
+                            @if (HasPermission("ViewStage"))
+                            {
+                                <a href="/Stages/Create">
+                                    <i class="fa-solid fa-layer-group paw-submenu-icon"></i>
+                                    View Stage
+                                </a>
+                            }
+
+                            @if (HasPermission("ApprovingAuth"))
+                            {
+                                <a href="/ActionException/Index">
+                                    <i class="fa-solid fa-user-shield paw-submenu-icon"></i>
+                                    Approving Auth
+                                </a>
+                            }
+
+                            @if (HasPermission("RegisterNewUser"))
+                            {
+                                <a href="/Identity/Account/Register" target="_new">
+                                    <i class="fa-solid fa-user-plus paw-submenu-icon"></i>
+                                    Register New User
+                                </a>
+                            }
+
+                            @if (HasPermission("ViewUsers"))
+                            {
+                                <a href="/Account/GetsAllUsers">
+                                    <i class="fa-solid fa-users paw-submenu-icon"></i>
+                                    View Users
+                                </a>
+                            }
+
+                            @if (HasPermission("PermissionMaster"))
+                            {
+                                <a href="/PermissionMaster/Index">
+                                    <i class="fa-solid fa-key paw-submenu-icon"></i>
+                                    Permission Master
+                                </a>
+                            }
+
+                        </div>
+                    </li>
+                }
+
+                @if (HasPermission("UserSetting"))
+                {
+                    <li>
+                        <a href="/PermissionControl/Index"
+                           title="Centralized Permission Control">
+
+                            <div class="icon-container">
+
+                                <i class="fa-solid fa-shield-halved paw-nav-icon"></i>
+
                                 <span class="icon-name">
-                                    Policy Corner
+                                    Centralized Permission Control
                                 </span>
-                            </a>
-
-                            <div class="submenu">
-
-                                @if (HasPermission("WhitelistedAppl"))
-                                {
-                                    <a href="#" id="WLProjList">
-                                        Whitelisted Appl
-                                    </a>
-                                }
-
-                              @*   @if (HasPermission("MinutesOfMtgs"))
-                                {
-                                    <a href="#">
-                                        Minutes of Mtgs
-                                    </a>
-                                } *@
-
-                                @if (HasPermission("SOPOnWhitelisting"))
-                                {
-                                    <a href="/Home/SOPDownload"
-                                    target="_blank">
-                                        SOP on Whitelisting
-                                    </a>
-                                }
-
-                                @if (HasPermission("HelpFile"))
-                                {
-                                    <a href="javascript:void(0);"
-                                    id="FlowPng">
-                                        Help File
-                                    </a>
-                                }
 
                             </div>
-                        </li>
-                    }
 
-                </ul>
+                        </a>
+                    </li>
+                }
 
-                <div class="sidebar-footer"></div>
-            </aside>
+                @if (User.HasClaim("Permission", "EditProjectMovement"))
+                {
+                    <li>
+                        <a href="/Projects/ProjectMovement">
+                            <div class="icon-container">
+
+                                <i class="fa-solid fa-right-left paw-nav-icon"
+                                   title="Edit Project Movement"></i>
+
+                                <span class="icon-name">Edit Project Movement</span>
+                            </div>
+                        </a>
+                    </li>
+                }
+
+                @if (HasPermission("PolicyCorner"))
+                {
+                    <li class="menu-items">
+
+                        <a href="#">
+                            <i class="fa-solid fa-book-open paw-nav-icon"
+                               title="Policy Corner"></i>
+
+                            <span class="icon-name">Policy Corner</span>
+                        </a>
+
+                        <div class="submenu">
+
+                            @if (HasPermission("WhitelistedAppl"))
+                            {
+                                <a href="#" id="WLProjList">
+                                    <i class="fa-solid fa-clipboard-check paw-submenu-icon"></i>
+                                    Whitelisted Appl
+                                </a>
+                            }
+
+                            @if (HasPermission("SOPOnWhitelisting"))
+                            {
+                                <a href="/Home/SOPDownload" target="_blank">
+                                    <i class="fa-solid fa-file-pdf paw-submenu-icon"></i>
+                                    SOP on Whitelisting
+                                </a>
+                            }
+
+                            @if (HasPermission("HelpFile"))
+                            {
+                                <a href="javascript:void(0);" id="FlowPng">
+                                    <i class="fa-solid fa-circle-question paw-submenu-icon"></i>
+                                    Help File
+                                </a>
+                            }
+
+                        </div>
+                    </li>
+                }
+
+            </ul>
+
+            <div class="sidebar-footer"></div>
+
+        </aside>
 
             <!--start top header-->
             <header class="top-header py-2 mb-5 header-container  paw-topheader-noinline">
@@ -460,9 +534,7 @@
                                     </li>
                                 </ul>
                             </a>
-                            @*  <a href="/Account/Logout">
-                                <img src="~/assets/images/icons/logout.png" class="user-img paw-logout-img" alt="Logout">
-                            </a> *@
+                       
                         </div>
                     </div>
                 </nav>
@@ -684,7 +756,7 @@
     @RenderSection("Scripts", required: false)
     <script src="~/developerjs/whitelistedpartialview.js"></script>
     <script src="~/DeveloperJs/ProjectstkholderComments.js"></script>
-
+    <script src="~/assets/js/main.js"></script> 
     <script src="~/DeveloperJs/layout.js"></script>
     <script src="~/developerjs/ProjectstckholdercommentforProjHistory.js"></script>
 	<script src="~/developerjs/promo.js"></script>
@@ -694,6 +766,9 @@
     <script src="~/lib/cryptojs/evpkdf.js"></script>
     <script src="~/lib/cryptojs/cipher-core.js"></script>
     <script src="~/lib/cryptojs/aes.js"></script>
+    <script src="~/DeveloperJs/EncryptedForm.js"
+            asp-append-version="true">
+    </script>
 </body>
 </html>
 

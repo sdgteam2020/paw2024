@@ -129,10 +129,6 @@
     });
 
 
-    // $(document).on("click", "#tabCC",function () {
-
-    //     GetCCProject();
-    // });
 });
 
 
@@ -448,112 +444,27 @@ function Reset() {
 }
 function IsReadInbox(psmId) {
 
+    let userdata = {
+        PsmId: psmId
+    };
+
+    let encrypted_data = encryptData(userdata);
+
     $.ajax({
         url: '/Projects/IsReadInbox',
         type: 'POST',
-        data: { "PsmId": psmId },
+        data: {
+            encrypted_data: encrypted_data,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        },
         success: function (response) {
-            console.log(response);
 
+        },
+        error: function (xhr) {
+            console.error("IsReadInbox request failed:", xhr.status);
         }
     });
 }
-
-// function GetCCProject() {
-
-//     let listitem = "";
-
-//     $.ajax({
-//         url: '/Projects/GetActCcProject',
-//         type: 'POST',
-
-//         success: function (response) {
-//             if (response != null) {
-//                 let count = 0;
-
-//                 for (let i = 0; i < response.length; i++) {
-//                     count++;
-
-//                     listitem += '<tr>';
-
-//                     listitem += '<td><div class="d-flex">' + count;
-
-//                     if (response[i].isRead == false)
-//                         listitem += '<svg xmlns="" width="16" height="16" class="icon-green" fill="currentColor" viewBox="0 0 16 16">' +
-//                             '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z" />' +
-//                             '</svg>';
-//                     else
-//                         listitem += '<svg xmlns="" viewBox="0 0 448 512" width="16" height="16" class="icon-green" fill="currentColor">' +
-//                             '<path d="M342.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L160 178.7l-57.4-57.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l80 80c12.5 12.5 32.8 12.5 45.3 0l160-160zm96 128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L160 402.7 54.6 297.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l256-256z" />' +
-//                             '</svg>';
-
-//                     listitem += '</div></td>';
-
-//                     listitem += '<td>' +
-//                         '<span class="d-none noExport" id="SpnCurrentccProjId">' + response[i].projId + '</span>' +
-//                         '<a data-proj-name="' + response[i].projName + '" data-proj-id="' + response[i].projId + '" href="/Projects/ProjHistory?EncyID=' + response[i].encyID + '&amp;Type=XR12">' +
-//                         '<div class="RefLetter-container" data-tooltip="' + response[i].projName + '">' +
-//                         '<span id="projNamecc">' + trimByChars(response[i].projName, 20) + '</span>' +
-//                         '<span class="RefLetter noExport">' + breakLinesByWords(response[i].projName, 4) + '</span>' +
-//                         '</div></a></td>';
-
-//                     listitem += '<td class="RefLetter-container">' + response[i].unitName +
-//                         '<div class="RefLetter noExport">' + breakLinesByWords(response[i].sponsor, 3) + '</div></td>';
-
-//                     listitem += '<td class="RefLetter-container">' + response[i].fromUnitUserDetail +
-//                         '<div class="RefLetter noExport">' + breakLinesByWords(response[i].fromUnitName, 4) + '</div></td>';
-
-//                     listitem += '<td>' + DateFormateddMMyyyyhhmmss(response[i].timeStamp) + '</td>';
-
-//                     let user = response[i].userDetails;
-//                     listitem += '<td class="RefLetter-container"><div class="noExport">' + trimByWords(user, 2) + '</div>';
-
-//                     if (user != "")
-//                         listitem += '<div class="RefLetter">' + breakLinesByWords(user, 4) + '</div>';
-
-//                     listitem += '</td>';
-
-//                     if (response[i].userDetails != "")
-//                         listitem += '<td>' + DateFormateddMMyyyyhhmmss(response[i].readDate) + '</td>';
-//                     else
-//                         listitem += '<td></td>';
-
-//                     listitem += '<td>' + response[i].stage + '</td>';
-//                     listitem += '<td>' + response[i].status + '</td>';
-
-//                     listitem += '<td>' +
-//                         '<div class="RefLetter-container btn btn-warning p-2 cc-btn">' +
-//                         '<span>Cc</span>' +
-//                         '<div class="RefLetter noExport">' + response[i].ccUnitName + '</div>' +
-//                         '</div></td>';
-
-//                     listitem += '<td><div class="row d-flex">' +
-//                         '<div class="col-md-2">' +
-//                         '<button type="button" class="btn btn-success btn-FwdHistoryCcc btn-history" title="History">' +
-//                         '<i class="fa-solid fa-timeline"></i></button>' +
-//                         '</div></div></td>';
-
-//                     listitem += '</tr>';
-//                 }
-
-//                 $("#cctblData").html(listitem);
-//                 initializeDataTable("#CCtable");
-
-//                 $(document).on('click', ".btn-FwdHistoryCcc", function () {
-
-//                     let projName = $(this).closest("tr").find("#projNamecc").html();
-//                     let finalTitle = "Mov History: " + projName;
-
-//                     $('#ProjFwdHistory').modal('show');
-//                     $('.lblHistory').text(finalTitle);
-
-//                     GetProjectMovHistory($(this).closest("tr").find("#SpnCurrentccProjId").html());
-//                 });
-//             }
-//         }
-//     });
-// }
-
 
 
 
@@ -568,78 +479,165 @@ function truncateText(text, maxWords) {
     return truncated;
 }
 
+
 $(document).on("click", ".date-action", function (e) {
+
     e.preventDefault();
-    
-   
+
     const action = $(this).data("action");
-   
-    const userReq = (action === "back"); // true for 'back', false otherwise
+
+    const userReq = (action === "back");
 
     const $row = $(this).closest("tr");
-    const projId = $row.find(".SpnCurrentProjId").text().trim();
+
+    const projId = $row.find(".SpnCurrentProjId")
+        .text().trim();
+
     const actiontype = $(this).data("actiontype");
 
     if (!projId) {
-        Swal.fire("Error!", "Project ID not found in row.", "error");
+
+        Swal.fire(
+            "Error!",
+            "Project ID not found in row.",
+            "error"
+        );
+
         return;
     }
 
     Swal.fire({
+
         title: "Are you sure?",
+
         html: action === "back"
             ? `Do You want to Send the Legacy Project.<br> Please enter remarks:`
             : "You want Current date to this project. Please enter remarks:",
+
         input: "textarea",
+
         inputPlaceholder: "Enter remarks here...",
+
         inputAttributes: {
             "aria-label": "Remarks"
         },
+
         showCancelButton: true,
+
         confirmButtonColor: "#3085d6",
+
         cancelButtonColor: "#d33",
+
         confirmButtonText: "Yes, Submit",
+
         preConfirm: (remarks) => {
-            if (!remarks) {
-                Swal.showValidationMessage("Remarks are required.");
+
+            if (!remarks || !remarks.trim()) {
+
+                Swal.showValidationMessage(
+                    "Remarks are required.");
+
+                return false;
             }
+
             if (remarks.length < 10) {
-                Swal.showValidationMessage('Remarks Must be Atleast 10 characters');
+
+                Swal.showValidationMessage(
+                    "Remarks Must be Atleast 10 characters");
+
+                return false;
             }
+
             if (remarks.length > 200) {
-                Swal.showValidationMessage('Remarks Must not exceed 200 characters');
+
+                Swal.showValidationMessage(
+                    "Remarks Must not exceed 200 characters");
+
+                return false;
             }
+
             return remarks;
         }
+
     }).then((result) => {
-        
+        debugger;
         if (result.isConfirmed && result.value) {
-            ;
+
             let remarks = result.value;
+
+            // NEW: Prepare complete payload
+            let data = {
+                ProjId: projId,
+                UserReq: userReq,
+                actiontype: actiontype,
+                remarks: remarks
+            };
+
+            // NEW: Encrypt complete payload
+            let encryptedPayload;
+
+            try {
+
+                encryptedPayload = encryptData(data);
+
+                if (typeof encryptedPayload !== "string" ||
+                    !encryptedPayload.trim()) {
+
+                    throw new Error("Encryption failed.");
+                }
+
+            } catch (error) {
+
+                Swal.fire({
+                    title: "Error!",
+                    text: "Unable to process request. Please try again.",
+                    icon: "error"
+                });
+
+                return;
+            }
+
             $.ajax({
+
+                // NEW: Match existing controller action name
                 url: "/Projects/LogDateApprovalWithRemarks",
+
                 type: "POST",
+
+                // NEW: Send only encrypted payload
                 data: {
-                    ProjId: projId,
-                    UserReq: userReq,
-                    actiontype: actiontype,
-                    remarks: remarks
+                    encrypted_payload: encryptedPayload
                 },
+
+                // EXISTING: Anti-forgery token
                 headers: {
-                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    'RequestVerificationToken':
+                        $('input[name="__RequestVerificationToken"]').val()
                 },
+
+                // EXISTING: Success handling
                 success: function (response) {
 
                     Swal.fire({
-                        title: response.success ? "Success!" : "Warning!",
+                        title: response.success
+                            ? "Success!"
+                            : "Warning!",
+
                         text: response.message,
-                        icon: response.success ? "success" : "warning"
+
+                        icon: response.success
+                            ? "success"
+                            : "warning"
+
                     }).then(() => {
+
                         if (response.success) {
                             location.reload();
                         }
                     });
                 },
+
+                // EXISTING: Error handling
                 error: function (xhr) {
 
                     let msg = "Something went wrong.";
@@ -649,11 +647,16 @@ $(document).on("click", ".date-action", function (e) {
                         msg = xhr.responseJSON.message || msg;
 
                         if (xhr.responseJSON.errors) {
+
                             msg += "\n\n";
 
-                            $.each(xhr.responseJSON.errors, function (field, messages) {
-                                msg += field + ": " + messages.join(", ") + "\n";
-                            });
+                            $.each(
+                                xhr.responseJSON.errors,
+                                function (field, messages) {
+
+                                    msg += field + ": " +
+                                        messages.join(", ") + "\n";
+                                });
                         }
                     }
 
@@ -666,10 +669,8 @@ $(document).on("click", ".date-action", function (e) {
             });
         }
     });
-
-
-
 });
+
 
 
 
@@ -906,123 +907,6 @@ $(document).ready(function () {
 
 
 
-
-
-
-// function GetParkedProject() {
-    
-//     $.ajax({
-//         url: '/Projects/GetActParkedProject',
-//         type: 'GET',
-//         success: function (response) {
-//             $("#parkedtblData").html("");
-
-//             if (response != null && response.length > 0) {
-//                 let listitem = "";
-//                 let count = 0;
-//                 let prjname = response[0].projName;
-              
-//                 response.forEach(function (project) {
-                   
-//                     count++;
-
-//                     listitem += '<tr>';
-//                     listitem += `<td><div class="d-flex">${count}</div></td>`;
-//                     listitem += `
-//                         <td>
-//                             <span class="d-none noExport" id="SpnCurrentParkedProjId">${project.projId}</span>
-//                             <span id="spnCurrentPsmid" class="d-none noExport">${project.psmIds}</span>
-//                             <a data-proj-name="${project.projName}" data-proj-id="${project.projId}" href="/Projects/ProjHistory?EncyID=${project.encyID}&amp;Type=XR12">
-//                                 <div class="RefLetter-container" data-tooltip="${project.projName}">
-//                                     <span>${trimByChars(project.projName, 20)}</span>
-//                                     <span class="RefLetter noExport" >${breakLinesByWords(project.projName, 4)}</span>
-//                                     <span class="noExport d-none"  id="projNamecc">${project.projName}</span>
-//                                 </div>
-//                             </a>
-//                         </td>`;
-//                     listitem += `
-//                         <td class="RefLetter-container">
-//                             ${project.unitName}
-//                             <div class="RefLetter noExport">${breakLinesByWords(project.sponsor, 3)}</div>
-//                         </td>`;
-//                     listitem += `
-//                         <td class="RefLetter-container">
-//                             ${project.fromUnitUserDetail}
-//                             <div class="RefLetter noExport">${breakLinesByWords(project.fromUnitName, 4)}</div>
-//                         </td>`;
-//                     listitem += `<td>${DateFormateddMMyyyyhhmmss(project.timeStamp)}</td>`;
-//                     listitem += `<td>${project.stage}</td>`;
-//                     listitem += `<td>${project.subStage ?? project.status ?? ""}</td>`;
-//                     listitem += `
-//                         <td>
-//                             <div class="btn btn-warning p-2">
-//                                 <span>Parked</span>
-//                             </div>
-//                         </td>`;
-//                     listitem += `
-//                         <td>
-//                             <div class="row d-flex align-items-center">
-//                                 <div class="col-auto p-0 me-1">
-//                                     <button type="button" class="btn btn-success btn-FwdHistoryParked" data-proj-name="${project.projName}" title="History">
-//                                         <i class="fa-solid fa-timeline"></i>
-//                                     </button>
-//                                 </div>
-//                                 <div class="col-auto p-0">
-//                                     <button class="btn btn-danger btn_unparked">Send to Inbox</button>
-//                                 </div>
-//                             </div>
-//                         </td>`;
-
-//                     listitem += '</tr>';
-//                 });
-
-//                 $("#parkedtblData").html(listitem);
-//             }
-
-//             initializeDataTable("#parkedtable");
-//             $(".btn-FwdHistoryParked").off('click').on('click', function () {
-              
-//                 let projName = $(this).closest("tr").find("#projNamecc").html();
-//                 $('.lblHistory').text(`Mov History: ${projName}`);
-//                 $('#ProjFwdHistory').modal('show');
-
-//                 GetProjectMovHistory($(this).closest("tr").find("#SpnCurrentParkedProjId").html());
-//             });
-//             $(".btn_unparked").off('click').on('click', function () {
-//                 let psmid = $(this).closest("tr").find('#spnCurrentPsmid').text();
-            
-//                 Swal.fire({
-//                     title: "Are you sure?",
-//                     text: "Do you want to send this project to Inbox.",
-//                     icon: "warning",
-//                     showCancelButton: true,
-//                     confirmButtonColor: "#3085d6",
-//                     cancelButtonColor: "#d33",
-//                     confirmButtonText: "Yes"
-//                 }).then((result) => {
-//                     if (result.isConfirmed) {
-//                         Unparkedbypsmid(psmid);
-//                     }
-
-//                 });
-                           
-//             });
-//         },
-//         error: function (xhr, status, error) {
-//             console.error("Error fetching parked projects:", status, error);
-//             if ($.fn.DataTable.isDataTable("#parkedtable")) {
-//                 $("#parkedtable").DataTable().destroy();
-//             }
-//             $("#parkedtblData").html("");
-//             $("#parkedtable").DataTable({
-//                 language: {
-//                     emptyTable: "Error loading data. Please try again later."
-//                 },
-//                 destroy: true
-//             });
-//         }
-//     });
-// }
 
 
 

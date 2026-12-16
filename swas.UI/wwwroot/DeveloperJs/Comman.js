@@ -1000,7 +1000,7 @@ function pdfsizevalidation()
       const pdfFileInput = document.getElementById('pdfFileInput');
 
         pdfFileInput.addEventListener('change', function (event) {
-            debugger;
+            
         const file = event.target.files[0];
 
         if (file) {
@@ -1046,4 +1046,4 @@ function pdfsizevalidation()
         }
     });
 }
- 
+

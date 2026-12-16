@@ -18,7 +18,7 @@ $(document).ready(function () {
     mMsaterfwdStage(0, "ddlfwdStage", 5, 0)
 
     $("#ddlfwdStage").change(function () {
-
+       
         mMsaterStage(0, "ddlfwdSubStage", 6, $("#ddlfwdStage").val(), $("SpnStakeHolderId").html())
     });
 
@@ -697,33 +697,126 @@ function sanitizeFilename(name) {
 }
 
 // 🔹 FORM DATA
-function buildFormData(CurrentPslmId, TimeStamps, fwdunitid, generatedPdf, allAttachments) {
 
-    let formData = new FormData();
+function buildFormData(
+    CurrentPslmId,
+    TimeStamps,
+    fwdunitid,
+    generatedPdf,
+    allAttachments) {
+    try {
 
-    let userdata = {
-        "ProjId": $("#spanFwdProjectId").html(),
-        "StatusActionsMappingId": $("#ddlfwdAction").val(),
-        "Remarks": $("#txtRemarksfwd").val(),
-        "ToUnitId": fwdunitid,
-        "TimeStamp": TimeStamps,
-    };
+        let formData = new FormData();
 
-    // 🔐 Encrypt full payload
-    const encryptedData = encryptData(userdata);
-   
-    // ✅ Send ONLY encrypted data
-    formData.append("encryptedData", encryptedData);
+        // NEW: Temporary FormData for existing helper functions
+        let tempFormData = new FormData();
 
-    const encryptedCurrentPslmId = encryptData(CurrentPslmId);
+        // EXISTING: Prepare generated PDF
+        appendGeneratedPdf(generatedPdf, allAttachments);
 
-    formData.append("currentpsmid", encryptedCurrentPslmId);
-   
-    // 📎 Files (unchanged)
-    appendGeneratedPdf(generatedPdf, allAttachments);
-    appendAttachments(formData, allAttachments);
-    appendCC(formData);
-    return formData;
+        // EXISTING: Prepare attachments
+        appendAttachments(tempFormData, allAttachments);
+
+        // EXISTING: Prepare CC units
+        appendCC(tempFormData);
+
+        // NEW: Collect CC IDs and attachment remarks
+        let ccIds = [];
+        let attachmentRemarks = {};
+
+        for (let [key, value] of tempFormData.entries()) {
+
+            // NEW: Normalize model-binding prefix
+            let fieldName = key.replace(/^psmove\./i, "");
+
+            // EXISTING: Keep PDF files in FormData
+            if (value instanceof Blob) {
+
+                formData.append(fieldName, value);
+
+                continue;
+            }
+
+            // NEW: Collect CC IDs
+            if (/^CcId(?:\[\d*\])?$/i.test(fieldName)) {
+
+                let ccId = Number(value);
+
+                if (!Number.isSafeInteger(ccId) || ccId <= 0) {
+
+                    throw new Error("Invalid CC unit.");
+                }
+
+                ccIds.push(ccId);
+
+                continue;
+            }
+
+            // NEW: Collect attachment remarks
+            if (/^Attachments\[\d+\]\.Remarks$/i.test(fieldName)) {
+
+                attachmentRemarks[fieldName] = value;
+
+                continue;
+            }
+
+            // Reject unexpected metadata rather than silently losing it
+            throw new Error("Unexpected attachment or CC field.");
+        }
+
+        // NEW: Prepare complete metadata payload
+        let userdata = {
+
+            "ProjId": $("#spanFwdProjectId").html(),
+
+            "StatusActionsMappingId": $("#ddlfwdAction").val(),
+
+            "Remarks": $("#txtRemarksfwd").val(),
+
+            "ToUnitId": fwdunitid,
+
+            "TimeStamp": TimeStamps,
+
+            // NEW: Include CC IDs inside encrypted payload
+            "CcId": ccIds,
+
+            // NEW: Include attachment remarks
+            "AttachmentRemarks": attachmentRemarks
+        };
+
+        // Encrypt complete metadata payload
+        const encryptedData = encryptData(userdata);
+
+        // Encrypt current PSM ID
+        const encryptedCurrentPslmId = encryptData(CurrentPslmId);
+
+        // NEW: Validate encryption result
+        if (typeof encryptedData !== "string" ||
+            !encryptedData.trim() ||
+            typeof encryptedCurrentPslmId !== "string" ||
+            !encryptedCurrentPslmId.trim()) {
+
+            throw new Error("Encryption failed.");
+        }
+
+        // Send encrypted metadata
+        formData.append("encryptedData", encryptedData);
+
+        // Send encrypted current PSM ID
+        formData.append("currentpsmid", encryptedCurrentPslmId);
+
+        return formData;
+
+    } catch (error) {
+
+        Swal.fire({
+            title: "Error!",
+            text: "Unable to process forwarding request.",
+            icon: "error"
+        });
+
+        return null;
+    }
 }
 
 
@@ -780,20 +873,37 @@ function validateFileSize(allAttachments) {
     return true;
 }
 
- function sendAjax(formData) {
-$.ajax({
-    url: '/Projects/FwdToProject',
-    type: 'POST',
-    data: formData,
-    processData: false,
-    contentType: false,
-    headers: {
-        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
-    },
-    success: handleSuccess,
-    error: handleError
-});
+
+function sendAjax(formData) {
+
+    // NEW: Do not submit if encryption failed
+    if (!formData) {
+        return;
+    }
+
+    $.ajax({
+
+        url: '/Projects/FwdToProject',
+
+        type: 'POST',
+
+        data: formData,
+
+        processData: false,
+
+        contentType: false,
+
+        headers: {
+            'RequestVerificationToken':
+                $('input[name="__RequestVerificationToken"]').val()
+        },
+
+        success: handleSuccess,
+
+        error: handleError
+    });
 }
+
 
 function handleSuccess(response) {
 
@@ -919,7 +1029,7 @@ function PullBAckProject(ProjId, PslmId, UndoRemarks, StageId) {
 
     };
     let encrypted_data = encryptData(userdata)
-    console.log(encrypted_data);
+
     
     $.ajax({
         url: '/Projects/PullBAckProject',
@@ -950,17 +1060,28 @@ function reset() {
     $("#TimeStampToProjfwd").val('');
 }
 function IsReadInbox(psmId) {
-    
+
+    let userdata = {
+        PsmId: psmId
+    };
+
+    let encrypted_data = encryptData(userdata);
+
     $.ajax({
         url: '/Projects/IsReadInbox',
         type: 'POST',
-        data: { "PsmId": psmId },
+        data: {
+            encrypted_data: encrypted_data,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        },
         success: function (response) {
 
+        },
+        error: function (xhr) {
+            console.error("IsReadInbox request failed:", xhr.status);
         }
     });
 }
-
 
 
 let projectMoveData = {

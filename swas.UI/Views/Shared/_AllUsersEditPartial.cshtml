@@ -23,7 +23,7 @@
 }
 
 
-<form id="updateProfileFormPartial" method="post" action="@Url.Action("UpdateUserEdit", "Account")">
+<form id="updateProfileFormPartial" class="encrypt-form" method="post" action="@Url.Action("UpdateUserEdit", "Account")">
     @Html.AntiForgeryToken()
     <table class="table table-striped table-bordered">
         <tr>
@@ -31,7 +31,7 @@
                 <label asp-for="UserName" class="label control-label">Regn Id (UserName)</label>
             </td>
             <td>
-                <input asp-for="UserName" class="form-control" onkeyup="ValInDataEdit(this)" maxlength="20" readonly/>
+                <input asp-for="UserName" class="form-control"  maxlength="20" readonly/>
                 <input hidden asp-for="Id" />
                 <span asp-validation-for="UserName" class="text-danger"></span>
             </td>
@@ -140,3 +140,6 @@
 </form>
 
 <script src="~/DeveloperJs/_AllUsersEditPartial.js"></script>
+<script src="~/DeveloperJs/EncryptedForm.js"
+        asp-append-version="true">
+</script>

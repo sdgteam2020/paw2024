@@ -14,12 +14,12 @@
 
 @{
 	Login Logins = SessionHelper.GetObjectFromJson<Login>(HttpContextAccessor.HttpContext.Session, "User");
-	// Layout = "~/Views/Shared/_Layout.cshtml";
+
 	int snoinbox = 0;
 	int snosent = 0;
 	int snodraft = 0;
 	int snocompleted = 0;
-	// var remainderList = ViewBag.remainder as List<swas.DAL.Models.trnRemainder>;
+
 
 	bool HasPermission(string permission)
 	{
@@ -40,11 +40,9 @@
 
 <!-- Include jQuery UI CSS -->
 
-@* <link rel="stylesheet" href="~/content/jquery-ui.css" rel="stylesheet" /> *@
  
 <link href="~/css/projdetails.css" rel="stylesheet" />
 
-@* <script src="~/content/jquery-ui.min.js"></script> *@
 <script src="~/developerjs/commandatatable.js"></script>
 <body>
 	@Html.AntiForgeryToken()
@@ -580,8 +578,7 @@
 <script src="~/developerjs/mtable.js"></script>
 
 <script src="~/developerjs/projectdetails.js"></script>
-@* <script src="~/developerjs/projectstckholdercommentforprojhistory.js"></script> *@
-@* <script src="~/developerjs/comman.js"></script> *@
+
 <script src="~/developerjs/ProjectDetailDatatable.js"></script>
 <script src="~/developerjs/CommanDatatable.js"></script>
 

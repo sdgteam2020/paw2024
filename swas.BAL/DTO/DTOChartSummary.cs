@@ -13,6 +13,7 @@ namespace swas.BAL.DTO
     }
     public class DTOChartSummarylist
     {
+        public int TotalCount { get; set; }
         public List<DTOChartSummary>? ProjectStatus { get; set; }
         public List<DTOChartSummary>? ApprovedProjectsPre { get; set; }
         public List<DTOChartSummary>? ApprovedProjectsPost { get; set; }

@@ -383,10 +383,7 @@ namespace swas.BAL.Repository
                         param.Value = UserId;
                         cmd.Parameters.Add(param);
 
-                        //SqlDataAdapter obj = new SqlDataAdapter((SqlCommand)cmd);
-                        //DataTable dt = new DataTable();
-                        //obj.Fill(dt);
-                        //var date = dt;
+                      
 
                         using (var reader = await cmd.ExecuteReaderAsync())
                         {
@@ -537,84 +534,125 @@ namespace swas.BAL.Repository
         }
         public async Task<DTOChartSummarylist> CreateChartSummary(int UserId)
         {
+            DTOChartSummarylist lst = new DTOChartSummarylist();
+
+            // Do not dispose of the EF Core-owned connection
+            var conn = _dbContext.Database.GetDbConnection();
+
+            bool openedHere = conn.State != ConnectionState.Open;
+
             try
             {
-                DTOChartSummarylist lst = new DTOChartSummarylist();
-                using (var conn = _dbContext.Database.GetDbConnection())
+                if (openedHere)
                 {
-                    await conn.OpenAsync();
+                    await _dbContext.Database.OpenConnectionAsync();
+                }
 
-                    using (var cmd = conn.CreateCommand())
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "dbo.usp_DashboardChartSummary";
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.Add(new SqlParameter("@UserId", SqlDbType.Int)
                     {
-                        cmd.CommandText = "dbo.usp_DashboardChartSummary";
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.Add(new SqlParameter("@UserId", SqlDbType.Int) { Value = UserId });
+                        Value = UserId
+                    });
 
-                        using (var reader = await cmd.ExecuteReaderAsync())
+                    using (var reader = await cmd.ExecuteReaderAsync())
+                    {
+                        // Result Set 1: Total Project Count
+                        if (await reader.ReadAsync())
                         {
+                            lst.TotalCount = Convert.ToInt32(reader["Total"]);
+                        }
+
+                        // NEW: Move to the second result set
+                        if (await reader.NextResultAsync())
+                        {
+                            // Result Set 2: Year-wise Project Count
                             List<DTOChartSummary> lstdb = new List<DTOChartSummary>();
+
                             while (await reader.ReadAsync())
                             {
                                 DTOChartSummary db = new DTOChartSummary();
+
                                 db.Name = Convert.ToString(reader["Year"]);
                                 db.Total = Convert.ToInt32(reader["Total"]);
+
                                 lstdb.Add(db);
                             }
+
                             lst.ProjectStatus = lstdb;
-                            if (await reader.NextResultAsync())
-                            {
-                                List<DTOChartSummary> lstdbApproved = new List<DTOChartSummary>();
-                                while (await reader.ReadAsync())
-                                {
-                                    DTOChartSummary db = new DTOChartSummary();
-                                    db.Name = Convert.ToString(reader["Status"]);
-                                    db.Total = Convert.ToInt32(reader["Total"]);
-                                    lstdbApproved.Add(db);
+                        }
 
-                                }
-                                lst.ApprovedProjectsPre = lstdbApproved;
-                            }
-                            if (await reader.NextResultAsync())
-                            {
-                                List<DTOChartSummary> lstdbApproved = new List<DTOChartSummary>();
-                                while (await reader.ReadAsync())
-                                {
-                                    DTOChartSummary db = new DTOChartSummary();
-                                    db.Name = Convert.ToString(reader["Status"]);
-                                    db.Total = Convert.ToInt32(reader["Total"]);
-                                    lstdbApproved.Add(db);
+                        // Result Set 3: Pre Development Projects
+                        if (await reader.NextResultAsync())
+                        {
+                            List<DTOChartSummary> lstdbApproved =
+                                new List<DTOChartSummary>();
 
-                                }
-                                lst.ApprovedProjectsPost = lstdbApproved;
+                            while (await reader.ReadAsync())
+                            {
+                                DTOChartSummary db = new DTOChartSummary();
+
+                                db.Name = Convert.ToString(reader["Status"]);
+                                db.Total = Convert.ToInt32(reader["Total"]);
+
+                                lstdbApproved.Add(db);
                             }
 
-                            if (await reader.NextResultAsync())
+                            lst.ApprovedProjectsPre = lstdbApproved;
+                        }
+
+                        // Result Set 4: Post Development Projects
+                        if (await reader.NextResultAsync())
+                        {
+                            List<DTOChartSummary> lstdbApproved =
+                                new List<DTOChartSummary>();
+
+                            while (await reader.ReadAsync())
                             {
-                                List<DTOChartSummary> lstdbWhitelisted = new List<DTOChartSummary>();
-                                while (await reader.ReadAsync())
-                                {
-                                    DTOChartSummary db = new DTOChartSummary();
-                                    db.Name = Convert.ToString(reader["Year"]);
-                                    db.Total = Convert.ToInt32(reader["Total"]);
-                                    lstdbWhitelisted.Add(db);
-                                }
-                                lst.WhitelistedProjects = lstdbWhitelisted;
+                                DTOChartSummary db = new DTOChartSummary();
+
+                                db.Name = Convert.ToString(reader["Status"]);
+                                db.Total = Convert.ToInt32(reader["Total"]);
+
+                                lstdbApproved.Add(db);
                             }
 
+                            lst.ApprovedProjectsPost = lstdbApproved;
+                        }
 
+                        // Result Set 5: Whitelisted Projects
+                        if (await reader.NextResultAsync())
+                        {
+                            List<DTOChartSummary> lstdbWhitelisted =
+                                new List<DTOChartSummary>();
+
+                            while (await reader.ReadAsync())
+                            {
+                                DTOChartSummary db = new DTOChartSummary();
+
+                                db.Name = Convert.ToString(reader["Year"]);
+                                db.Total = Convert.ToInt32(reader["Total"]);
+
+                                lstdbWhitelisted.Add(db);
+                            }
+
+                            lst.WhitelistedProjects = lstdbWhitelisted;
                         }
                     }
-
-
                 }
+
                 return lst;
-
-
             }
-            catch (Exception ex)
+            finally
             {
-
-                throw;
+                // Close only if opened by this function
+                if (openedHere)
+                {
+                    await _dbContext.Database.CloseConnectionAsync();
+                }
             }
         }
         public async Task<bool> CheckFwdCondition(int ProjId, int StatusId, string Actionsname)

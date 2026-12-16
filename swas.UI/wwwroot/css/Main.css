@@ -1,46 +1,78 @@
-﻿.form-control.is-invalid, .was-validated .form-control:invalid {
+﻿/* ==================================================
+   01. FORM VALIDATION
+================================================== */
+
+.form-control.is-invalid,
+.was-validated .form-control:invalid {
     border-color: #dc3545 !important;
 }
+
 .invalid-feedback {
     color: #dc3545 !important;
 }
+
 .is-valid {
     border-color: #198754 !important;
     background-image: none !important;
 }
-.modal-header {
-    background-color:#2d5eff;
-    color:#ffffff;
+
+
+/* ==================================================
+   02. GENERAL STYLES
+================================================== */
+
+body {
+    font-size: 15px !important;
 }
+
+.modal-header {
+    background-color: #2d5eff;
+    color: #ffffff;
+}
+
 .underline-h5 {
     padding: 0.5rem;
     width: 100%;
-    margin: 0 auto; 
+    margin: 0 auto 0.5rem;
     text-align: center;
     border-color: #03c1fc;
-    
     background-color: #0cafff;
     color: white;
-    font-family: Arial;
+    font-family: Arial, sans-serif;
     font-size: 15px;
-    margin-bottom: 0.5rem;
-    height: -1px;
 }
-
 
 .underline-h7 {
     background: #0793f7;
-    margin-bottom: 0px;
+    margin-bottom: 0;
     text-align: left;
     color: white;
     font-size: 14px;
-    height: 35px;
+    min-height: 35px;
     padding-top: 4px;
     font-weight: 100;
 }
 
+.font-weight-bold {
+    font-weight: bold;
+}
+
+.formated-text {
+    white-space: pre-wrap;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.swalmessage {
+    display: none;
+}
 
 
+/* ==================================================
+   03. COMMENT SECTION
+================================================== */
 
 .blog-comment-container {
     width: 60%;
@@ -52,10 +84,7 @@
     border: 1px solid #e0e0e0;
     border-radius: 10px;
     padding: 15px;
-    margin-bottom: 20px;
-    margin-left: 6px;
-    margin-right: 6px;
-    margin-top: 6px;
+    margin: 6px 6px 20px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
@@ -70,18 +99,6 @@
     color: #777777;
 }
 
-.font-weight-bold {
-    font-weight: bold;
-}
-body{
-    font-size:15px !important;
-}
-
-
-.formated-text {
-    white-space: pre-wrap;
-}
-
 .comment-content {
     font-size: 16px;
     line-height: 1.6;
@@ -93,6 +110,10 @@ body{
 }
 
 
+/* ==================================================
+   04. BLINK ANIMATIONS
+================================================== */
+
 .blink-soft {
     animation: blinker 1.5s linear infinite;
 }
@@ -102,19 +123,10 @@ body{
         opacity: 0;
     }
 }
+
 .blink {
-   
-   padding:5px;
-
-    -webkit-animation: blink 800ms step-end infinite;
+    padding: 5px;
     animation: blink 800ms step-end infinite;
-}
-
-@-webkit-keyframes blink {
-    50% {
-        background-color: royalblue;
-        color:white;
-    }
 }
 
 @keyframes blink {
@@ -123,10 +135,450 @@ body{
         color: white;
     }
 }
-.nowrap {
+
+
+/* ==================================================
+   05. SIDEBAR CONFIGURATION
+================================================== */
+
+:root {
+    --paw-sidebar-width: 260px;
+    --paw-sidebar-collapsed-width: 70px;
+    --paw-sidebar-icon-size: 16px;
+    --paw-sidebar-transition: 0.25s ease;
+    --paw-submenu-background: #ffffff;
+    --paw-submenu-text: #334155;
+    --paw-submenu-hover: #eaf2ff;
+    --paw-submenu-header: #173454;
+    --paw-submenu-icon-color: #3566a5;
+}
+
+
+/* ==================================================
+   06. NORMAL SIDEBAR
+================================================== */
+
+.sidebar-wrapper {
+    width: var(--paw-sidebar-width);
+    transition: width var(--paw-sidebar-transition);
+}
+
+.sidebar-header {
+    width: var(--paw-sidebar-width);
+    display: flex;
+    align-items: center;
+    transition: width var(--paw-sidebar-transition);
+}
+
+.sidebar-menu > li > a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sidebar-menu .icon-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.sidebar-menu .icon-name,
+.sidebar-menu .menu-title {
     white-space: nowrap;
 }
 
-.swalmessage {
-    display: none;
+
+/* ==================================================
+   07. SIDEBAR ICONS
+================================================== */
+
+.paw-nav-icon,
+.paw-home-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    min-width: 24px;
+    font-size: var(--paw-sidebar-icon-size);
+    text-align: center;
+    flex-shrink: 0;
+    color: inherit;
+    transition: transform 0.2s ease;
+}
+
+.paw-submenu-icon {
+    display: inline-block;
+    width: 20px;
+    min-width: 20px;
+    font-size: 13px;
+    margin-right: 8px;
+    text-align: center;
+    color: inherit;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.paw-menu-toggle-icon {
+    font-size: 20px;
+    cursor: pointer;
+    color: inherit;
+}
+
+.sidebar-menu a:hover .paw-nav-icon,
+.sidebar-menu a:hover .paw-home-icon,
+.sidebar-menu a:hover .paw-submenu-icon {
+    transform: scale(1.1);
+}
+
+
+/* ==================================================
+   08. TOGGLE BUTTON
+================================================== */
+
+.paw-toggle-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: inherit;
+    padding: 8px;
+    cursor: pointer;
+}
+
+    .paw-toggle-button:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+
+
+/* ==================================================
+   09. EXPANDED SUBMENU
+================================================== */
+
+.sidebar-menu .submenu > a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+
+/* ==================================================
+   10. DESKTOP COLLAPSED SIDEBAR
+================================================== */
+
+@media (min-width: 1025px) {
+
+    /* Sidebar width */
+
+    .wrapper.toggled .sidebar-wrapper {
+        width: var(--paw-sidebar-collapsed-width) !important;
+    }
+
+    /* Sidebar header */
+
+    .wrapper.toggled .sidebar-header {
+        width: var(--paw-sidebar-collapsed-width) !important;
+        justify-content: center;
+        padding: 0 !important;
+    }
+
+        /* Hide logo and logo text */
+
+        .wrapper.toggled .sidebar-header .logo-icon,
+        .wrapper.toggled .sidebar-header .logo-text {
+            display: none !important;
+        }
+
+        /* Center toggle button */
+
+        .wrapper.toggled .sidebar-header .toggle-icon {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            margin: 0 !important;
+            width: 100%;
+            cursor: pointer;
+        }
+
+    /* Hide menu text */
+
+    .wrapper.toggled .sidebar-wrapper .icon-name,
+    .wrapper.toggled .sidebar-wrapper .menu-title {
+        display: none !important;
+    }
+
+    /* Hide notification badges */
+
+    .wrapper.toggled .sidebar-wrapper .badge3,
+    .wrapper.toggled .sidebar-wrapper .badge5 {
+        display: none !important;
+    }
+
+    /* Hide original submenu */
+
+    .wrapper.toggled .sidebar-menu .submenu,
+    .wrapper.toggled .sidebar-menu > li > ul {
+        display: none !important;
+    }
+
+    /* Navigation link alignment */
+
+    .wrapper.toggled .sidebar-menu > li > a {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+    }
+
+    /* Icon container alignment */
+
+    .wrapper.toggled .sidebar-menu .icon-container,
+    .wrapper.toggled .sidebar-menu .inbox-container,
+    .wrapper.toggled .sidebar-menu .parent-icon {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+    }
+
+    /* Show only icons */
+
+    .wrapper.toggled .sidebar-menu .paw-nav-icon,
+    .wrapper.toggled .sidebar-menu .paw-home-icon {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        width: 24px;
+        min-width: 24px;
+        margin: 0 !important;
+        padding: 0 !important;
+        text-align: center;
+    }
+
+    /* Hide submenu arrows */
+
+    .wrapper.toggled .sidebar-menu .has-arrow::after,
+    .wrapper.toggled .sidebar-menu .menu-items > a::after {
+        display: none !important;
+    }
+
+    /* Remove custom Inbox and Chat margins */
+
+    .wrapper.toggled .paw-inbox-ml-46,
+    .wrapper.toggled .paw-inbox-ml--43 {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    /* Main page content */
+
+    .wrapper.toggled .page-wrapper {
+        margin-left: var(--paw-sidebar-collapsed-width) !important;
+    }
+
+    /* Top header */
+
+    .wrapper.toggled .top-header .navbar {
+        left: var(--paw-sidebar-collapsed-width) !important;
+    }
+
+    /* Footer */
+
+    .wrapper.toggled .page-footer {
+        left: var(--paw-sidebar-collapsed-width) !important;
+    }
+
+    /* Highlight hovered submenu parent */
+
+    .wrapper.toggled .sidebar-menu
+    .menu-items.paw-menu-hovered > a {
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+    }
+}
+
+
+/* ==================================================
+   11. FLOATING SUBMENU
+================================================== */
+
+body > .paw-floating-submenu {
+    position: fixed !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 245px;
+    max-width: calc(100vw - 80px);
+    max-height: calc(100vh - 20px);
+    margin: 0 !important;
+    padding: 6px !important;
+    background-color: var(--paw-submenu-background);
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.18);
+    overflow-x: hidden;
+    overflow-y: auto;
+    z-index: 1050;
+    animation: pawSubmenuFade 0.15s ease;
+}
+
+
+/* ==================================================
+   12. FLOATING SUBMENU HEADER
+================================================== */
+
+.paw-floating-title {
+    padding: 11px 14px;
+    background-color: var(--paw-submenu-header);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 5px;
+    margin-bottom: 6px;
+}
+
+
+/* ==================================================
+   13. FLOATING SUBMENU LINKS
+================================================== */
+
+.paw-floating-submenu > a {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px !important;
+    margin: 2px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--paw-submenu-text) !important;
+    text-decoration: none;
+    white-space: normal;
+    border-radius: 5px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+    .paw-floating-submenu > a:hover,
+    .paw-floating-submenu > a:focus-visible {
+        background-color: var(--paw-submenu-hover);
+        color: #174ea6 !important;
+    }
+
+    .paw-floating-submenu > a.active {
+        background-color: var(--paw-submenu-hover);
+        font-weight: 600;
+    }
+
+
+/* ==================================================
+   14. FLOATING SUBMENU ICONS
+================================================== */
+
+.paw-floating-submenu .paw-submenu-icon {
+    display: inline-block !important;
+    width: 20px;
+    min-width: 20px;
+    margin: 0 !important;
+    font-size: 14px;
+    text-align: center;
+    color: var(--paw-submenu-icon-color);
+}
+
+
+/* ==================================================
+   15. FLOATING SUBMENU ANIMATION
+================================================== */
+
+@keyframes pawSubmenuFade {
+    from {
+        opacity: 0;
+        transform: translateX(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+
+/* ==================================================
+   16. DARK THEME SUPPORT
+================================================== */
+
+.dark-theme {
+    --paw-submenu-background: #1e293b;
+    --paw-submenu-text: #e2e8f0;
+    --paw-submenu-hover: #334155;
+    --paw-submenu-header: #0f172a;
+    --paw-submenu-icon-color: #93c5fd;
+}
+
+    .dark-theme .paw-floating-submenu {
+        border-color: #334155;
+    }
+
+        .dark-theme .paw-floating-submenu > a:hover,
+        .dark-theme .paw-floating-submenu > a:focus-visible {
+            color: #ffffff !important;
+        }
+
+
+/* ==================================================
+   17. REDUCED MOTION ACCESSIBILITY
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sidebar-wrapper,
+    .sidebar-header,
+    .paw-nav-icon,
+    .paw-home-icon,
+    .paw-submenu-icon,
+    .paw-floating-submenu,
+    .paw-floating-submenu > a {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+/* ==========================================
+   EXPANDED SIDEBAR SUBMENU POSITION
+========================================== */
+
+@media (min-width: 1025px) {
+
+    .wrapper:not(.toggled) .sidebar-menu .menu-items {
+        position: relative !important;
+    }
+
+        .wrapper:not(.toggled) .sidebar-menu .menu-items > .submenu {
+            position: absolute !important;
+            top: 0 !important;
+            left: 100% !important;
+            right: auto !important;
+            bottom: auto !important;
+            transform: none !important;
+            margin: 0 !important;
+            width: 245px;
+            min-width: 220px;
+            z-index: 1050;
+            display: none !important;
+        }
+
+        .wrapper:not(.toggled) .sidebar-menu .menu-items:hover > .submenu,
+        .wrapper:not(.toggled) .sidebar-menu .menu-items:focus-within > .submenu {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
 }

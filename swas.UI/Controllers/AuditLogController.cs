@@ -18,7 +18,7 @@ namespace swas.UI.Controllers
             var auditHistory = await _auditlogRepository.GetAllGetAuditLogHistory(ProjId);
 
             return PartialView("_AuditHistoryPartial", auditHistory);
-            //return View(auditHistory);
+          
            
         }
     }

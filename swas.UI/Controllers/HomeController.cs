@@ -745,11 +745,47 @@ s.IsDashboard,
 
 
         [AllowAnonymous]
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        [ResponseCache(Duration = 0,
+    Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error(int? statusCode = null)
         {
-            swas.BAL.Utility.Error.ExceptionHandle("Request failed & Status Code : " + HttpContext.Response.StatusCode.ToString() ?? Activity.Current?.Id);
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            int code = statusCode ?? HttpContext.Response.StatusCode;
+
+            // Default error status code
+            if (code < 400)
+            {
+                code = 500;
+            }
+
+            HttpContext.Response.StatusCode = code;
+
+            string requestId = Activity.Current?.Id
+                               ?? HttpContext.TraceIdentifier;
+
+            // Log error details
+            swas.BAL.Utility.Error.ExceptionHandle(
+                $"Request failed | Status Code: {code} | Request ID: {requestId}");
+
+            ViewBag.StatusCode = code;
+
+            ViewBag.ErrorMessage = code switch
+            {
+                400 => "Invalid request. Please verify your input.",
+                401 => "Your session has expired. Please login again.",
+                403 => "You are not authorized to access this resource.",
+                404 => "The requested page was not found.",
+                405 => "Request method is not allowed.",
+                429 => "Too many requests. Please try again later.",
+                500 => "An internal server error occurred.",
+                502 => "Bad gateway.",
+                503 => "Service is temporarily unavailable.",
+                _ => "An unexpected error occurred."
+            };
+
+            return View(new ErrorViewModel
+            {
+                RequestId = requestId
+            });
         }
 
         public async void ddlGen()

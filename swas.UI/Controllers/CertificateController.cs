@@ -95,7 +95,7 @@ namespace swas.UI.Controllers
             Login login = SessionHelper.GetObjectFromJson<Login>(_httpContextAccessor.HttpContext.Session, "User");
             byte[] pdfBytes = _pdfBuilder.BuildCertificate(data, ip, ddlRemarks, watermark, login, substage);
             HttpContext.Session.Set("UnsignedPDF", pdfBytes);
-            //return File(pdfBytes, "application/pdf");
+       
             return Content(Convert.ToBase64String(pdfBytes), "text/plain");
         }
 

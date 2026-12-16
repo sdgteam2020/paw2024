@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Timers;
 using ASPNetCoreIdentityCustomFields.Data;
@@ -16,6 +17,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
@@ -371,63 +373,370 @@ namespace swas.UI.Controllers
 
         // ── Upload attachment ─────────────────────────────────────────────────────
 
+
         [HttpPost]
         [RequestFormLimits(MultipartBodyLengthLimit = 83_886_080)]
-        public async Task<IActionResult> UploadMultiFile( IFormFile uploadfile, string Reamarks,int PsmId,int DocumentTypeId)
-        {
-            // Guard: file must exist and be ≤ 10 MB
-            if (uploadfile == null || uploadfile.Length == 0 || uploadfile.Length > 10 * 1024 * 1024)
-                return Json(-5);
-
-            var ext = Path.GetExtension(uploadfile.FileName).ToLowerInvariant();
-            if (ext != ".pdf")
-                return Json(-2);
-
-            if (PsmId <= 0)
-                return Json(-1);
-
-            var Logins = GetSessionLogin();
-            if (Logins == null)
-                return Json(-401);
-
-            string uniqueFileName = $"Swas_{Guid.NewGuid()}{ext}";
-            string filePath = Path.Combine(_environment.ContentRootPath, "wwwroot/Uploads/", uniqueFileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
-                await uploadfile.CopyToAsync(stream);
-
-            var atthis = new tbl_AttHistory
-            {
-                ActionId = 0,
-                AttPath = uniqueFileName,
-                Reamarks = Reamarks,
-                PsmId = PsmId,
-                UpdatedByUserId = Logins.unitid,
-                IsDeleted = false,
-                IsActive = true,
-                EditDeleteBy = Logins.unitid,
-                EditDeleteDate = DateTime.Now,
-                TimeStamp = DateTime.Now,
-                ActFileName = uploadfile.FileName
-            };
-
-            if (DocumentTypeId > 0)
-                atthis.DocumentTypeId = DocumentTypeId;
-
-            await _attHistoryRepository.AddAttHistoryAsync(atthis);
-            return Json(1);
-        }
-
-        // ── Add / Edit Project ────────────────────────────────────────────────────
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-
-
-        public async Task<IActionResult> AddProject(tbl_Projects Data, string? RequestRemarks)
+        public async Task<IActionResult> UploadMultiFile(
+    [FromForm] IFormFile uploadfile,
+    [FromForm] string encrypted_payload)
         {
             try
             {
+                // EXISTING: File must exist and be <= 10 MB
+                if (uploadfile == null ||
+                    uploadfile.Length == 0 ||
+                    uploadfile.Length > 10 * 1024 * 1024)
+                {
+                    return Json(-5);
+                }
+
+                // EXISTING: Validate PDF extension
+                var ext = Path.GetExtension(uploadfile.FileName)
+                              .ToLowerInvariant();
+
+                if (ext != ".pdf")
+                {
+                    return Json(-2);
+                }
+
+                // NEW: Validate encrypted payload
+                if (string.IsNullOrWhiteSpace(encrypted_payload))
+                {
+                    _logger.LogWarning(
+                        "UploadMultiFile: Empty encrypted payload.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // EXISTING: Validate session
+                var Logins = GetSessionLogin();
+
+                if (Logins == null)
+                {
+                    return Json(-401);
+                }
+
+                // NEW: Get session encryption key
+                var cryptoKey = Logins.CryptoKey;
+
+                // NEW: Validate encryption key
+                if (string.IsNullOrWhiteSpace(cryptoKey))
+                {
+                    _logger.LogError(
+                        "UploadMultiFile: CryptoKey is missing.");
+
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Unable to process the request."
+                    });
+                }
+
+                // NEW: Variables for decrypted data
+                string? Reamarks;
+                int PsmId;
+                int DocumentTypeId;
+
+                try
+                {
+                    // NEW: Reject plaintext and invalid encrypted format
+                    if (!CryptoHelper.IsCryptoJs(encrypted_payload))
+                    {
+                        throw new CryptographicException(
+                            "Invalid request data.");
+                    }
+
+                    // NEW: Decrypt complete metadata
+                    string decrypted = CryptoHelper.SafeDecrypt(
+                        encrypted_payload,
+                        cryptoKey);
+
+                    if (string.IsNullOrWhiteSpace(decrypted))
+                    {
+                        throw new CryptographicException(
+                            "Invalid request data.");
+                    }
+
+                    // NEW: Deserialize decrypted JSON
+                    var data =
+                        JsonConvert.DeserializeObject<UploadFilePayload>(
+                            decrypted);
+
+                    if (data == null)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid request data."
+                        });
+                    }
+
+                    // NEW: Restore existing parameter values
+                    Reamarks = data.Reamarks;
+                    PsmId = data.PsmId;
+                    DocumentTypeId = data.DocumentTypeId;
+                }
+                catch (CryptographicException)
+                {
+                    _logger.LogWarning(
+                        "UploadMultiFile: Invalid encrypted request.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+                catch (Newtonsoft.Json.JsonException)
+                {
+                    _logger.LogWarning(
+                        "UploadMultiFile: Invalid decrypted JSON.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+                catch (FormatException)
+                {
+                    _logger.LogWarning(
+                        "UploadMultiFile: Invalid payload format.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // EXISTING: Validate PsmId
+                if (PsmId <= 0)
+                {
+                    return Json(-1);
+                }
+
+                // EXISTING: Generate unique file name
+                string uniqueFileName =
+                    $"Swas_{Guid.NewGuid()}{ext}";
+
+                // EXISTING: File storage path
+                string filePath = Path.Combine(
+                    _environment.ContentRootPath,
+                    "wwwroot/Uploads/",
+                    uniqueFileName);
+
+                // EXISTING: Save uploaded file
+                using (var stream = new FileStream(
+                    filePath, FileMode.Create))
+                {
+                    await uploadfile.CopyToAsync(stream);
+                }
+
+                // EXISTING: Prepare attachment history
+                var atthis = new tbl_AttHistory
+                {
+                    ActionId = 0,
+                    AttPath = uniqueFileName,
+                    Reamarks = Reamarks,
+                    PsmId = PsmId,
+                    UpdatedByUserId = Logins.unitid,
+                    IsDeleted = false,
+                    IsActive = true,
+                    EditDeleteBy = Logins.unitid,
+                    EditDeleteDate = DateTime.Now,
+                    TimeStamp = DateTime.Now,
+                    ActFileName = uploadfile.FileName
+                };
+
+                // EXISTING: Assign DocumentTypeId
+                if (DocumentTypeId > 0)
+                {
+                    atthis.DocumentTypeId = DocumentTypeId;
+                }
+
+                // EXISTING: Insert attachment history
+                await _attHistoryRepository.AddAttHistoryAsync(atthis);
+
+                // EXISTING: Success response
+                return Json(1);
+            }
+            catch (IOException ex)
+            {
+                // NEW: Handle file read/write errors
+                _logger.LogError(
+                    ex, "UploadMultiFile: File operation failed.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to upload file. Please try again."
+                });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                // NEW: Handle folder permission errors
+                _logger.LogError(
+                    ex, "UploadMultiFile: File access denied.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to save the uploaded file."
+                });
+            }
+            catch (Exception ex)
+            {
+                // NEW: Handle unexpected errors
+                _logger.LogError(
+                    ex, "Unexpected error in UploadMultiFile.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to upload file at this time."
+                });
+            }
+        }
+
+
+        // ── Add / Edit Project ────────────────────────────────────────────────────
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddProject(string encrypted_payload)
+        {
+            try
+            {
+
+               
+                    // NEW: Validate encrypted request and session before model binding.
+                    if (string.IsNullOrWhiteSpace(encrypted_payload))
+                    { 
+                        TempData["FailureMessage"] = "PayLoad is Null";
+                    return Redirect("/Projects/Create");
+                    }
+
+                
+
+                var encryptionLogin = GetSessionLogin();
+                if (encryptionLogin == null)
+                    return Unauthorized(new { success = false, message = "Session expired. Please login again." });
+
+                if (string.IsNullOrWhiteSpace(encryptionLogin.CryptoKey))
+                {
+                    _logger.LogError("AddProject: Session encryption key is missing.");
+                    return StatusCode(500, new { success = false, message = "Unable to process the request." });
+                }
+
+                tbl_Projects Data = new tbl_Projects();
+                string? RequestRemarks = null;
+
+                // NEW: Only bind fields supplied by the existing normal/special forms.
+                var allowedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+                "Aim", "Apptype", "AsconNo", "BeingDevpInhouse",
+                "ContentofSWApp", "CurrentPslmId", "DataSecurity_backup", "Database_reqmts",
+                "Date_type", "Detlsof_OS", "DetlsofProposed_Architecture", "DetlsofSw_Architecture",
+                "DetlsofUserBase", "Details_licensing", "Devlopment_Language", "Enhancement_upgradation",
+                "EndorsmentbyHeadof", "EnvisagedCost", "HQandITinfraReqd", "HostTypeID",
+                "InitialRemark", "Is_AI_ML", "IsWhitelisted", "MajTimeLines",
+                "MobileNo", "NWBandWidthReqmt", "OldPsmid", "operation_system_hosting_env",
+                "ProposalId", "ProjCode", "ProjId", "ProjName",
+                "ProposedDB_Engine", "ReqmtJustification", "Scope", "Security_Classification",
+                "Sponsor", "StakeHolderId", "TechStackProposed", "Technology_dependencies",
+                "TypeofSW", "UsabilityofProposedAppln", "InitiatedDate", "CompletionDate",
+                "Background", "DecisionSoughtWayForward", "Proposal_for_title", "RequestRemarks"
+        };
+
+                var formValues = new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>(
+                    StringComparer.OrdinalIgnoreCase);
+
+                try
+                {
+                    if (!CryptoHelper.IsCryptoJs(encrypted_payload))
+                        throw new CryptographicException("Invalid encrypted request.");
+
+                    string decrypted = CryptoHelper.SafeDecrypt(
+                        encrypted_payload, encryptionLogin.CryptoKey);
+
+                    var settings = new JsonLoadSettings
+                    {
+                        DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
+                    };
+
+                    // Support a JSON object or an existing double-serialized JSON string.
+                    JToken token = JToken.Parse(decrypted, settings);
+                    if (token.Type == JTokenType.String)
+                        token = JToken.Parse(token.Value<string>() ?? "", settings);
+
+                    if (token is not JObject payload || !payload.HasValues)
+                        throw new Newtonsoft.Json.JsonException("Invalid project payload.");
+
+                    var seenFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var property in payload.Properties())
+                    {
+                        if (!allowedFields.Contains(property.Name) ||
+                            !seenFields.Add(property.Name))
+                            throw new Newtonsoft.Json.JsonException("Invalid project field.");
+
+                        if (property.Value.Type != JTokenType.String &&
+                            property.Value.Type != JTokenType.Integer &&
+                            property.Value.Type != JTokenType.Float &&
+                            property.Value.Type != JTokenType.Boolean &&
+                            property.Value.Type != JTokenType.Null)
+                            throw new Newtonsoft.Json.JsonException("Invalid project field value.");
+
+                        // Preserve the original form-post binding behavior for strings,
+                        // numbers, booleans and empty/null fields.
+                        string value = property.Value.Type == JTokenType.Null
+                            ? string.Empty
+                            : property.Value.Type == JTokenType.String
+                                ? property.Value.Value<string>() ?? string.Empty
+                                : property.Value.ToString(Newtonsoft.Json.Formatting.None);
+
+                        if (string.Equals(property.Name, "RequestRemarks", StringComparison.OrdinalIgnoreCase))
+                            RequestRemarks = string.IsNullOrWhiteSpace(value) ? null : value;
+
+                        formValues.Add(property.Name, new Microsoft.Extensions.Primitives.StringValues(value));
+                    }
+                }
+                catch (CryptographicException)
+                {
+                    _logger.LogWarning("AddProject: Invalid encrypted request.");
+                    return BadRequest(new { success = false, message = "Invalid request data." });
+                }
+                catch (Newtonsoft.Json.JsonException)
+                {
+                    _logger.LogWarning("AddProject: Invalid decrypted project payload.");
+                    return BadRequest(new { success = false, message = "Invalid request data." });
+                }
+                catch (FormatException)
+                {
+                    _logger.LogWarning("AddProject: Invalid encrypted request format.");
+                    return BadRequest(new { success = false, message = "Invalid request data." });
+                }
+
+                // NEW: Bind only decrypted values, using MVC's original form conversion
+                // and validation rules (including dates, numbers and data annotations).
+                var valueProvider = new FormValueProvider(
+                    BindingSource.Form,
+                    new FormCollection(formValues),
+                    CultureInfo.CurrentCulture);
+
+                // Do not return immediately on false: the original code removes
+                // validation errors for special forms and locked dates below.
+                await TryUpdateModelAsync(Data, string.Empty, valueProvider,
+                    metadata => metadata.PropertyName != null && allowedFields.Contains(metadata.PropertyName));
+
+                // EXISTING BUSINESS LOGIC STARTS HERE.
+
                 if (Data == null)
                     return BadRequest(new { success = false, message = "Invalid project data." });
 
@@ -486,16 +795,16 @@ namespace swas.UI.Controllers
                 {
                     string[] fieldsToIgnore = new[]
                     {
-                nameof(Data.InitiatedDate), nameof(Data.CompletionDate), nameof(Data.Is_AI_ML),
-                nameof(Data.Security_Classification), nameof(Data.TypeofSW), nameof(Data.BeingDevpInhouse),
-                nameof(Data.Apptype), nameof(Data.HostTypeID), nameof(Data.EnvisagedCost), nameof(Data.Aim),
-                nameof(Data.Puropose), nameof(Data.Scope), nameof(Data.ReqmtJustification),
-                nameof(Data.DetlsofUserBase), nameof(Data.TechStackProposed), nameof(Data.Detlsof_OS),
-                nameof(Data.ProposedDB_Engine), nameof(Data.DetlsofSw_Architecture),
-                nameof(Data.operation_system_hosting_env),
-               nameof(Data.Technology_dependencies),
-                nameof(Data.NWBandWidthReqmt)
-            };
+        nameof(Data.InitiatedDate), nameof(Data.CompletionDate), nameof(Data.Is_AI_ML),
+        nameof(Data.Security_Classification), nameof(Data.TypeofSW), nameof(Data.BeingDevpInhouse),
+        nameof(Data.Apptype), nameof(Data.HostTypeID), nameof(Data.EnvisagedCost), nameof(Data.Aim),
+        nameof(Data.Puropose), nameof(Data.Scope), nameof(Data.ReqmtJustification),
+        nameof(Data.DetlsofUserBase), nameof(Data.TechStackProposed), nameof(Data.Detlsof_OS),
+        nameof(Data.ProposedDB_Engine), nameof(Data.DetlsofSw_Architecture),
+        nameof(Data.operation_system_hosting_env),
+       nameof(Data.Technology_dependencies),
+        nameof(Data.NWBandWidthReqmt)
+    };
                     foreach (var field in fieldsToIgnore) ModelState.Remove(field);
                 }
                 else
@@ -536,7 +845,7 @@ namespace swas.UI.Controllers
                     Data.ReqmtJustification = "N/A"; Data.DetlsofUserBase = "N/A"; Data.EnvisagedCost = "N/A";
                     Data.TechStackProposed = "N/A"; Data.NWBandWidthReqmt = "N/A"; Data.Detlsof_OS = "N/A";
                     Data.ProposedDB_Engine = "N/A"; Data.operation_system_hosting_env = "N/A";
-                   
+
                     Data.Technology_dependencies = "N/A";
                     Data.Security_Classification = "N/A"; Data.TypeofSW = "N/A"; Data.BeingDevpInhouse = "N/A";
                     Data.HQandITinfraReqd = "N/A"; Data.ContentofSWApp = "N/A"; Data.UsabilityofProposedAppln = "N/A";
@@ -688,7 +997,7 @@ namespace swas.UI.Controllers
                 var eventId = new EventId(DateTime.UtcNow.Ticks.GetHashCode(), "AddProjectError");
                 _logger.LogError(eventId, ex, "An error occurred while adding/updating a project in ProjectsController.");
                 Error.ExceptionHandle("Add Project failed in ProjectsController.");
-                
+
                 return StatusCode(500, new { success = false, message = "Unable to add project at this time. Please try again later." });
             }
         }
@@ -718,57 +1027,262 @@ namespace swas.UI.Controllers
 
         // ── Submit project ────────────────────────────────────────────────────────
 
+
         [HttpPost]
-        public async Task<IActionResult> ProjectSubmited(int projid, int type, string Remarks)
+        public async Task<IActionResult> ProjectSubmited(string encrypted_payload)
         {
             try
             {
-                var project = await _projectsRepository.GetProjectByIdAsync(projid);
+                // NEW: Validate encrypted payload
+                if (string.IsNullOrWhiteSpace(encrypted_payload))
+                {
+                    _logger.LogWarning(
+                        "ProjectSubmited: Empty encrypted payload.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // NEW: Validate session
+                var Logins = GetSessionLogin();
+
+                if (Logins == null)
+                {
+                    return Unauthorized(new
+                    {
+                        success = false,
+                        message = "Session expired. Please login again."
+                    });
+                }
+
+                // NEW: Get session encryption key
+                var cryptoKey = Logins.CryptoKey;
+
+                // NEW: Validate encryption key
+                if (string.IsNullOrWhiteSpace(cryptoKey))
+                {
+                    _logger.LogError(
+                        "ProjectSubmited: CryptoKey is missing.");
+
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Unable to process the request."
+                    });
+                }
+
+                // NEW: Variables for decrypted data
+                int projid;
+                int type;
+                string Remarks;
+
+                try
+                {
+                    // NEW: Validate encrypted format
+                    if (!CryptoHelper.IsCryptoJs(encrypted_payload))
+                    {
+                        throw new CryptographicException(
+                            "Invalid request data.");
+                    }
+
+                    // NEW: Decrypt complete payload
+                    string decrypted = CryptoHelper.SafeDecrypt(
+                        encrypted_payload,
+                        cryptoKey);
+
+                    // NEW: Validate decrypted data
+                    if (string.IsNullOrWhiteSpace(decrypted))
+                    {
+                        throw new CryptographicException(
+                            "Invalid request data.");
+                    }
+
+                    // NEW: Parse decrypted JSON
+                    JToken jsonToken = JToken.Parse(decrypted);
+
+                    // NEW: Support double-serialized JSON
+                    if (jsonToken.Type == JTokenType.String)
+                    {
+                        jsonToken = JToken.Parse(
+                            jsonToken.Value<string>() ?? string.Empty);
+                    }
+
+                    // NEW: Validate JSON object
+                    if (jsonToken is not JObject data)
+                    {
+                        throw new Newtonsoft.Json.JsonException(
+                            "Invalid request data.");
+                    }
+
+                    // NEW: Validate Project ID
+                    var projectIdToken = data["projid"];
+
+                    if (projectIdToken == null ||
+                        (projectIdToken.Type != JTokenType.Integer &&
+                         projectIdToken.Type != JTokenType.String) ||
+                        !int.TryParse(projectIdToken.ToString(), out projid) ||
+                        projid <= 0)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid project details."
+                        });
+                    }
+
+                    // NEW: Validate submission type
+                    var typeToken = data["type"];
+
+                    if (typeToken == null ||
+                        (typeToken.Type != JTokenType.Integer &&
+                         typeToken.Type != JTokenType.String) ||
+                        !int.TryParse(typeToken.ToString(), out type) ||
+                        (type != 1 && type != 2))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid request data."
+                        });
+                    }
+
+                    // NEW: Validate remarks data type
+                    var remarksToken = data["Remarks"];
+
+                    if (remarksToken != null &&
+                        remarksToken.Type != JTokenType.String &&
+                        remarksToken.Type != JTokenType.Null)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid remarks."
+                        });
+                    }
+
+                    // NEW: Restore remarks
+                    Remarks = remarksToken?.Value<string>() ?? string.Empty;
+                }
+                catch (CryptographicException)
+                {
+                    _logger.LogWarning(
+                        "ProjectSubmited: Invalid encrypted request.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+                catch (Newtonsoft.Json.JsonException)
+                {
+                    _logger.LogWarning(
+                        "ProjectSubmited: Invalid decrypted JSON.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+                catch (FormatException)
+                {
+                    _logger.LogWarning(
+                        "ProjectSubmited: Invalid payload format.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // ==========================================
+                // EXISTING BUSINESS LOGIC STARTS HERE
+                // ==========================================
+
+                var project = await _projectsRepository
+                    .GetProjectByIdAsync(projid);
+
                 if (project == null)
                     return Json(-1);
 
-                // Read BEFORE IsSubmited is changed
-                bool datesLocked = project.IsSubmited == true && project.IsProcess != true;
+                // EXISTING: Read BEFORE IsSubmited is changed
+                bool datesLocked =
+                    project.IsSubmited == true &&
+                    project.IsProcess != true;
 
                 if (type == 1)
                 {
+                    // EXISTING: Get required document IDs
                     var requiredDocIds = await _dbContext.DocumentTypes
                         .Where(d => d.IsRequired && d.IsActive)
                         .Select(d => d.Id)
                         .ToListAsync();
 
+                    // EXISTING: Get uploaded document IDs
                     var uploadedDocIds = await _dbContext.AttHistory
                         .Where(a => a.PsmId == project.CurrentPslmId)
                         .Select(a => a.DocumentTypeId)
                         .Distinct()
                         .ToListAsync();
 
+                    // EXISTING: Find missing required documents
                     var missingDocIds = requiredDocIds
-                        .Except(uploadedDocIds.Where(x => x.HasValue).Select(x => x!.Value))
+                        .Except(uploadedDocIds
+                            .Where(x => x.HasValue)
+                            .Select(x => x!.Value))
                         .ToList();
 
+                    // EXISTING: Required documents validation
                     if (missingDocIds.Any())
-                        return Json(new { type = 404, message = "Please upload all required documents." });
+                    {
+                        return Json(new
+                        {
+                            type = 404,
+                            message = "Please upload all required documents."
+                        });
+                    }
 
+                    // EXISTING: Final submission
                     project.IsSubmited = true;
                 }
                 else
                 {
+                    // EXISTING: Save as draft
                     project.IsSubmited = false;
                 }
 
-                await _projectsRepository.UpdateProjectAsync(project, Remarks, datesLocked);
+                // EXISTING: Update project
+                await _projectsRepository.UpdateProjectAsync(
+                    project,
+                    Remarks,
+                    datesLocked);
+
+                // EXISTING: Return project ID
                 return Json(project.ProjId);
             }
             catch (Exception ex)
             {
-                var eventId = new EventId(DateTime.UtcNow.Ticks.GetHashCode(), "ProjectSubmited");
-                _logger.Log(LogLevel.Error, eventId,
+                // EXISTING: Exception logging
+                var eventId = new EventId(
+                    DateTime.UtcNow.Ticks.GetHashCode(),
+                    "ProjectSubmited");
+
+                _logger.Log(
+                    LogLevel.Error,
+                    eventId,
                     "An error occurred while Project Submited in ProjectsController.",
-                    ex, (s, e) => $"{s} - {e?.Message}");
+                    ex,
+                    (s, e) => $"{s} - {e?.Message}");
+
                 return Json(-1);
             }
         }
+
 
         // ── Forward confirm ───────────────────────────────────────────────────────
 
@@ -808,10 +1322,99 @@ namespace swas.UI.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> IsReadInbox(int PsmId)
+      
+        public async Task<IActionResult> IsReadInbox(string encrypted_data)
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(encrypted_data))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request."
+                    });
+                }
+
+                var Logins = GetSessionLogin();
+
+                if (Logins == null)
+                    return Redirect("/Identity/Account/login");
+
+                var cryptoKey = Logins.CryptoKey;
+
+                if (string.IsNullOrWhiteSpace(cryptoKey))
+                {
+                    _logger.LogError("Crypto key not configured");
+
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Server configuration error."
+                    });
+                }
+
+                int PsmId = 0;
+
+                // Decrypt and validate request data
+                try
+                {
+                    var decryptedJson = CryptoHelper.SafeDecrypt(
+                        encrypted_data, cryptoKey);
+
+                    if (string.IsNullOrWhiteSpace(decryptedJson))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid request data."
+                        });
+                    }
+
+                    var json = JObject.Parse(decryptedJson);
+
+                    if (!int.TryParse(json["PsmId"]?.ToString(), out PsmId))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid PsmId."
+                        });
+                    }
+                }
+                catch (JsonReaderException ex)
+                {
+                    _logger.LogError(ex, "JSON parsing failed in IsReadInbox");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid data format."
+                    });
+                }
+                catch (CryptographicException ex)
+                {
+                    _logger.LogError(ex, "Decryption failed in IsReadInbox");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Decryption failed."
+                    });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex,
+                        "Unexpected error during decryption in IsReadInbox");
+
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Error processing request."
+                    });
+                }
+
+                // Existing validation
                 if (PsmId <= 0)
                     ModelState.AddModelError(nameof(PsmId), "Invalid PsmId.");
 
@@ -825,35 +1428,39 @@ namespace swas.UI.Controllers
                             .Where(x => x.Value.Errors.Count > 0)
                             .ToDictionary(
                                 x => x.Key,
-                                x => x.Value.Errors.Select(e => e.ErrorMessage).ToList())
+                                x => x.Value.Errors
+                                    .Select(e => e.ErrorMessage).ToList())
                     });
                 }
 
-                var Logins = GetSessionLogin();
-                if (Logins == null)
-                    return Redirect("/Identity/Account/login");
-
+                // Existing business logic - unchanged
                 try
                 {
                     var psmove = await _projectsRepository
-                        .GettXNByPsmIdwithUnitId(PsmId, Convert.ToInt32(Logins.unitid));
+                        .GettXNByPsmIdwithUnitId(
+                            PsmId, Convert.ToInt32(Logins.unitid));
 
                     if (psmove != null)
                     {
                         psmove.IsRead = true;
+
                         await _projectsRepository.UpdateTxnAsync(psmove);
+
                         return Json(PsmId);
                     }
 
                     var psCcmove = await _projStakeHolderCcMovRepository
-                        .GetdataBuPsmiandTounitId(PsmId, Convert.ToInt32(Logins.unitid));
+                        .GetdataBuPsmiandTounitId(
+                            PsmId, Convert.ToInt32(Logins.unitid));
 
                     if (psCcmove != null)
                     {
                         psCcmove.IsRead = true;
                         psCcmove.ReadDate = DateTime.Now;
                         psCcmove.UserDetails = Helper.LoginDetails(Logins);
+
                         await _projStakeHolderCcMovRepository.Update(psCcmove);
+
                         return Json(PsmId);
                     }
 
@@ -862,15 +1469,26 @@ namespace swas.UI.Controllers
                 catch (Exception ex)
                 {
                     Error.ExceptionHandle(ex.ToString());
-                    return Json(new { success = false, message = "Something went wrong." });
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Something went wrong."
+                    });
                 }
             }
             catch (Exception ex)
             {
-                var eventId = new EventId(DateTime.UtcNow.Ticks.GetHashCode(), "IsReadInbox");
-                _logger.Log(LogLevel.Error, eventId,
+                var eventId = new EventId(
+                    DateTime.UtcNow.Ticks.GetHashCode(), "IsReadInbox");
+
+                _logger.Log(
+                    LogLevel.Error,
+                    eventId,
                     "An error occurred while IsRead Inbox in ProjectsController.",
-                    ex, (s, e) => $"{s} - {e?.Message}");
+                    ex,
+                    (s, e) => $"{s} - {e?.Message}");
+
                 return Json(-1);
             }
         }
@@ -935,23 +1553,154 @@ namespace swas.UI.Controllers
 
         // ── Delete attachment ─────────────────────────────────────────────────────
 
-        public async Task<IActionResult> DeleteAttech(int AttechId)
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteAttech(
+            string encrypted_payload)
         {
             try
             {
+                // EXISTING: Validate session
                 var Logins = GetSessionLogin();
-                if (Logins == null)
-                    return Redirect("/Identity/Account/login");
 
-                var ret = await _attHistoryRepository.DeleteAttHistoryAsync(AttechId);
+                if (Logins == null)
+                {
+                    return Redirect("/Identity/Account/login");
+                }
+
+                // NEW: Validate encrypted payload
+                if (string.IsNullOrWhiteSpace(encrypted_payload))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // NEW: Get session crypto key
+                var cryptoKey = Logins.CryptoKey;
+
+                if (string.IsNullOrWhiteSpace(cryptoKey))
+                {
+                    _logger.LogError(
+                        "DeleteAttech: CryptoKey is missing.");
+
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Unable to process the request."
+                    });
+                }
+
+                // NEW: Variable for decrypted attachment ID
+                int AttechId;
+
+                try
+                {
+                    // NEW: Reject invalid encrypted format
+                    if (!CryptoHelper.IsCryptoJs(encrypted_payload))
+                    {
+                        throw new CryptographicException(
+                            "Invalid request data.");
+                    }
+
+                    // NEW: Decrypt payload
+                    string decrypted = CryptoHelper.SafeDecrypt(
+                        encrypted_payload,
+                        cryptoKey);
+
+                    if (string.IsNullOrWhiteSpace(decrypted))
+                    {
+                        throw new CryptographicException(
+                            "Invalid request data.");
+                    }
+
+                    // NEW: Parse decrypted JSON
+                    JToken jsonToken = JToken.Parse(decrypted);
+
+                    // NEW: Support double-serialized JSON if received
+                    if (jsonToken.Type == JTokenType.String)
+                    {
+                        jsonToken = JToken.Parse(
+                            jsonToken.Value<string>() ?? string.Empty);
+                    }
+
+                    // NEW: Validate JSON object
+                    if (jsonToken is not JObject data)
+                    {
+                        throw new Newtonsoft.Json.JsonException(
+                            "Invalid request data.");
+                    }
+
+                    // NEW: Extract and validate attachment ID
+                    var idToken = data["AttechId"];
+
+                    if (idToken == null ||
+                        (idToken.Type != JTokenType.Integer &&
+                         idToken.Type != JTokenType.String) ||
+                        !int.TryParse(idToken.ToString(), out AttechId) ||
+                        AttechId <= 0)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid request data."
+                        });
+                    }
+                }
+                catch (CryptographicException)
+                {
+                    _logger.LogWarning(
+                        "DeleteAttech: Invalid encrypted request.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+                catch (Newtonsoft.Json.JsonException)
+                {
+                    _logger.LogWarning(
+                        "DeleteAttech: Invalid decrypted JSON.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+                catch (FormatException)
+                {
+                    _logger.LogWarning(
+                        "DeleteAttech: Invalid encrypted format.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // ==========================================
+                // EXISTING BUSINESS LOGIC - UNCHANGED
+                // ==========================================
+
+                var ret = await _attHistoryRepository
+                    .DeleteAttHistoryAsync(AttechId);
+
                 return Json(ret == null ? 0 : 1);
             }
             catch (Exception ex)
             {
+                // EXISTING: Exception handling
                 Error.ExceptionHandle(ex.Message);
+
                 return Redirect("/Home/Error");
             }
         }
+
 
         #endregion
 
@@ -1349,23 +2098,304 @@ namespace swas.UI.Controllers
 
         // ── Forward project ───────────────────────────────────────────────────────
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> FwdToProject([FromForm] tbl_ProjStakeHolderMov psmove,[FromForm] string encryptedData,[FromForm] string currentpsmid)
+        public async Task<IActionResult> FwdToProject(
+            [FromForm, Bind("Attachments")] tbl_ProjStakeHolderMov psmove,
+            [FromForm] string encryptedData,
+            [FromForm] string currentpsmid)
         {
             try
             {
-                // ── 1. Basic model validation ──────────────────────────────────────
+                // =====================================================
+                // 1. BASIC MODEL VALIDATION
+                // =====================================================
+
                 if (psmove == null)
-                    ModelState.AddModelError(nameof(psmove), "Invalid request data.");
+                    ModelState.AddModelError(
+                        nameof(psmove), "Invalid request data.");
 
                 if (string.IsNullOrWhiteSpace(encryptedData))
-                    ModelState.AddModelError(nameof(encryptedData), "Invalid encrypted data.");
+                    ModelState.AddModelError(
+                        nameof(encryptedData), "Invalid encrypted data.");
 
                 if (string.IsNullOrWhiteSpace(currentpsmid))
-                    ModelState.AddModelError(nameof(currentpsmid), "Invalid current PSM Id.");
+                    ModelState.AddModelError(
+                        nameof(currentpsmid), "Invalid current PSM Id.");
 
-                // Attachments are optional here
+                // EXISTING: Attachments are optional
+                ModelState.Remove("Attachments");
+                ModelState.Remove("psmove.Attachments");
+                ModelState.Remove("Attachments.File");
+                ModelState.Remove("psmove.Attachments.File");
+
+                // NEW: These fields will be populated after decryption.
+                // Remove premature validation errors for these fields.
+                string[] encryptedFields =
+                {
+            "ProjId",
+            "StatusActionsMappingId",
+            "Remarks",
+            "ToUnitId",
+            "TimeStamp",
+            "CcId"
+        };
+
+                foreach (var field in encryptedFields)
+                {
+                    ModelState.Remove(field);
+                    ModelState.Remove($"psmove.{field}");
+                }
+
+                // NEW: Attachment remarks will also be decrypted.
+                foreach (var key in ModelState.Keys.ToList())
+                {
+                    if (System.Text.RegularExpressions.Regex.IsMatch(
+                        key,
+                        @"^(psmove\.)?Attachments\[\d+\]\.Remarks$",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                    {
+                        ModelState.Remove(key);
+                    }
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    return Json(new
+                    {
+                        type = 400,
+                        message = "Invalid request data.",
+
+                        errors = ModelState
+                            .Where(x => x.Value.Errors.Count > 0)
+                            .ToDictionary(
+                                x => x.Key,
+                                x => x.Value.Errors
+                                    .Select(e => e.ErrorMessage)
+                                    .ToList())
+                    });
+                }
+
+                // =====================================================
+                // 2. DECRYPT COMPLETE REQUEST DATA
+                // =====================================================
+
+                var cryptoKey =
+                    _loginCryptoKeyService.GetLoginCryptoKey(HttpContext);
+
+                // NEW: Validate encryption key
+                if (string.IsNullOrWhiteSpace(cryptoKey))
+                {
+                    _logger.LogError(
+                        "FwdToProject: CryptoKey is missing.");
+
+                    return Json(-500);
+                }
+
+                try
+                {
+                    // NEW: Validate encrypted format
+                    if (!CryptoHelper.IsCryptoJs(encryptedData) ||
+                        !CryptoHelper.IsCryptoJs(currentpsmid))
+                    {
+                        throw new CryptographicException(
+                            "Invalid request data.");
+                    }
+
+                    // EXISTING: Decrypt complete project payload
+                    var decryptedJson = CryptoHelper.SafeDecrypt(
+                        encryptedData,
+                        cryptoKey);
+
+                    // EXISTING: Decrypt current PSM ID
+                    currentpsmid = CryptoHelper.SafeDecrypt(
+                        currentpsmid,
+                        cryptoKey).Trim('"');
+
+                    if (string.IsNullOrWhiteSpace(decryptedJson))
+                        return Json(-500);
+
+                    // NEW: Parse decrypted JSON
+                    JToken jsonToken = JToken.Parse(decryptedJson);
+
+                    // NEW: Handle double-serialized JSON
+                    if (jsonToken.Type == JTokenType.String)
+                    {
+                        jsonToken = JToken.Parse(
+                            jsonToken.Value<string>() ?? string.Empty);
+                    }
+
+                    // NEW: Validate JSON object
+                    if (jsonToken is not JObject payload)
+                        return Json(-500);
+
+                    // -------------------------------------------------
+                    // NEW: Extract encrypted CC IDs
+                    // -------------------------------------------------
+
+                    if (payload["CcId"] is not JArray ccArray)
+                        return Json(-500);
+
+                    var ccIds = new List<int>();
+
+                    foreach (var cc in ccArray)
+                    {
+                        if ((cc.Type != JTokenType.Integer &&
+                             cc.Type != JTokenType.String) ||
+                            !int.TryParse(cc.ToString(), out int ccId) ||
+                            ccId <= 0)
+                        {
+                            return Json(-500);
+                        }
+
+                        ccIds.Add(ccId);
+                    }
+
+                    // -------------------------------------------------
+                    // NEW: Extract encrypted attachment remarks
+                    // -------------------------------------------------
+
+                    if (payload["AttachmentRemarks"]
+                        is not JObject attachmentRemarks)
+                    {
+                        return Json(-500);
+                    }
+
+                    foreach (var property in attachmentRemarks.Properties())
+                    {
+                        if (!System.Text.RegularExpressions.Regex.IsMatch(
+                                property.Name,
+                                @"^Attachments\[\d+\]\.Remarks$",
+                                System.Text.RegularExpressions.RegexOptions.IgnoreCase) ||
+                            (property.Value.Type != JTokenType.String &&
+                             property.Value.Type != JTokenType.Null))
+                        {
+                            return Json(-500);
+                        }
+                    }
+
+                    // NEW: Only deserialize required movement properties
+                    var movementPayload = new JObject
+                    {
+                        ["ProjId"] =
+                            payload["ProjId"]?.DeepClone(),
+
+                        ["StatusActionsMappingId"] =
+                            payload["StatusActionsMappingId"]?.DeepClone(),
+
+                        ["Remarks"] =
+                            payload["Remarks"]?.DeepClone(),
+
+                        ["ToUnitId"] =
+                            payload["ToUnitId"]?.DeepClone(),
+
+                        ["TimeStamp"] =
+                            payload["TimeStamp"]?.DeepClone()
+                    };
+
+                    var decryptedModel =
+                        movementPayload.ToObject<tbl_ProjStakeHolderMov>();
+
+                    if (decryptedModel == null)
+                        return Json(-500);
+
+                    // EXISTING: Get project details
+                    var project = await _projectsRepository
+                        .GetProjectByIdAsync(decryptedModel.ProjId);
+
+                    // EXISTING: Validate forward date
+                    if (project != null &&
+                        decryptedModel.TimeStamp < project.InitiatedDate)
+                    {
+                        return Json(new
+                        {
+                            status = false,
+                            message = "You cannot select a forward date earlier than the initiated date."
+                        });
+                    }
+
+                    // EXISTING: Restore decrypted movement values
+                    psmove.ProjId = decryptedModel.ProjId;
+
+                    psmove.StatusActionsMappingId =
+                        decryptedModel.StatusActionsMappingId;
+
+                    psmove.Remarks = decryptedModel.Remarks;
+
+                    psmove.ToUnitId = decryptedModel.ToUnitId;
+
+                    psmove.TimeStamp = decryptedModel.TimeStamp;
+
+                    // NEW: Restore decrypted CC IDs
+                    psmove.CcId = ccIds.ToArray();
+
+                    // NEW: Restore decrypted attachment remarks
+                    if (psmove.Attachments != null &&
+                        psmove.Attachments.Count > 0)
+                    {
+                        foreach (var attachment in psmove.Attachments)
+                        {
+                            if (attachment == null)
+                                return Json(-11);
+
+                            if (attachment.File == null)
+                                continue;
+
+                            string fileFieldName =
+                                attachment.File.Name;
+
+                            string remarksFieldName =
+                                System.Text.RegularExpressions.Regex.Replace(
+                                    fileFieldName,
+                                    @"\.File$",
+                                    ".Remarks",
+                                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                            attachment.Remarks =
+                                attachmentRemarks.GetValue(
+                                    remarksFieldName,
+                                    StringComparison.OrdinalIgnoreCase)
+                                ?.Value<string>();
+                        }
+                    }
+                }
+                catch (CryptographicException)
+                {
+                    _logger.LogWarning(
+                        "FwdToProject: Invalid encrypted request.");
+
+                    return Json(-500);
+                }
+                catch (Newtonsoft.Json.JsonException)
+                {
+                    _logger.LogWarning(
+                        "FwdToProject: Invalid decrypted JSON.");
+
+                    return Json(-500);
+                }
+                catch (FormatException)
+                {
+                    _logger.LogWarning(
+                        "FwdToProject: Invalid encrypted format.");
+
+                    return Json(-500);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex, "FwdToProject: Decryption failed.");
+
+                    return Json(-500);
+                }
+
+                // NEW: Validate the model after restoring encrypted fields.
+                // Initial form-binding errors were checked above.
+                ModelState.Clear();
+
+                TryValidateModel(psmove);
+
+                // EXISTING: Attachments are optional
                 ModelState.Remove("Attachments");
                 ModelState.Remove("psmove.Attachments");
                 ModelState.Remove("Attachments.File");
@@ -1377,283 +2407,439 @@ namespace swas.UI.Controllers
                     {
                         type = 400,
                         message = "Invalid request data.",
+
                         errors = ModelState
                             .Where(x => x.Value.Errors.Count > 0)
                             .ToDictionary(
                                 x => x.Key,
-                                x => x.Value.Errors.Select(e => e.ErrorMessage).ToList())
+                                x => x.Value.Errors
+                                    .Select(e => e.ErrorMessage)
+                                    .ToList())
                     });
                 }
 
-                // ── 2. Decrypt request data ────────────────────────────────────────
-                var cryptoKey = _loginCryptoKeyService.GetLoginCryptoKey(HttpContext);
+                // =====================================================
+                // 3. SESSION VALIDATION
+                // =====================================================
 
-                try
-                {
-                    var decryptedJson = CryptoHelper.SafeDecrypt(encryptedData, cryptoKey);
-                    currentpsmid = CryptoHelper.SafeDecrypt(currentpsmid, cryptoKey).Trim('"');
-
-                    if (string.IsNullOrWhiteSpace(decryptedJson))
-                        return Json(-500);
-
-                    var decryptedModel = JsonConvert.DeserializeObject<tbl_ProjStakeHolderMov>(decryptedJson);
-                    if (decryptedModel == null)
-                        return Json(-500);
-
-                    var project = await _projectsRepository.GetProjectByIdAsync(decryptedModel.ProjId);
-
-                    if (project != null && decryptedModel.TimeStamp < project.InitiatedDate)
-                    {
-                        return Json(new
-                        {
-                            status = false,
-                            message = "You cannot select a forward date earlier than the initiated date."
-                        });
-                    }
-
-                    // Only override fields that should come from encrypted payload
-                    psmove.ProjId = decryptedModel.ProjId;
-                    psmove.StatusActionsMappingId = decryptedModel.StatusActionsMappingId;
-                    psmove.Remarks = decryptedModel.Remarks;
-                    psmove.ToUnitId = decryptedModel.ToUnitId;
-                    psmove.TimeStamp = decryptedModel.TimeStamp;
-                    // CcId stays from form binding
-                }
-                catch
-                {
-                    return Json(-500);
-                }
-
-                // ── 3. Session validation ──────────────────────────────────────────
                 var Logins = GetSessionLogin();
-                if (Logins == null || Logins.unitid == null || Logins.unitid <= 0)
-                    return Json(-401);
 
-                // ── 4. Validate decrypted PSM id ───────────────────────────────────
-                if (string.IsNullOrWhiteSpace(currentpsmid)
-                    || !int.TryParse(currentpsmid, out int currentPsmId)
-                    || currentPsmId <= 0)
+                if (Logins == null ||
+                    Logins.unitid == null ||
+                    Logins.unitid <= 0)
+                {
+                    return Json(-401);
+                }
+
+                // =====================================================
+                // 4. VALIDATE DECRYPTED PSM ID
+                // =====================================================
+
+                if (string.IsNullOrWhiteSpace(currentpsmid) ||
+                    !int.TryParse(currentpsmid, out int currentPsmId) ||
+                    currentPsmId <= 0)
                 {
                     return Json(-999);
                 }
 
-                // ── 5. Validate mandatory business fields ──────────────────────────
-                if (psmove.ProjId <= 0) return Json(-999);
-                if (psmove.StatusActionsMappingId <= 0) return Json(-999);
-                if (psmove.ToUnitId == 0) return Json(-7);
+                // =====================================================
+                // 5. VALIDATE MANDATORY BUSINESS FIELDS
+                // =====================================================
 
-                // ── 6. File validation ─────────────────────────────────────────────
+                if (psmove.ProjId <= 0)
+                    return Json(-999);
+
+                if (psmove.StatusActionsMappingId <= 0)
+                    return Json(-999);
+
+                if (psmove.ToUnitId == 0)
+                    return Json(-7);
+
+                // =====================================================
+                // 6. EXISTING FILE VALIDATION
+                // =====================================================
+
                 const long MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
-                var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".pdf" };
 
-                if (psmove.Attachments != null && psmove.Attachments.Count > 0)
+                var allowedExtensions =
+                    new HashSet<string>(
+                        StringComparer.OrdinalIgnoreCase)
+                    {
+                ".pdf"
+                    };
+
+                if (psmove.Attachments != null &&
+                    psmove.Attachments.Count > 0)
                 {
                     foreach (var attachment in psmove.Attachments)
                     {
-                        if (attachment == null) return Json(-11);
-                        if (attachment.File == null || attachment.File.Length == 0) continue;
-                        if (attachment.File.Length > MAX_FILE_SIZE_BYTES) return Json(-10);
-
-                        var fileExt = Path.GetExtension(attachment.File.FileName)?.ToLowerInvariant();
-                        if (string.IsNullOrEmpty(fileExt) || !allowedExtensions.Contains(fileExt))
+                        if (attachment == null)
                             return Json(-11);
 
-                        if (!await HasValidFileSignatureAsync(attachment.File, fileExt))
+                        if (attachment.File == null ||
+                            attachment.File.Length == 0)
+                        {
+                            continue;
+                        }
+
+                        if (attachment.File.Length >
+                            MAX_FILE_SIZE_BYTES)
+                        {
+                            return Json(-10);
+                        }
+
+                        var fileExt =
+                            Path.GetExtension(attachment.File.FileName)
+                                ?.ToLowerInvariant();
+
+                        if (string.IsNullOrEmpty(fileExt) ||
+                            !allowedExtensions.Contains(fileExt))
+                        {
+                            return Json(-11);
+                        }
+
+                        if (!await HasValidFileSignatureAsync(
+                            attachment.File, fileExt))
+                        {
                             return Json(-12);
+                        }
                     }
                 }
 
-                // ── 7. Whitelist update logic ──────────────────────────────────────
+                // =====================================================
+                // 7. EXISTING WHITELIST UPDATE LOGIC
+                // =====================================================
+
                 if (psmove.StatusActionsMappingId == 88)
                 {
-                    var projname = _dbContext.Projects.Find(psmove.ProjId);
-                    if (projname == null) return Json(-999);
+                    var projname =
+                        _dbContext.Projects.Find(psmove.ProjId);
+
+                    if (projname == null)
+                        return Json(-999);
 
                     var Whitelist = _dbContext.trnWhiteListed
-                        .FirstOrDefault(x => x.ProjName == projname.ProjName);
+                        .FirstOrDefault(
+                            x => x.ProjName == projname.ProjName);
 
                     if (Whitelist != null)
                     {
-                        Whitelist.CertNo = Convert.ToString(DateTime.Now);
+                        Whitelist.CertNo =
+                            Convert.ToString(DateTime.Now);
+
                         Whitelist.IsWhiteListed = true;
+
                         Whitelist.ValidUpto = DateTime.Now;
-                        _dbContext.trnWhiteListed.UpdateRange(Whitelist);
+
+                        _dbContext.trnWhiteListed
+                            .UpdateRange(Whitelist);
+
                         _dbContext.SaveChanges();
                     }
                 }
                 else if (psmove.StatusActionsMappingId == 78)
                 {
-                    var projname = _dbContext.Projects.Find(psmove.ProjId);
-                    if (projname == null) return Json(-999);
+                    var projname =
+                        _dbContext.Projects.Find(psmove.ProjId);
+
+                    if (projname == null)
+                        return Json(-999);
 
                     var Whitelist = _dbContext.trnWhiteListed
-                        .FirstOrDefault(x => x.ProjName == projname.ProjName);
+                        .FirstOrDefault(
+                            x => x.ProjName == projname.ProjName);
 
                     if (Whitelist != null)
                     {
                         Whitelist.Clearence = DateTime.Now;
-                        _dbContext.trnWhiteListed.UpdateRange(Whitelist);
+
+                        _dbContext.trnWhiteListed
+                            .UpdateRange(Whitelist);
+
                         _dbContext.SaveChanges();
                     }
                 }
 
-                // ── 8. Check ToUnit != CC Unit ─────────────────────────────────────
-                bool toUnitAlsoInCc = psmove.CcId != null && psmove.CcId.Contains(psmove.ToUnitId);
+                // =====================================================
+                // 8. EXISTING: CHECK TO UNIT AND CC UNIT
+                // =====================================================
+
+                bool toUnitAlsoInCc =
+                    psmove.CcId != null &&
+                    psmove.CcId.Contains(psmove.ToUnitId);
 
                 int psmid = currentPsmId;
 
-                // ── 9. Get current movement record ─────────────────────────────────
+                // =====================================================
+                // 9. GET CURRENT MOVEMENT RECORD
+                // =====================================================
+
                 var currentMove = _dbContext.ProjStakeHolderMov
                     .FirstOrDefault(x => x.PsmId == psmid);
 
-                if (currentMove == null) return Json(-4);
+                if (currentMove == null)
+                    return Json(-4);
 
                 var getprojidbypsmid = currentMove.ProjId;
 
-                // ── 10. Authorise current user on this movement ────────────────────
+                // =====================================================
+                // 10. AUTHORISE CURRENT USER ON THIS MOVEMENT
+                // =====================================================
+
                 var latst = _dbContext.ProjStakeHolderMov
-                    .Where(r => r.PsmId == psmid
-                             && r.ToUnitId == Logins.unitid
-                             && r.IsComplete == false
-                             && r.IsComment == false)
+                    .Where(r => r.PsmId == psmid &&
+                                r.ToUnitId == Logins.unitid &&
+                                r.IsComplete == false &&
+                                r.IsComment == false)
                     .FirstOrDefault();
 
-                if (latst == null) return Json(-4);
+                if (latst == null)
+                    return Json(-4);
 
-                // ── 11. Forward if ToUnit != CC ────────────────────────────────────
+                // =====================================================
+                // 11. EXISTING FORWARDING LOGIC
+                // =====================================================
+
                 if (!toUnitAlsoInCc)
                 {
+                    // EXISTING: Get legacy approval
                     var legacy_approval = _dbContext.LegacyHistory
                         .Where(x => x.ProjectId == getprojidbypsmid)
                         .OrderByDescending(x => x.HistoryId)
                         .FirstOrDefault();
 
                     psmove.ProjId = getprojidbypsmid;
+
                     psmove.FromUnitId = Logins.unitid ?? 0;
 
-                    // Mark old movement complete
-                    var updateiscomplete = await _projectsRepository.GettXNByPsmIdAsync(currentPsmId);
-                    if (updateiscomplete == null) return Json(-4);
+                    // -------------------------------------------------
+                    // EXISTING: Mark old movement complete
+                    // -------------------------------------------------
+
+                    var updateiscomplete =
+                        await _projectsRepository
+                            .GettXNByPsmIdAsync(currentPsmId);
+
+                    if (updateiscomplete == null)
+                        return Json(-4);
 
                     updateiscomplete.IsComplete = true;
-                    await _projectsRepository.UpdateTxnAsync(updateiscomplete);
 
-                    psmove.UserDetails = Helper.LoginDetails(Logins);
-                    psmove.UpdatedByUserId = Logins.UserIntId;
+                    await _projectsRepository
+                        .UpdateTxnAsync(updateiscomplete);
 
-                    if (legacy_approval?.ActionType == ActionTypeEnum.Approved)
+                    psmove.UserDetails =
+                        Helper.LoginDetails(Logins);
+
+                    psmove.UpdatedByUserId =
+                        Logins.UserIntId;
+
+                    // -------------------------------------------------
+                    // EXISTING: Legacy approval date handling
+                    // -------------------------------------------------
+
+                    if (legacy_approval?.ActionType ==
+                        ActionTypeEnum.Approved)
                     {
-                        psmove.DateTimeOfUpdate = psmove.TimeStamp;
-                        psmove.EditDeleteDate = DateTime.Now;
-                        // TimeStamp preserved from decrypted model
+                        psmove.DateTimeOfUpdate =
+                            psmove.TimeStamp;
+
+                        psmove.EditDeleteDate =
+                            DateTime.Now;
+
+                        // TimeStamp remains from decrypted model
                     }
                     else
                     {
-                        psmove.DateTimeOfUpdate = DateTime.Now;
-                        psmove.EditDeleteDate = DateTime.Now;
-                        psmove.TimeStamp = DateTime.Now;
+                        psmove.DateTimeOfUpdate =
+                            DateTime.Now;
+
+                        psmove.EditDeleteDate =
+                            DateTime.Now;
+
+                        psmove.TimeStamp =
+                            DateTime.Now;
                     }
 
+                    // -------------------------------------------------
+                    // EXISTING: Set movement properties
+                    // -------------------------------------------------
+
                     psmove.IsActive = true;
-                    psmove.EditDeleteBy = Logins.UserIntId;
+
+                    psmove.EditDeleteBy =
+                        Logins.UserIntId;
+
                     psmove.IsComplete = false;
+
                     psmove.IsComment = false;
+
                     psmove.IsPullBack = false;
 
                     if (psmove.FromUnitId == psmove.ToUnitId)
                         psmove.IsRead = true;
 
-                    if (psmove.CcId != null && psmove.CcId.Length > 0)
+                    if (psmove.CcId != null &&
+                        psmove.CcId.Length > 0)
+                    {
                         psmove.IsCc = true;
+                    }
 
                     _dbContext.SaveChanges();
 
-                    // Mark reminders as read
-                    var remainders = await _dbContext.TrnRemainders
-                        .Where(r => r.Projid == getprojidbypsmid
-                                 && r.ReadDate == null
-                                 && r.ToUserDetails == null
-                                 && r.Tounitid == Logins.unitid)
-                        .ToListAsync();
+                    // -------------------------------------------------
+                    // EXISTING: Mark reminders as read
+                    // -------------------------------------------------
+
+                    var remainders =
+                        await _dbContext.TrnRemainders
+                            .Where(r =>
+                                r.Projid == getprojidbypsmid &&
+                                r.ReadDate == null &&
+                                r.ToUserDetails == null &&
+                                r.Tounitid == Logins.unitid)
+                            .ToListAsync();
 
                     if (remainders.Count > 0)
-                        await _Remainder.UpdateReaminderRead(getprojidbypsmid, 0);
+                    {
+                        await _Remainder.UpdateReaminderRead(
+                            getprojidbypsmid, 0);
+                    }
 
-                    // Reset read status of project comments
-                    var projectMovements = await _dbContext.ProjStakeHolderMov
-                        .Where(x => x.ProjId == getprojidbypsmid
-                                 && x.IsRead == true
-                                 && x.IsComment == true)
-                        .ToListAsync();
+                    // -------------------------------------------------
+                    // EXISTING: Reset read status of project comments
+                    // -------------------------------------------------
+
+                    var projectMovements =
+                        await _dbContext.ProjStakeHolderMov
+                            .Where(x =>
+                                x.ProjId == getprojidbypsmid &&
+                                x.IsRead == true &&
+                                x.IsComment == true)
+                            .ToListAsync();
 
                     foreach (var item in projectMovements)
+                    {
                         item.IsRead = false;
+                    }
 
-                    _dbContext.ProjStakeHolderMov.UpdateRange(projectMovements);
+                    _dbContext.ProjStakeHolderMov
+                        .UpdateRange(projectMovements);
+
                     await _dbContext.SaveChangesAsync();
 
-                    // Add new project movement
-                    var Ret = await _psmRepository.AddWithReturn(psmove);
-                    if (Ret == null) return Json(nmum.NotSave);
+                    // -------------------------------------------------
+                    // EXISTING: Add new project movement
+                    // -------------------------------------------------
 
-                    var latestpsmid = _projStakeHolderMovRepository.GetLastRecProjectMov(getprojidbypsmid);
+                    var Ret =
+                        await _psmRepository.AddWithReturn(psmove);
 
-                    // Save attachments
+                    if (Ret == null)
+                        return Json(nmum.NotSave);
+
+                    var latestpsmid =
+                        _projStakeHolderMovRepository
+                            .GetLastRecProjectMov(getprojidbypsmid);
+
+                    // -------------------------------------------------
+                    // EXISTING: Save attachments
+                    // -------------------------------------------------
+
                     var errors = new List<int>();
 
-                    if (psmove.Attachments != null && psmove.Attachments.Count > 0)
+                    if (psmove.Attachments != null &&
+                        psmove.Attachments.Count > 0)
                     {
                         foreach (var attachment in psmove.Attachments)
                         {
-                            if (attachment?.File == null || attachment.File.Length == 0)
+                            if (attachment?.File == null ||
+                                attachment.File.Length == 0)
+                            {
                                 continue;
+                            }
 
+                            // Uses attachment remarks restored
+                            // from the encrypted payload.
                             var saveResult = await SaveAttachmentAsync(
-                                attachment.File, attachment.Remarks, latestpsmid, Logins, psmove.TimeStamp);
+                                attachment.File,
+                                attachment.Remarks,
+                                latestpsmid,
+                                Logins,
+                                psmove.TimeStamp);
 
                             if (saveResult is JsonResult jsonResult)
                             {
-                                var resultValue = jsonResult.Value as int?;
+                                var resultValue =
+                                    jsonResult.Value as int?;
+
                                 if (resultValue != 1)
-                                    errors.Add(resultValue.GetValueOrDefault());
+                                {
+                                    errors.Add(
+                                        resultValue.GetValueOrDefault());
+                                }
                             }
                         }
                     }
 
-                    if (errors.Any()) return Json(errors);
+                    if (errors.Any())
+                        return Json(errors);
 
-                    // Save CC movement records
-                    if (psmove.CcId != null && psmove.CcId.Length > 0)
+                    // -------------------------------------------------
+                    // EXISTING: Save CC movement records
+                    // -------------------------------------------------
+
+                    if (psmove.CcId != null &&
+                        psmove.CcId.Length > 0)
                     {
                         foreach (int ccId in psmove.CcId)
                         {
-                            await _projStakeHolderCcMovRepository.AddWithReturn(new tbl_ProjStakeHolderCcMov
-                            {
-                                PsmId = Ret.PsmId,
-                                ProjId = getprojidbypsmid,
-                                ToCcUnitId = ccId,
-                                IsActive = true,
-                                IsDeleted = false,
-                                IsRead = false,
-                                UserDetails = "",
-                                ReadDate = DateTime.Now
-                            });
+                            await _projStakeHolderCcMovRepository
+                                .AddWithReturn(
+                                    new tbl_ProjStakeHolderCcMov
+                                    {
+                                        PsmId = Ret.PsmId,
+
+                                        ProjId = getprojidbypsmid,
+
+                                        ToCcUnitId = ccId,
+
+                                        IsActive = true,
+
+                                        IsDeleted = false,
+
+                                        IsRead = false,
+
+                                        UserDetails = "",
+
+                                        ReadDate = DateTime.Now
+                                    });
                         }
                     }
 
+                    // EXISTING: Success response
                     return Json(Ret);
                 }
                 else
                 {
+                    // EXISTING: ToUnit cannot also be a CC unit
                     return Json(nmum.TounitEqualsCCUnitID);
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred in FwdToProject.");
-                return Json(new { type = 500, message = "Something went wrong." });
+                // EXISTING: Exception handling
+                _logger.LogError(
+                    ex, "Error occurred in FwdToProject.");
+
+                return Json(new
+                {
+                    type = 500,
+                    message = "Something went wrong."
+                });
             }
         }
+
 
         // ── File signature validation ─────────────────────────────────────────────
 
@@ -1720,69 +2906,153 @@ namespace swas.UI.Controllers
 
         // ── Project movement history ──────────────────────────────────────────────
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ProjectMovHistory(string ProjectId)
         {
+            // Validate encrypted ProjectId
             if (string.IsNullOrWhiteSpace(ProjectId))
             {
-                _logger.LogWarning("ProjectMovHistory called with empty ProjectId");
-                return BadRequest(new { success = false, message = "Invalid request." });
+                _logger.LogWarning(
+                    "ProjectMovHistory called with empty ProjectId");
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid request data."
+                });
             }
 
+            // Validate session
             var Logins = GetSessionLogin();
-            if (Logins == null)
-                return Unauthorized(new { success = false, message = "Session expired." });
 
+            if (Logins == null)
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = "Session expired."
+                });
+            }
+
+            // Validate encryption key
             var cryptoKey = Logins.CryptoKey;
+
             if (string.IsNullOrWhiteSpace(cryptoKey))
             {
-                _logger.LogError("Crypto key is missing from configuration");
-                return StatusCode(500, new { success = false, message = "Server configuration error." });
+                _logger.LogError("Session crypto key is missing.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to process the request."
+                });
             }
 
             int projectId;
 
             try
             {
-                string decrypted = CryptoHelper.SafeDecrypt(ProjectId, cryptoKey);
+                // NEW: Reject plaintext or invalid encrypted format
+                if (!CryptoHelper.IsCryptoJs(ProjectId))
+                {
+                    throw new CryptographicException(
+                        "Invalid encrypted request format.");
+                }
+
+                // Decrypt encrypted ProjectId
+                string decrypted = CryptoHelper.SafeDecrypt(
+                    ProjectId, cryptoKey);
+
+                // Validate decrypted value
                 if (string.IsNullOrWhiteSpace(decrypted))
                 {
-                    _logger.LogWarning("Decryption returned empty result for ProjectId");
-                    return BadRequest(new { success = false, message = "Invalid request data." });
+                    throw new CryptographicException(
+                        "Invalid decrypted data.");
                 }
 
                 decrypted = decrypted.Trim().Trim('"');
 
-                if (!int.TryParse(decrypted, out projectId) || projectId <= 0)
+                // Validate ProjectId
+                if (!int.TryParse(decrypted, out projectId) ||
+                    projectId <= 0)
                 {
-                    _logger.LogWarning("Invalid decrypted ProjectId: {Value}", decrypted);
-                    return BadRequest(new { success = false, message = "Invalid identifier." });
+                    // NEW: Do not log decrypted input
+                    _logger.LogWarning(
+                        "Invalid ProjectId received in ProjectMovHistory.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
                 }
             }
             catch (CryptographicException ex)
             {
-                _logger.LogError(ex, "Cryptographic error while decrypting ProjectId");
-                return BadRequest(new { success = false, message = "Invalid encrypted data." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Unexpected error in ProjectMovHistory");
-                return StatusCode(500, new { success = false, message = "Internal server error." });
-            }
+                // Handle decryption failure
+                _logger.LogWarning(ex,
+                    "Invalid encrypted request in ProjectMovHistory.");
 
-            try
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid request data."
+                });
+            }
+            catch (FormatException ex)
             {
-                var result = await _psmRepository.ProjectMovHistory(projectId);
-                return Json(new { success = true, data = result });
+                // NEW: Handle invalid Base64 format
+                _logger.LogWarning(ex,
+                    "Invalid request format in ProjectMovHistory.");
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid request data."
+                });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex,
-                    "Database error while fetching ProjectMovHistory for ProjectId: {ProjectId}", projectId);
-                return StatusCode(500, new { success = false, message = "Failed to fetch data." });
+                    "Unexpected error in ProjectMovHistory.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to process the request."
+                });
+            }
+
+            try
+            {
+                // IMPORTANT:
+                // Verify that the logged-in user is authorized
+                // to access this project before fetching history.
+
+                var result = await _psmRepository
+                    .ProjectMovHistory(projectId);
+
+                return Json(new
+                {
+                    success = true,
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Database error while fetching ProjectMovHistory.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Failed to fetch data."
+                });
             }
         }
+
 
         // ── Undo project ──────────────────────────────────────────────────────────
 
@@ -2476,13 +3746,119 @@ namespace swas.UI.Controllers
 
         #region Attachment Document
 
-        public async Task<IActionResult> AttDetails(int Id)
+        public async Task<IActionResult> AttDetails(string id)
         {
-            var Logins = GetSessionLogin();
-            if (Logins == null) return Redirect("/Identity/Account/login");
+            try
+            {
+                // Validate encrypted payload
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request."
+                    });
+                }
 
-            var atthis = await _attHistoryRepository.GetAttHistoryByIdAsync(Id);
-            return PartialView("_attachmetsview", atthis);
+                // Validate user session
+                var Logins = GetSessionLogin();
+
+                if (Logins == null)
+                {
+                    return Redirect("/Identity/Account/login");
+                }
+
+                // Get session encryption key
+                var cryptoKey = Logins.CryptoKey;
+
+                if (string.IsNullOrWhiteSpace(cryptoKey))
+                {
+                    _logger.LogError("CryptoKey is missing for AttDetails.");
+
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Something went wrong. Please try again later."
+                    });
+                }
+
+                int Id;
+
+                try
+                {
+                    // Decrypt encrypted payload
+                    string decrypted = CryptoHelper.SafeDecrypt(
+                        id, cryptoKey);
+
+                    if (string.IsNullOrWhiteSpace(decrypted))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid request data."
+                        });
+                    }
+
+
+
+                    string cleanValue = JsonConvert.DeserializeObject<string>(decrypted);
+
+                    // Convert JSON string into JObject
+                    var obj = JObject.Parse(cleanValue);
+
+                    // Extract and validate Id
+                    if (!int.TryParse(obj["Id"]?.ToString(), out Id) || Id <= 0)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid identifier."
+                        });
+                    }
+
+
+                }
+                catch (CryptographicException ex)
+                {
+                    _logger.LogWarning(
+                        ex, "Invalid encrypted payload in AttDetails.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid encrypted data."
+                    });
+                }
+                catch (JsonException ex)
+                {
+                    _logger.LogWarning(
+                        ex, "Invalid JSON payload in AttDetails.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // Existing repository functionality
+                var atthis = await _attHistoryRepository
+                    .GetAttHistoryByIdAsync(Id);
+
+                return PartialView("_attachmetsview", atthis);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Unhandled exception in ProjectsController.AttDetails.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Something went wrong. Please try again later."
+                });
+            }
         }
 
         public async Task<IActionResult> AttDetailsRead(int Id)
@@ -2768,8 +4144,7 @@ namespace swas.UI.Controllers
                 oldData["StatusActionsMappingId"] = entry.StatusActionsMappingId;
                 newData["StatusActionsMappingId"] = entity.StatusActionsMappingId;
 
-                //var mapdata=await _dbContext.TrnStatusActionsMapping.Where(x=>x.StatusActionsMappingId== entry.StatusActionsMappingId).ToListAsync();
-
+              
             }
             string oldRemarks = CleanText(entry.Remarks);
             string newRemarks = CleanText(entity.Remarks);
@@ -3008,14 +4383,27 @@ namespace swas.UI.Controllers
 
         [HttpPost("Projects/LogDateApprovalWithRemarks")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> LogDateApproval(int ProjId,bool UserReq,int actiontype,string remarks)
+
+       
+        public async Task<IActionResult> LogDateApproval(
+  [FromForm]  string encrypted_payload)
         {
+            // EXISTING: Get session user
             var user = GetSessionLogin();
 
-            if (ProjId <= 0) ModelState.AddModelError(nameof(ProjId), "Invalid Project Id.");
-            if (actiontype <= 0) ModelState.AddModelError(nameof(actiontype), "Invalid action type.");
-            if (string.IsNullOrWhiteSpace(remarks)) ModelState.AddModelError(nameof(remarks), "Remarks is required.");
-            if (user == null) ModelState.AddModelError("User", "Session expired. Please login again.");
+            // EXISTING: Validate session
+            if (user == null)
+            {
+                ModelState.AddModelError(
+                    "User", "Session expired. Please login again.");
+            }
+
+            // NEW: Validate encrypted payload
+            if (string.IsNullOrWhiteSpace(encrypted_payload))
+            {
+                ModelState.AddModelError(
+                    nameof(encrypted_payload), "Invalid request data.");
+            }
 
             if (!ModelState.IsValid)
             {
@@ -3023,48 +4411,295 @@ namespace swas.UI.Controllers
                 {
                     success = false,
                     message = "Invalid input.",
+
                     errors = ModelState
                         .Where(x => x.Value.Errors.Count > 0)
                         .ToDictionary(
                             x => x.Key,
-                            x => x.Value.Errors.Select(e => e.ErrorMessage).ToList())
+                            x => x.Value.Errors
+                                .Select(e => e.ErrorMessage)
+                                .ToList())
                 });
             }
 
+            // NEW: Get session encryption key
+            var cryptoKey = user!.CryptoKey;
+
+            // NEW: Validate encryption key
+            if (string.IsNullOrWhiteSpace(cryptoKey))
+            {
+                _logger.LogError(
+                    "LogDateApproval: CryptoKey is missing.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to process the request."
+                });
+            }
+
+            // NEW: Variables for decrypted data
+            int ProjId;
+            bool UserReq;
+            int actiontype;
+            string remarks;
+
             try
             {
+                // NEW: Validate encrypted format
+                if (!CryptoHelper.IsCryptoJs(encrypted_payload))
+                {
+                    throw new CryptographicException(
+                        "Invalid request data.");
+                }
+
+                // NEW: Decrypt complete payload
+                string decrypted = CryptoHelper.SafeDecrypt(
+                    encrypted_payload,
+                    cryptoKey);
+
+                // NEW: Validate decrypted data
+                if (string.IsNullOrWhiteSpace(decrypted))
+                {
+                    throw new CryptographicException(
+                        "Invalid request data.");
+                }
+
+                // NEW: Parse decrypted JSON
+                JToken jsonToken = JToken.Parse(decrypted);
+
+                // NEW: Handle double-serialized JSON
+                if (jsonToken.Type == JTokenType.String)
+                {
+                    jsonToken = JToken.Parse(
+                        jsonToken.Value<string>() ?? string.Empty);
+                }
+
+                // NEW: Validate JSON object
+                if (jsonToken is not JObject data)
+                {
+                    throw new Newtonsoft.Json.JsonException(
+                        "Invalid request data.");
+                }
+
+                // NEW: Extract Project ID
+                if (!int.TryParse(
+                        data["ProjId"]?.ToString(),
+                        out ProjId))
+                {
+                    ModelState.AddModelError(
+                        nameof(ProjId), "Invalid Project Id.");
+                }
+
+                // NEW: Extract UserReq boolean
+                if (!bool.TryParse(
+                        data["UserReq"]?.ToString(),
+                        out UserReq))
+                {
+                    ModelState.AddModelError(
+                        nameof(UserReq), "Invalid user request.");
+                }
+
+                // NEW: Extract action type
+                if (!int.TryParse(
+                        data["actiontype"]?.ToString(),
+                        out actiontype))
+                {
+                    ModelState.AddModelError(
+                        nameof(actiontype), "Invalid action type.");
+                }
+
+                // NEW: Extract and validate remarks data type
+                var remarksToken = data["remarks"];
+
+                if (remarksToken != null &&
+                    remarksToken.Type != JTokenType.String &&
+                    remarksToken.Type != JTokenType.Null)
+                {
+                    throw new Newtonsoft.Json.JsonException(
+                        "Invalid remarks format.");
+                }
+
+                remarks = remarksToken?.Value<string>() ??
+                          string.Empty;
+            }
+            catch (CryptographicException)
+            {
+                _logger.LogWarning(
+                    "LogDateApproval: Invalid encrypted request.");
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid request data."
+                });
+            }
+            catch (Newtonsoft.Json.JsonException)
+            {
+                _logger.LogWarning(
+                    "LogDateApproval: Invalid decrypted JSON.");
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid request data."
+                });
+            }
+            catch (FormatException)
+            {
+                _logger.LogWarning(
+                    "LogDateApproval: Invalid encrypted format.");
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid request data."
+                });
+            }
+
+            // =========================================================
+            // EXISTING MODEL VALIDATION
+            // =========================================================
+
+            if (ProjId <= 0)
+            {
+                ModelState.AddModelError(
+                    nameof(ProjId), "Invalid Project Id.");
+            }
+
+            if (actiontype <= 0)
+            {
+                ModelState.AddModelError(
+                    nameof(actiontype), "Invalid action type.");
+            }
+
+            if (string.IsNullOrWhiteSpace(remarks))
+            {
+                ModelState.AddModelError(
+                    nameof(remarks), "Remarks is required.");
+            }
+            else
+            {
+                // NEW: Apply existing JavaScript validation
+                // on server side as well.
+
+                if (remarks.Length < 10)
+                {
+                    ModelState.AddModelError(
+                        nameof(remarks),
+                        "Remarks Must be Atleast 10 characters.");
+                }
+
+                if (remarks.Length > 200)
+                {
+                    ModelState.AddModelError(
+                        nameof(remarks),
+                        "Remarks Must not exceed 200 characters.");
+                }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+
+                    message = "Invalid input.",
+
+                    errors = ModelState
+                        .Where(x => x.Value.Errors.Count > 0)
+                        .ToDictionary(
+                            x => x.Key,
+                            x => x.Value.Errors
+                                .Select(e => e.ErrorMessage)
+                                .ToList())
+                });
+            }
+
+            // =========================================================
+            // EXISTING BUSINESS LOGIC - UNCHANGED
+            // =========================================================
+
+            try
+            {
+                // EXISTING: Add date approval record
                 _dbContext.DateApproval.Add(new DateApproval
                 {
                     ProjId = ProjId,
+
                     UnitId = user!.unitid,
+
                     Request_Date = DateTime.Now,
+
                     UserRequest = UserReq,
+
                     DDGIT_approval = false,
+
                     DDGIT_Approval_dat = null,
+
                     User = Helper1.LoginDetails(user),
+
                     IsRead = false,
+
                     RequestType = 1
                 });
+
                 await _dbContext.SaveChangesAsync();
 
-                await _legacyHistoryRepository.AddHistoryAsync(new LegacyHistory
-                {
-                    ProjectId = ProjId,
-                    UnitId = user.unitid,
-                    FromUnit = user.unitid,
-                    ActionBy = $"{user.Rank} {user.Offr_Name}",
-                    ActionType = (ActionTypeEnum)actiontype,
-                    Remarks = remarks,
-                    ActionDate = DateTime.Now,
-                    Userdetails = Helper1.LoginDetails(user)
-                });
+                // EXISTING: Add legacy project history
+                await _legacyHistoryRepository.AddHistoryAsync(
+                    new LegacyHistory
+                    {
+                        ProjectId = ProjId,
 
-                return Json(new { success = true, message = "Request has been forward to admin for legacy project ingestion." });
+                        UnitId = user.unitid,
+
+                        FromUnit = user.unitid,
+
+                        ActionBy = $"{user.Rank} {user.Offr_Name}",
+
+                        ActionType = (ActionTypeEnum)actiontype,
+
+                        Remarks = remarks,
+
+                        ActionDate = DateTime.Now,
+
+                        Userdetails = Helper1.LoginDetails(user)
+                    });
+
+                // EXISTING: Success response
+                return Json(new
+                {
+                    success = true,
+
+                    message = "Request has been forward to admin for legacy project ingestion."
+                });
+            }
+            catch (DbUpdateException ex)
+            {
+                // Get actual database error
+                string errorMessage =
+                    ex.InnerException?.Message ?? ex.Message;
+
+                // Place breakpoint here
+                _logger.LogError(ex,
+                    "Database error: {Error}", errorMessage);
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to save date approval."
+                });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error logging date approval.");
-                return StatusCode(500, new { success = false, message = "Error logging date approval." });
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Error logging date approval."
+                });
             }
         }
 

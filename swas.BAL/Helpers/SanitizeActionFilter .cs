@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 
 namespace swas.BAL.Helpers
 {
-    public class SanitizeActionFilter : IActionFilter
+    public class SanitizeActionFilter : IAsyncActionFilter
     {
         private const int MaxDepth = 8;
         private const int MaxFindings = 20;
@@ -271,6 +271,182 @@ namespace swas.BAL.Helpers
             context.Result = new RedirectToActionResult("Index", "Home", null);
         }
 
-        public void OnActionExecuted(ActionExecutedContext context) { }
+        public async Task OnActionExecutionAsync(
+            ActionExecutingContext context,
+            ActionExecutionDelegate next)
+        {
+            var request = context.HttpContext.Request;
+
+            var logger = context.HttpContext.RequestServices
+                .GetService<ILoggerFactory>()
+                ?.CreateLogger<SanitizeActionFilter>();
+
+            // EXISTING: Skip GET, HEAD, OPTIONS and TRACE
+            if (HttpMethods.IsGet(request.Method) ||
+                HttpMethods.IsHead(request.Method) ||
+                HttpMethods.IsOptions(request.Method) ||
+                HttpMethods.IsTrace(request.Method))
+            {
+                await next();
+                return;
+            }
+
+            // NEW: Check whether request has been cancelled
+            if (context.HttpContext.RequestAborted.IsCancellationRequested)
+            {
+                context.Result = new EmptyResult();
+                return;
+            }
+
+            var findings = new List<Finding>();
+
+            // EXISTING: Inspect query string
+            foreach (var kv in request.Query)
+            {
+                foreach (var v in kv.Value)
+                {
+                    CheckString(v, kv.Key, findings);
+                }
+            }
+
+            // EXISTING: Inspect normal form and FormData
+            if (request.HasFormContentType)
+            {
+                try
+                {
+                    // NEW: Read request form asynchronously
+                    var form = await request.ReadFormAsync(
+                        context.HttpContext.RequestAborted);
+
+                    foreach (var kv in form)
+                    {
+                        // EXISTING: Skip configured fields
+                        if (SkipFields.Contains(kv.Key))
+                            continue;
+
+                        CheckString(
+                            kv.Key, "(field name)", findings);
+
+                        foreach (var v in kv.Value)
+                        {
+                            CheckString(v, kv.Key, findings);
+                        }
+                    }
+                }
+                catch (OperationCanceledException)
+                    when (context.HttpContext.RequestAborted
+                        .IsCancellationRequested)
+                {
+                    // NEW: Handle cancelled client request
+                    logger?.LogDebug(
+                        "Client cancelled request on {Path}.",
+                        request.Path);
+
+                    context.Result = new EmptyResult();
+
+                    return;
+                }
+                catch (BadHttpRequestException ex)
+                {
+                    // NEW: Preserve framework HTTP status code
+                    logger?.LogWarning(
+                        "Invalid HTTP request on {Path}. Status: {Status}",
+                        request.Path,
+                        ex.StatusCode);
+
+                    context.Result = new ObjectResult(new
+                    {
+                        success = false,
+                        message = "Invalid request or upload size."
+                    })
+                    {
+                        StatusCode = ex.StatusCode
+                    };
+
+                    return;
+                }
+                catch (InvalidDataException)
+                {
+                    // NEW: Reject malformed request form
+                    logger?.LogWarning(
+                        "Malformed request form on {Path}.",
+                        request.Path);
+
+                    context.Result = new BadRequestObjectResult(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+
+                    return;
+                }
+                catch (IOException ex)
+                {
+                    // NEW: Handle client request stream reset
+                    if (context.HttpContext.RequestAborted
+                        .IsCancellationRequested)
+                    {
+                        logger?.LogDebug(
+                            "Client disconnected on {Path}.",
+                            request.Path);
+
+                        context.Result = new EmptyResult();
+
+                        return;
+                    }
+
+                    logger?.LogWarning(
+                        ex,
+                        "Unable to read request stream on {Path}.",
+                        request.Path);
+
+                    context.Result = new BadRequestObjectResult(new
+                    {
+                        success = false,
+                        message = "Request interrupted. Please try again."
+                    });
+
+                    return;
+                }
+            }
+            else
+            {
+                // EXISTING: Inspect JSON and action arguments
+                var visited = new HashSet<object>(
+                    ReferenceEqualityComparer.Instance);
+
+                foreach (var (name, arg) in context.ActionArguments)
+                {
+                    Inspect(arg, name, findings, visited, 0);
+                }
+            }
+
+            // EXISTING: Reject suspicious input
+            if (findings.Count > 0)
+            {
+                logger?.LogWarning(
+                    "Blocked suspicious input on {Method} {Path}. Fields: {Fields}",
+                    request.Method,
+                    request.Path,
+                    string.Join(", ",
+                        findings.Select(
+                            f => $"{f.Field} ({f.Reason})")));
+
+                RejectRequest(context, findings);
+
+                return;
+            }
+
+            // NEW: Check cancellation before executing controller
+            if (context.HttpContext.RequestAborted.IsCancellationRequested)
+            {
+                context.Result = new EmptyResult();
+                return;
+            }
+
+            // NEW: Continue normal controller execution
+            await next();
+        }
+
     }
 }

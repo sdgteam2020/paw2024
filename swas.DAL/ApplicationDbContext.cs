@@ -129,7 +129,11 @@ namespace swas.DAL
       .WithMany(x => x.UnitClaims)
       .HasForeignKey(x => x.PermissionId)
       .OnDelete(DeleteBehavior.Restrict);
-
+            modelBuilder.Entity<DateApproval>()
+    .Property(x => x.User)
+    .HasColumnType("varchar(50)")
+    .HasMaxLength(50)
+    .IsUnicode(false);
         }
 
     }

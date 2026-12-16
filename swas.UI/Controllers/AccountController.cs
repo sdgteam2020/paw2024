@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using OneLogin.Saml;    
 using swas.Areas.Identity.Pages.Account;
 using swas.BAL.DTO;
@@ -225,7 +226,7 @@ namespace swas.UI.Controllers
                 var watermarkText = $" {ipAddress}\n  {currentDatetime}";
                 if (!string.IsNullOrEmpty(EncryptedResponse))
                 {
-                    //string psskey = _configuration.GetValue<string>("CertCredentials") ?? "";
+                
                     string psskey = Environment.GetEnvironmentVariable("TestCredentials")??"";
 
                     string decryptedsamlresponse = DecryptSAmlResponseNew(EncryptedResponse, "C:\\Cert\\App Certificate\\applwhitelisting.army.mil.p12", psskey);
@@ -673,9 +674,6 @@ namespace swas.UI.Controllers
 
 
 
-       
-//[HttpPost]
-//[ValidateAntiForgeryToken]
 public async Task<IActionResult> UserDelete(string UserName, string RoleName)
 {
     try
@@ -867,111 +865,333 @@ public async Task<IActionResult> UserDelete(string UserName, string RoleName)
         }
 
 
-        public async Task<IActionResult> UpdateUserEdit(InputModel input)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateUserEdit(string encrypted_payload)
         {
-          
-            Login Logins = SessionHelper.GetObjectFromJson<Login>(HttpContext.Session, "User");
-
-            input.UserName = input.UserName?.Trim();
-            input.OfficerName = input.OfficerName?.Trim();
-            input.appointment = input.appointment;
-            input.Tele_Army = input.Tele_Army?.Trim();
-            
-            var userName = Environment.GetEnvironmentVariable("CommonUserNamePass__userName")??"";
-            var userName1 = Environment.GetEnvironmentVariable("CommonUserNamePass__userName1")??"";
-            var pass = Environment.GetEnvironmentVariable("CommonUserNamePass__Pass")??"";
-            if (input.RoleName == "1")
+            try
             {
-                input.RoleName = userName1;
-                input.Password = pass;
-            }
-            else
-            {
-                input.RoleName = userName;
-                input.Password = pass;
-            }
-
-            List<mRank> ranks = new List<mRank>();
-
-            ranks = (List<mRank>)await _rankRepository.GetAll();
-            ViewData["Rank"] = ranks.ToList();
-
-            var UserRank = ranks.FirstOrDefault(r => r.Id == input.RankId);
-
-            input.RankName = UserRank?.RankName;
-
-
-
-            if (input.RoleName != null && input.Password != null && input.unitId > 0 && input.UserName != null && input.RankName != null && input.OfficerName != null && input.Tele_Army != null)
-            {
-                ApplicationUser userToUpdate = await userManager.FindByIdAsync(input.Id);
-
-                if (userToUpdate != null)
+                // NEW: Validate encrypted payload
+                if (string.IsNullOrWhiteSpace(encrypted_payload))
                 {
-                    userToUpdate.RoleName = input.RoleName;
-                    userToUpdate.domain_iam = input.UserName;
-                    userToUpdate.appointment = input.appointment;
-                    userToUpdate.unitid = input.unitId;
-                    userToUpdate.Rank = input.RankId;
-                    userToUpdate.Offr_Name = input.OfficerName;
-                    userToUpdate.Tele_Army = input.Tele_Army;
-                    userToUpdate.UserName = input.UserName;
-
-
-                    var result = await userManager.UpdateAsync(userToUpdate);
-
-                    var existingUserRole = await _context.UserRoles.FirstOrDefaultAsync(ur => ur.UserId == userToUpdate.Id);
-
-
-                    if (existingUserRole != null)
+                    return BadRequest(new
                     {
-
-                        _context.UserRoles.Remove(existingUserRole);
-
-                        await _context.SaveChangesAsync();
-                    }
-
-
-                    _context.UserRoles.Add(new IdentityUserRole<string>
-                    {
-                        UserId = userToUpdate.Id,
-                        RoleId = input.RoleName
+                        success = false,
+                        message = "Invalid request."
                     });
+                }
 
+                Login Logins = SessionHelper.GetObjectFromJson<Login>(
+                    HttpContext.Session, "User");
 
-                    await _context.SaveChangesAsync();
+                // NEW: Validate session
+                if (Logins == null)
+                {
+                    return Redirect("/Identity/Account/login");
+                }
 
+                // NEW: Get session encryption key
+                var cryptoKey = Logins.CryptoKey;
 
-                    if (result.Succeeded && Logins.unitid == 1)
+                if (string.IsNullOrWhiteSpace(cryptoKey))
+                {
+                    _logger.LogError(
+                        "CryptoKey is missing in UpdateUserEdit.");
+
+                    return StatusCode(500, new
                     {
+                        success = false,
+                        message = "Something went wrong. Please try again later."
+                    });
+                }
 
-                        TempData["SuccessMessage"] = "User successfully updated!";
-                        return RedirectToAction("GetsAllUsers", "Account");
+                // NEW: Declare existing InputModel
+                InputModel input;
+
+                try
+                {
+                    // NEW: Decrypt complete form payload
+                    string decrypted = CryptoHelper.SafeDecrypt(
+                        encrypted_payload, cryptoKey);
+
+                    if (string.IsNullOrWhiteSpace(decrypted))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid request data."
+                        });
                     }
-                    else if (result.Succeeded && Logins.unitid != 1)
+
+                    // NEW: Parse decrypted JSON
+                    JToken token = JToken.Parse(
+                        decrypted,
+                        new JsonLoadSettings
+                        {
+                            DuplicatePropertyNameHandling =
+                                DuplicatePropertyNameHandling.Error
+                        });
+
+                    // NEW: Handle double-serialized JSON
+                    if (token.Type == JTokenType.String)
                     {
-                        TempData["SuccessMessage"] = "User successfully updated!";
-                        return RedirectToAction("Index", "Home");
+                        string cleanValue = token.Value<string>();
+
+                        if (string.IsNullOrWhiteSpace(cleanValue))
+                        {
+                            return BadRequest(new
+                            {
+                                success = false,
+                                message = "Invalid request data."
+                            });
+                        }
+
+                        token = JToken.Parse(
+                            cleanValue,
+                            new JsonLoadSettings
+                            {
+                                DuplicatePropertyNameHandling =
+                                    DuplicatePropertyNameHandling.Error
+                            });
+                    }
+
+                    // NEW: Validate JSON object
+                    if (token.Type != JTokenType.Object)
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid payload format."
+                        });
+                    }
+
+                    // NEW: Deserialize decrypted payload into InputModel
+                    input = token.ToObject<InputModel>(
+                        Newtonsoft.Json.JsonSerializer.Create(
+                            new JsonSerializerSettings
+                            {
+                                TypeNameHandling = TypeNameHandling.None
+                            }));
+
+                    // NEW: Validate decrypted model and user ID
+                    if (input == null ||
+                        string.IsNullOrWhiteSpace(input.Id))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid user details."
+                        });
+                    }
+                }
+                catch (CryptographicException ex)
+                {
+                    _logger.LogWarning(
+                        ex, "Invalid encrypted payload in UpdateUserEdit.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid encrypted data."
+                    });
+                }
+                catch (JsonException ex)
+                {
+                    _logger.LogWarning(
+                        ex, "Invalid JSON payload in UpdateUserEdit.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+                catch (FormatException ex)
+                {
+                    _logger.LogWarning(
+                        ex, "Invalid payload format in UpdateUserEdit.");
+
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request format."
+                    });
+                }
+
+                // =============================================
+                // EXISTING FUNCTIONALITY STARTS HERE
+                // =============================================
+
+                input.UserName = input.UserName?.Trim();
+                input.OfficerName = input.OfficerName?.Trim();
+                input.appointment = input.appointment;
+                input.Tele_Army = input.Tele_Army?.Trim();
+
+                var userName = Environment.GetEnvironmentVariable(
+                    "CommonUserNamePass__userName") ?? "";
+
+                var userName1 = Environment.GetEnvironmentVariable(
+                    "CommonUserNamePass__userName1") ?? "";
+
+                var pass = Environment.GetEnvironmentVariable(
+                    "CommonUserNamePass__Pass") ?? "";
+
+                if (input.RoleName == "1")
+                {
+                    input.RoleName = userName1;
+                    input.Password = pass;
+                }
+                else
+                {
+                    input.RoleName = userName;
+                    input.Password = pass;
+                }
+
+                List<mRank> ranks = new List<mRank>();
+
+                ranks = (List<mRank>)await _rankRepository.GetAll();
+
+                ViewData["Rank"] = ranks.ToList();
+
+                var UserRank = ranks.FirstOrDefault(
+                    r => r.Id == input.RankId);
+
+                input.RankName = UserRank?.RankName;
+
+                if (input.RoleName != null &&
+                    input.Password != null &&
+                    input.unitId > 0 &&
+                    input.UserName != null &&
+                    input.RankName != null &&
+                    input.OfficerName != null &&
+                    input.Tele_Army != null)
+                {
+                    ApplicationUser userToUpdate =
+                        await userManager.FindByIdAsync(input.Id);
+
+                    if (userToUpdate != null)
+                    {
+                        // NEW: Non-administrative profile users must
+                        // update only their own account.
+                        // This assumes the Identity principal contains
+                        // the authenticated user's actual Identity ID.
+                        if (Logins.unitid != 1)
+                        {
+                            var currentUserId = userManager.GetUserId(User);
+
+                            if (string.IsNullOrWhiteSpace(currentUserId) ||
+                                currentUserId != userToUpdate.Id)
+                            {
+                                return Forbid();
+                            }
+
+                            // Preserve existing protected properties
+                            input.UserName = userToUpdate.UserName;
+                            input.unitId = userToUpdate.unitid;
+                            input.RoleName = userToUpdate.RoleName;
+                        }
+
+                        userToUpdate.RoleName = input.RoleName;
+                        userToUpdate.domain_iam = input.UserName;
+                        userToUpdate.appointment = input.appointment;
+                        userToUpdate.unitid = input.unitId;
+                        userToUpdate.Rank = input.RankId;
+                        userToUpdate.Offr_Name = input.OfficerName;
+                        userToUpdate.Tele_Army = input.Tele_Army;
+                        userToUpdate.UserName = input.UserName;
+
+                        var result = await userManager.UpdateAsync(userToUpdate);
+
+                        // NEW: Do not modify role mappings if user update fails
+                        if (!result.Succeeded)
+                        {
+                            TempData["FailureMessage"] =
+                                "Failed to update user!";
+
+                            return RedirectToAction(
+                                "AllUsersEdit", "Account");
+                        }
+
+                        // Only administrative operations should
+                        // modify the existing user role mapping.
+                        if (Logins.unitid == 1)
+                        {
+                            var existingUserRole =
+                                await _context.UserRoles
+                                    .FirstOrDefaultAsync(
+                                        ur => ur.UserId == userToUpdate.Id);
+
+                            if (existingUserRole != null)
+                            {
+                                _context.UserRoles.Remove(existingUserRole);
+
+                                await _context.SaveChangesAsync();
+                            }
+
+                            _context.UserRoles.Add(
+                                new IdentityUserRole<string>
+                                {
+                                    UserId = userToUpdate.Id,
+                                    RoleId = input.RoleName
+                                });
+
+                            await _context.SaveChangesAsync();
+                        }
+
+                        if (result.Succeeded && Logins.unitid == 1)
+                        {
+                            TempData["SuccessMessage"] =
+                                "User successfully updated!";
+
+                            return RedirectToAction(
+                                "GetsAllUsers", "Account");
+                        }
+                        else if (result.Succeeded && Logins.unitid != 1)
+                        {
+                            TempData["SuccessMessage"] =
+                                "User successfully updated!";
+
+                            return RedirectToAction("Index", "Home");
+                        }
+                        else
+                        {
+                            TempData["FailureMessage"] =
+                                "Failed to update user!";
+
+                            return RedirectToAction(
+                                "AllUsersEdit", "Account");
+                        }
                     }
                     else
                     {
-                        TempData["FailureMessage"] = "Failed to update user!";
-                        return RedirectToAction("AllUsersEdit", "Account");
+                        TempData["FailureMessage"] = "User not found!";
+
+                        return RedirectToAction(
+                            "AllUsersEdit", "Account");
                     }
                 }
                 else
                 {
-                    TempData["FailureMessage"] = "User not found!";
-                    return RedirectToAction("AllUsersEdit", "Account");
+                    TempData["FailureMessage"] =
+                        "One of the important inputs is missing!";
+
+                    return RedirectToAction(
+                        "AllUsersEdit", "Account");
                 }
             }
-            else
+            catch (Exception ex)
             {
-                TempData["FailureMessage"] = "One of the important inputs is missing!";
-                return RedirectToAction("AllUsersEdit", "Account");
+                _logger.LogError(
+                    ex,
+                    "Unhandled exception in AccountController.UpdateUserEdit.");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Something went wrong. Please try again later."
+                });
             }
         }
-
 
 
         private ApplicationUser CreateUser()

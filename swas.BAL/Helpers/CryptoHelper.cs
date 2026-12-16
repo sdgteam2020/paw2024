@@ -18,26 +18,58 @@ namespace swas.BAL.Helpers
         }
         public static string SafeDecrypt(string value, string passphrase)
         {
+            // NEW: Reject empty encrypted input
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new CryptographicException("Invalid request data.");
+            }
 
-            if (!IsCryptoJs(value) || string.IsNullOrEmpty(passphrase))
-                return value;
+            // NEW: Reject missing encryption key
+            if (string.IsNullOrEmpty(passphrase))
+            {
+                throw new InvalidOperationException(
+                    "Encryption key is unavailable.");
+            }
+
+            // NEW: Reject invalid encrypted format
+            if (!IsCryptoJs(value))
+            {
+                throw new CryptographicException("Invalid request data.");
+            }
 
             try
             {
-                return Decrypt(value, passphrase);
+                string decryptedValue = Decrypt(value, passphrase);
+
+                // NEW: Reject empty decrypted data
+                if (string.IsNullOrWhiteSpace(decryptedValue))
+                {
+                    throw new CryptographicException(
+                        "Invalid request data.");
+                }
+
+                return decryptedValue;
             }
-            catch
+            catch (CryptographicException)
             {
-                return value;
+                // NEW: Never return original encrypted value
+                throw new CryptographicException("Invalid request data.");
+            }
+            catch (FormatException)
+            {
+                // NEW: Handle invalid Base64 format
+                throw new CryptographicException("Invalid request data.");
             }
         }
         private static string Decrypt(string cipherText, string passphrase)
         {
             byte[] cipherBytes = Convert.FromBase64String(cipherText);
-            if (cipherBytes.Length < 16 ||
+            // NEW: Validate encrypted data length and AES block size
+            if (cipherBytes.Length < 32 ||
+                (cipherBytes.Length - 16) % 16 != 0 ||
                 Encoding.ASCII.GetString(cipherBytes, 0, 8) != "Salted__")
             {
-                throw new CryptographicException("Invalid CryptoJS AES format.");
+                throw new CryptographicException("Invalid request data.");
             }
 
             byte[] salt = new byte[8];

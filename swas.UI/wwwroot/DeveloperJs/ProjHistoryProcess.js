@@ -12,7 +12,7 @@
                 type: "GET",
                 url: TeamDetailPostBackURL,
                 contentType: "application/json; charset=utf-8",
-                data: { "Id": id },
+                data: { "Id": encryptData(id) },
                 datatype: "json",
                 success: function (data) {
 

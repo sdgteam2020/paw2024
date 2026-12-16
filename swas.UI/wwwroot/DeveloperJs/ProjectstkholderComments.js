@@ -727,7 +727,6 @@ function SendMsg() {
         commentDateTime = dateValue.replace('T', ' '); // Format datetime-local to space-separated
     }
 
-    //alert($("#ProjectcommentForStackHolderprojId").text().trim());
 
     formData.append("Comments", encryptData($("#Comments").val()));
     formData.append("StkStatusId", encryptData($("#ddlStatus").val()));
@@ -1178,12 +1177,24 @@ function IsUnReadComment(ProjId, PsmId) {
 
 function IsReadInbox(psmId) {
 
+    let userdata = {
+        PsmId: psmId
+    };
+
+    let encrypted_data = encryptData(userdata);
+
     $.ajax({
         url: '/Projects/IsReadInbox',
         type: 'POST',
-        data: { "PsmId": psmId },
+        data: {
+            encrypted_data: encrypted_data,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        },
         success: function (response) {
 
+        },
+        error: function (xhr) {
+            console.error("IsReadInbox request failed:", xhr.status);
         }
     });
 }
@@ -1317,7 +1328,7 @@ $(document).off("click", "#btnMarkNA")
             contentType: 'application/json',
             data: JSON.stringify(items),
             success: function (response) {
-                // response is an array: [{ projectId, response: {...} }, ...]
+             
                 const blocked = [];
                 const succeeded = [];
 

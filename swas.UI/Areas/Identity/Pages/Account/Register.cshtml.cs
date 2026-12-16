@@ -128,7 +128,7 @@ namespace swas.Areas.Identity.Pages.Account
             [Display(Name = "Unit")]
             public int unitId { get; set; }
 
-            //[RegularExpression(@"^[a-zA-Z0-9\s]*$", ErrorMessage = "Appointment should contain only letters and numbers.")]
+          
             [Display(Name = "Appointment")]
             public int appointment { get; set; }
 
@@ -307,7 +307,7 @@ namespace swas.Areas.Identity.Pages.Account
             returnUrl ??= Url.Content("~/Identity/Account/Register");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
-            //var userName = _configuration["CommonUserNamePass:userName"];
+            
             var userName = Environment.GetEnvironmentVariable("CommonUserNamePass__userName")??"";
           
             var pass = Environment.GetEnvironmentVariable("CommonUserNamePass__Pass") ?? "";

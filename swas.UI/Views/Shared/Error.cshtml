@@ -1,18 +1,45 @@
 ﻿@model ErrorViewModel
+
 @{
     ViewData["Title"] = "Error";
 }
 
-<h1 class="text-danger">Network Failed.</h1>
-<h2 class="text-danger">Network Error detected.....</h2>
+<div class="container mt-5">
 
-@if (Model != null && Model.ShowRequestId)
-{
-    <p>
-        <strong><code>@Model.RequestId</code></strong>
-    </p>
-}
-<h3>Please Contact Administrator</h3>
-<p>
- 
-</p>
+    <div class="card shadow border-0">
+
+        <div class="card-body text-center p-5">
+
+            <h1 class="display-1 text-danger fw-bold">
+                @ViewBag.StatusCode
+            </h1>
+
+            <h2 class="text-danger">
+                Request Failed
+            </h2>
+
+            <h5 class="text-muted mt-3">
+                @ViewBag.ErrorMessage
+            </h5>
+
+            @if (Model != null && Model.ShowRequestId)
+            {
+                <p class="mt-3">
+                    <strong>Request ID:</strong>
+                    <code>@Model.RequestId</code>
+                </p>
+            }
+
+            <h5>Please Contact Administrator</h5>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-primary mt-3">
+                Go to Home
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

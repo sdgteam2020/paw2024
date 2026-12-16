@@ -131,125 +131,7 @@ function AttOnFWD() {
 
 }
 
-//function sendPDFToServer(pdfpath, thumbprint) {
-//    
 
-//    $.ajax({
-//        url: 'https://dgisapp.army.mil:55102/Temporary_Listen_Addresses/ByteDigitalSignAsync',
-//        type: 'POST',
-//        contentType: 'application/json',
-//        dataType: 'json',
-//        data: JSON.stringify([{
-//            Thumbprint: thumbprint,
-//            pdfpath: pdfpath,
-//            XCoordinate: "470",
-//            YCoordinate: "740",
-//            Page: "1",
-//            CustomText: "Digital Signature"
-//        }]),
-//        skipAntiForgery: true,
-//        success: function (response) {
-//            
-//            $('.uploadLoader').addClass('d-none')
-//            if (response.Message != '') {
-//                Swal.fire({
-//                    title: "Application Approved",
-//                    text: "Application has been digitally signed successfully.",
-//                    icon: "success",
-//                    confirmButtonText: "OK",
-//                    customClass: {
-//                        popup: 'swal-success-theme',
-//                        confirmButton: 'swal-confirm-green'
-//                    },
-//                    buttonsStyling: false
-//                }).then(async () => {  // <-- async here 
-
-//                    if (response.Message == "Token Expired !") {
-//                        Swal.fire({
-//                            title: "Application Not Approved",
-//                            text: response.Message,
-//                            icon: "warning",
-//                            confirmButtonText: "OK",
-//                            customClass: {
-//                                popup: 'swal-danger-theme',
-//                                confirmButton: 'swal-confirm-danger'
-//                            },
-
-//                        });
-//                    }
-               
-//                    if (!response) {
-//                        Swal.fire({ icon: "error", title: "Oops...", text: "Certificate not Generated" });
-//                        return;
-//                    }
-
-//                    try {
-
-
-//                        const base64String = response.Message.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/');
-                      
-
-
-
-//                        const byteCharacters = atob(base64String);
-//                        const byteNumbers = new Uint8Array(byteCharacters.length);
-
-//                        for (let i = 0; i < byteCharacters.length; i++) {
-//                            byteNumbers[i] = byteCharacters.charCodeAt(i);
-//                        }
-
-//                        //const pdfBlob = new Blob([byteNumbers], { type: "application/pdf" });
-//                        generatedPdfBlob = new Blob([byteNumbers], { type: "application/pdf" });
-//                        window._currentPdfBlobUrl = URL.createObjectURL(generatedPdfBlob);
-
-//                        // ✅ Ensure container exists before rendering
-//                        if (!$('#Certificatepreview').length) {
-//                            console.error("Container not found");
-//                            return;
-//                        }
-
-//                        renderPdfToCanvases(byteNumbers.buffer);
-
-//                    } catch (err) {
-//                        console.error("PDF render error:", err);
-//                        Swal.fire({ icon: "error", title: "Error", text: "Failed to render PDF" });
-//                    }
-
-//                    $('#btnLogSign').attr('disabled', true);
-//                    $('#btnDigitalsign').attr('disabled', true);
-                 
-//                    const urlParams = new URLSearchParams(window.location.search);
-//                    let psmid;
-                   
-//                    if (urlParams.get('Type') === 'XRDC') {
-//                        psmid = urlParams.get('psmid');
-//                    } else {
-//                        psmid = $("#spanFwdCurrentPslmId").html();
-//                    }
-
-//                    let ddlaction = $("#ddlfwdAction option:selected").text();
-//                    let generatedPdf = null;
-
-//                    if (ddlaction === "Approved / Completed" && $('#ddlfwdStage').val() == 3) {
-//                        generatedPdf = await getGeneratedPdfFromPreview(); // now works
-//                    }
-                 
-//                    SaveFwdTo(psmid, generatedPdf, allAttachments);
-//                });
-//            } else {
-//                Swal.fire({
-//                    title: "Error!",
-//                    text: "Failed to sign PDF.",
-//                    icon: "error"
-//                });
-//            }
-//        },
-//        error: function (error) {
-//            console.error('Error sending PDF:', error);
-//        }
-//    });
-
-//}
 function sendPDFToServer(pdfpath, thumbprint) {
 
     
@@ -378,47 +260,97 @@ $(document).on("click", ".att-btnDelete", function () {
    
 });
 
+
 function UploadFiles() {
+
     let formData = new FormData();
-    let totalFiles = document.getElementById("pdfFileInput").files.length;
-    // 🔥 Get DocumentTypeId from active tracker step
-    let documentTypeId = $(".stepsforatt .step.active").data("document-id");
+
+    let totalFiles =
+        document.getElementById("pdfFileInput").files.length;
+
+    // Get DocumentTypeId from active tracker step
+    let documentTypeId =
+        $(".stepsforatt .step.active").data("document-id");
 
     if (!documentTypeId) {
         alert("Invalid document step.");
         return;
     }
+
+    // Existing file upload
     for (let i = 0; i < totalFiles; i++) {
-        let file = document.getElementById("pdfFileInput").files[i];
+
+        let file =
+            document.getElementById("pdfFileInput").files[i];
+
         formData.append("uploadfile", file);
-        formData.append("Reamarks", $("#Reamarks").val());
-        formData.append("PsmId", $("#spanCurrentPslmId").html());
-       
     }
-    // ✅ Send Foreign Key instead of Remarks
-    formData.append("DocumentTypeId", documentTypeId);
+
+    // NEW: Prepare complete metadata payload
+    let data = {
+        Reamarks: $("#Reamarks").val(),
+        PsmId: $("#spanCurrentPslmId").html(),
+        DocumentTypeId: documentTypeId
+    };
+
+    // NEW: Encrypt complete metadata
+    let encryptedPayload;
+
+    try {
+
+        encryptedPayload = encryptData(data);
+
+        if (typeof encryptedPayload !== "string" ||
+            !encryptedPayload.trim()) {
+
+            throw new Error("Encryption failed.");
+        }
+
+        // NEW: Append encrypted payload
+        formData.append("encrypted_payload", encryptedPayload);
+
+    } catch (error) {
+
+        $('.uploadLoader').addClass('d-none');
+        $('#uploadLoader').hide();
+
+        Swal.fire({
+            title: "Error!",
+            text: "Unable to process request. Please try again.",
+            icon: "error"
+        });
+
+        return;
+    }
+
+    // NEW: Include anti-forgery token if available
+    const token =
+        $('input[name="__RequestVerificationToken"]').val();
+
+    if (token) {
+        formData.append("__RequestVerificationToken", token);
+    }
 
     $.ajax({
+
         type: "POST",
         url: '/Projects/UploadMultiFile',
         data: formData,
         contentType: false,
         processData: false,
+
         success: function (response) {
+
             $('.uploadLoader').addClass('d-none');
             $('#uploadLoader').hide();
 
             if (response == 1) {
-              
-                AttechHistory();
-                //setTimeout(function(){
-                //    trackerIndex();
-                   
 
-                //}, 1000)
+                AttechHistory();
 
                 $("#Reamarks").val("");
                 $("#pdfFileInput").val("");
+
                 Swal.fire({
                     position: "top-end",
                     icon: "success",
@@ -426,34 +358,108 @@ function UploadFiles() {
                     showConfirmButton: false,
                     timer: 1500
                 });
-            } else if (response == -2) {
+            }
+
+            else if (response == -2) {
 
                 Swal.fire({
                     icon: "error",
                     title: "Oops...",
-                    text: "Only Pdf File Upload!",
-
+                    text: "Only Pdf File Upload!"
                 });
             }
+
             else if (response == -5) {
 
                 Swal.fire({
                     icon: "error",
                     title: "Oops...",
-                    text: "Pdf File LessThen 10 MB !",
-
+                    text: "PDF file must not exceed 10 MB!"
                 });
             }
 
-        },
-        error: function (error) {
-            $('#uploadLoader').hide();
-            $(".error-msg").removeClass("d-none")
-            $("#error-msg").html("Somthing is wrong");;
+            // NEW: Handle invalid PsmId
+            else if (response == -1) {
 
+                Swal.fire({
+                    icon: "error",
+                    title: "Error!",
+                    text: "Invalid project details."
+                });
+            }
+
+            // NEW: Handle expired session
+            else if (response == -401) {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Session Expired!",
+                    text: "Please login again."
+                });
+            }
+
+            // NEW: Handle unexpected response
+            else {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Error!",
+                    text: "Unexpected response received from server."
+                });
+            }
+        },
+
+        error: function (xhr) {
+
+            $('.uploadLoader').addClass('d-none');
+            $('#uploadLoader').hide();
+
+            $(".error-msg").removeClass("d-none");
+
+            // NEW: Centralized error message
+            let message = "Something went wrong. Please try again.";
+
+            if (xhr.status === 400) {
+
+                message = xhr.responseJSON?.message ||
+                    "Invalid request data.";
+            }
+            else if (xhr.status === 401) {
+
+                message = "Session expired. Please login again.";
+            }
+            else if (xhr.status === 403) {
+
+                message = "You are not authorized to upload this file.";
+            }
+            else if (xhr.status === 404) {
+
+                message = "Requested resource was not found.";
+            }
+            else if (xhr.status === 413) {
+
+                message = "The uploaded file is too large.";
+            }
+            else if (xhr.status === 500) {
+
+                message = "Server error occurred. Please try again later.";
+            }
+            else if (xhr.status === 0) {
+
+                message = "Unable to connect to the server.";
+            }
+
+            $("#error-msg").text(message);
+
+            Swal.fire({
+                icon: "error",
+                title: "Error!",
+                text: message
+            });
         }
     });
 }
+
 
 function AttechHistory() {
     let listItem = "";
@@ -565,16 +571,53 @@ function AttechHistory() {
         }
     });
 }
+
 function Deleteattechment(AttechId) {
+
+    // NEW: Prepare payload
+    let data = {
+        AttechId: AttechId
+    };
+
+    // NEW: Encrypt complete payload
+    let encryptedPayload;
+
+    try {
+
+        encryptedPayload = encryptData(data);
+
+        if (typeof encryptedPayload !== "string" ||
+            !encryptedPayload.trim()) {
+
+            throw new Error("Encryption failed.");
+        }
+
+    } catch (error) {
+
+        Swal.fire({
+            title: "Error!",
+            text: "Unable to process request. Please try again.",
+            icon: "error"
+        });
+
+        return;
+    }
+
     $.ajax({
+
         url: '/Projects/DeleteAttech',
         type: 'POST',
-        data: { "AttechId": AttechId },
+
+        // NEW: Send encrypted payload
+        data: {
+            encrypted_payload: encryptedPayload
+        },
+
         success: function (response) {
 
-
+            // EXISTING: Successful deletion
             if (response == 1) {
-             
+
                 Swal.fire({
                     position: 'top-end',
                     icon: 'success',
@@ -584,9 +627,37 @@ function Deleteattechment(AttechId) {
                 });
 
                 AttechHistory();
+            }
+        },
 
+        // NEW: Handle HTTP errors
+        error: function (xhr) {
+
+            let message = "Something went wrong. Please try again.";
+
+            if (xhr.status === 400) {
+
+                message = xhr.responseJSON?.message ||
+                    "Invalid request data.";
+            }
+            else if (xhr.status === 401) {
+
+                message = "Session expired. Please login again.";
+            }
+            else if (xhr.status === 403) {
+
+                message = "You are not authorized to delete this attachment.";
+            }
+            else if (xhr.status === 500) {
+
+                message = "Unable to delete the attachment.";
             }
 
+            Swal.fire({
+                title: "Error!",
+                text: message,
+                icon: "error"
+            });
         }
     });
 }

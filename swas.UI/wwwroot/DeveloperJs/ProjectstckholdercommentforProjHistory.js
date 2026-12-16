@@ -269,32 +269,54 @@ $(document).ready(function () {
 
     let TeamDetailPostBackURL = '/Projects/AttDetails';
     $(function () {
-        
-        $(document).on("click",".anchorDetail", function () {
-      
-            let $buttonClicked = $(this);
-            let id = $buttonClicked.attr('data-id');
-            let options = { "backdrop": "static", keyboard: true };
-            $.ajax({
-                type: "GET",
-                url: TeamDetailPostBackURL,
-                contentType: "application/json; charset=utf-8",
-                data: { "Id": id },
-                datatype: "json",
-                success: function (datadata) {
 
-                    $('#myModalPagehistoryAttechment').modal('show');
-                    $('#myModalContenthistoryAttechment').html(datadata);
-                    
+        // Remove existing click handler and register again
+        $(document).off("click", ".anchorDetail")
+            .on("click", ".anchorDetail", function (e) {
 
+                e.preventDefault();
 
-                },
-                error: function () {
-                    alert("Dynamic content load failed.");
+                let $buttonClicked = $(this);
+                let id = $buttonClicked.attr('data-id');
+
+                // Validate ID
+                if (!id || isNaN(id) || Number(id) <= 0) {
+                    alert("Invalid attachment ID.");
+                    return;
                 }
-            });
 
-        });
+                // Prepare JSON payload
+                let payload = {
+                    Id: Number(id)
+                };
+
+                // Encrypt JSON payload
+                let encryptedPayload = encryptData(JSON.stringify(payload));
+
+                $.ajax({
+                    type: "GET",
+                    url: TeamDetailPostBackURL,
+
+                    // Pass encrypted payload to controller
+                    data: {
+                        Id: encryptedPayload
+                    },
+
+                    dataType: "html",
+
+                    success: function (datadata) {
+
+                        $('#myModalContenthistoryAttechment').html(datadata);
+
+                        $('#myModalPagehistoryAttechment').modal('show');
+                    },
+
+                    error: function () {
+                        alert("Dynamic content load failed.");
+                    }
+                });
+
+            });
 
     });
 

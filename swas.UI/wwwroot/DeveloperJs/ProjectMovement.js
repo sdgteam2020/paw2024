@@ -163,31 +163,87 @@
 });
 
 
+
 function UploadFiles() {
 
-    
     let formData = new FormData();
-    let totalFiles = document.getElementById("pdfFileInput").files.length;
-    for (let i = 0; i < totalFiles; i++) {
-        let file = document.getElementById("pdfFileInput").files[i];
-        formData.append("uploadfile", file);
-        formData.append("Reamarks", $("#Reamarks").val());
-        formData.append("PsmId", $("#spanEditPslmId").html());
 
+    let totalFiles =
+        document.getElementById("pdfFileInput").files.length;
+
+    // EXISTING: Append uploaded files
+    for (let i = 0; i < totalFiles; i++) {
+
+        let file =
+            document.getElementById("pdfFileInput").files[i];
+
+        formData.append("uploadfile", file);
+    }
+
+    // NEW: Prepare complete metadata payload
+    let data = {
+        Reamarks: $("#Reamarks").val(),
+        PsmId: $("#spanEditPslmId").html(),
+        DocumentTypeId: 0
+    };
+
+    // NEW: Encrypt complete metadata
+    let encryptedPayload;
+
+    try {
+
+        encryptedPayload = encryptData(data);
+
+        if (typeof encryptedPayload !== "string" ||
+            !encryptedPayload.trim()) {
+
+            throw new Error("Encryption failed.");
+        }
+
+        // NEW: Append encrypted payload
+        formData.append("encrypted_payload", encryptedPayload);
+
+    } catch (error) {
+
+        $('#uploadLoader').hide();
+
+        Swal.fire({
+            title: "Error!",
+            text: "Unable to process request. Please try again.",
+            icon: "error"
+        });
+
+        return;
+    }
+
+    // NEW: Include anti-forgery token if available
+    const token =
+        $('input[name="__RequestVerificationToken"]').val();
+
+    if (token) {
+        formData.append("__RequestVerificationToken", token);
     }
 
     $.ajax({
+
         type: "POST",
         url: '/Projects/UploadMultiFile',
         data: formData,
         contentType: false,
         processData: false,
+
         success: function (response) {
+
             $('#uploadLoader').hide();
+
+            // EXISTING: Upload successful
             if (response == 1) {
+
                 AttechHistory();
+
                 $("#Reamarks").val("");
                 $("#pdfFileInput").val("");
+
                 Swal.fire({
                     position: "top-end",
                     icon: "success",
@@ -196,23 +252,114 @@ function UploadFiles() {
                     timer: 1500
                 });
             }
+
+            // EXISTING: Invalid file extension
             else if (response == -2) {
 
                 Swal.fire({
                     icon: "error",
                     title: "Oops...",
-                    text: "Only Pdf File Upload!",
+                    text: "Only Pdf File Upload!"
+                });
+            }
+
+            // NEW: Handle invalid file size
+            else if (response == -5) {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "PDF file must not exceed 10 MB and cannot be empty."
+                });
+            }
+
+            // NEW: Handle invalid PsmId
+            else if (response == -1) {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Error!",
+                    text: "Invalid project details."
+                });
+            }
+
+            // NEW: Handle session expired
+            else if (response == -401) {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Session Expired!",
+                    text: "Please login again."
+                });
+            }
+
+            // NEW: Handle unexpected response
+            else {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Error!",
+                    text: "Unexpected response received from server."
                 });
             }
         },
-        error: function (error) {
-            $('#uploadLoader').hide();
-            $(".error-msg").removeClass("d-none")
-            $("#error-msg").html("Somthing is wrong");
 
+        error: function (xhr) {
+
+            $('#uploadLoader').hide();
+
+            $(".error-msg").removeClass("d-none");
+
+            let message = "Something went wrong. Please try again.";
+
+            // NEW: Handle BadRequest
+            if (xhr.status === 400) {
+
+                message = xhr.responseJSON?.message ||
+                    "Invalid request data.";
+            }
+
+            else if (xhr.status === 401) {
+
+                message = "Session expired. Please login again.";
+            }
+
+            else if (xhr.status === 403) {
+
+                message = "You are not authorized to upload this file.";
+            }
+
+            else if (xhr.status === 404) {
+
+                message = "Requested resource was not found.";
+            }
+
+            else if (xhr.status === 413) {
+
+                message = "The uploaded file is too large.";
+            }
+
+            else if (xhr.status === 500) {
+
+                message = "Server error occurred. Please try again later.";
+            }
+
+            else if (xhr.status === 0) {
+
+                message = "Unable to connect to the server.";
+            }
+
+            $("#error-msg").text(message);
+
+            Swal.fire({
+                icon: "error",
+                title: "Error!",
+                text: message
+            });
         }
     });
 }
+
 
 function AttechHistory() {
 
@@ -295,13 +442,52 @@ function AttechHistory() {
     });
 }
 
+
 function Deleteattechment(AttechId) {
+
+    // NEW: Prepare payload
+    let data = {
+        AttechId: AttechId
+    };
+
+    // NEW: Encrypt payload
+    let encryptedPayload;
+
+    try {
+
+        encryptedPayload = encryptData(data);
+
+        if (typeof encryptedPayload !== "string" ||
+            !encryptedPayload.trim()) {
+
+            throw new Error("Encryption failed.");
+        }
+
+    } catch (error) {
+
+        Swal.fire({
+            title: "Error!",
+            text: "Unable to process request. Please try again.",
+            icon: "error"
+        });
+
+        return;
+    }
+
     $.ajax({
         url: '/Projects/DeleteAttech',
         type: 'POST',
-        data: { "AttechId": AttechId },
+
+        // NEW: Send encrypted payload
+        data: {
+            encrypted_payload: encryptedPayload
+        },
+
         success: function (response) {
+
+            // EXISTING: Deletion success logic
             if (response == 1) {
+
                 Swal.fire({
                     position: 'top-end',
                     icon: 'success',
@@ -309,11 +495,43 @@ function Deleteattechment(AttechId) {
                     showConfirmButton: false,
                     timer: 1500
                 });
+
                 AttechHistory();
             }
+        },
+
+        // NEW: Handle errors
+        error: function (xhr) {
+
+            let message = "Something went wrong. Please try again.";
+
+            if (xhr.status === 400) {
+
+                message = xhr.responseJSON?.message ||
+                    "Invalid request data.";
+            }
+            else if (xhr.status === 401) {
+
+                message = "Session expired. Please login again.";
+            }
+            else if (xhr.status === 403) {
+
+                message = "You are not authorized to delete this attachment.";
+            }
+            else if (xhr.status === 500) {
+
+                message = "Unable to delete the attachment.";
+            }
+
+            Swal.fire({
+                title: "Error!",
+                text: message,
+                icon: "error"
+            });
         }
     });
 }
+
 function GetProjectMovement(ProjectId) {
   
     $.ajax({
@@ -481,7 +699,7 @@ $(document).ready(function () {
 
     let TeamDetailPostBackURL = '/Projects/AttDetails';
     $(document).on('click', '.anchorDetail', function () {
-        
+       
         let $buttonClicked = $(this);
         let id = $buttonClicked.attr('data-id');
 
@@ -494,7 +712,7 @@ $(document).ready(function () {
             type: "GET",
             url: TeamDetailPostBackURL,
             contentType: "application/json; charset=utf-8",
-            data: { "Id": id },
+            data: { "Id": encryptData(id) },
             datatype: "json",
             success: function (data) {
                 $('#myModalContenthistoryAttechment').html(data);
@@ -514,8 +732,7 @@ $(document).ready(function () {
 
 let TeamDetailPostBackURL = '/Projects/AttDetails';
 $(document).on('click', '.anchorDetail', function () {
- 
-
+  
     let $buttonClicked = $(this);
     let id = $buttonClicked.attr('data-id');
 
@@ -528,7 +745,7 @@ $(document).on('click', '.anchorDetail', function () {
         type: "GET",
         url: TeamDetailPostBackURL,
         contentType: "application/json; charset=utf-8",
-        data: { "Id": id },
+        data: { "Id": encryptData(id) },
         datatype: "json",
         success: function (data) {
             $('#myModalContent').html(data);

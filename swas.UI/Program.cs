@@ -158,6 +158,7 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add<SanitizeActionFilter>();
+    options.Filters.Add<GlobalBadRequestFilter>();
 });
 
 // ===============================
@@ -358,6 +359,10 @@ app.Use(async (ctx, next) =>
 // HTTPS / STATIC FILES
 // ===============================
 app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseExceptionHandler("/Home/Error");
+
+app.UseStatusCodePagesWithReExecute(
+    "/Home/Error", "?statusCode={0}");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 

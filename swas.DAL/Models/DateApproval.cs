@@ -23,8 +23,9 @@ namespace swas.DAL.Models
         public bool? UserRequest { get; set; }
         public bool? DDGIT_approval { get; set; }
 
-        [StringLength(100)]
+        [StringLength(50)]
         [RegularExpression(@"^[a-zA-Z0-9\s\.\,\-\(\)\/:]+$", ErrorMessage = "Invalid characters.")]
+        [Column(TypeName = "varchar(50)")]
         public string? User { get; set; }
 
         public bool? IsRead { get; set; }

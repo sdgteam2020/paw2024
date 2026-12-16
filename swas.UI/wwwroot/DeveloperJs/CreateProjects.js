@@ -510,25 +510,71 @@ function FwdProjConfirm(thisdata) {
 }
 
 
+
 function ProjectSubmited(thisdata) {
+
+    // EXISTING: Get remarks
     let Remarks = $("#RequestRemarks").val();
+
+    // NEW: Prepare complete payload
+    let data = {
+        projid: $("#spanProjectId").html(),
+        type: 1,
+        Remarks: Remarks
+    };
+
+    // NEW: Encrypt complete payload
+    let encryptedPayload;
+
+    try {
+
+        encryptedPayload = encryptData(data);
+
+        if (typeof encryptedPayload !== "string" ||
+            !encryptedPayload.trim()) {
+
+            throw new Error("Encryption failed.");
+        }
+
+    } catch (error) {
+
+        Swal.fire({
+            title: "Error!",
+            text: "Unable to process request. Please try again.",
+            icon: "error"
+        });
+
+        return;
+    }
+
     $.ajax({
+
         url: '/Projects/ProjectSubmited',
         type: 'POST',
-        data: { "projid": $("#spanProjectId").html(), "type": 1, "Remarks": Remarks },
+
+        // NEW: Send encrypted payload
+        data: {
+            encrypted_payload: encryptedPayload
+        },
+
         success: function (response) {
-           
+
+            // EXISTING: Required documents validation
             if (response.type == 404) {
+
                 Swal.fire({
                     position: "center",
                     icon: "error",
                     title: response.message,
-                    showConfirmButton: true,
-
+                    showConfirmButton: true
                 });
             }
+
+            // EXISTING: Project submitted successfully
             if (response >= 1) {
+
                 $("#RequestRemarks").val("");
+
                 Swal.fire({
                     position: "top-end",
                     icon: "success",
@@ -538,67 +584,170 @@ function ProjectSubmited(thisdata) {
                 });
 
                 current_fs = $(thisdata).parent();
+
                 next_fs = $(thisdata).parent().next();
-                $("#progressbar li").eq($("fieldset").index(next_fs)).addClass("active");
+
+                $("#progressbar li")
+                    .eq($("fieldset").index(next_fs))
+                    .addClass("active");
+
                 updateButtonText();
+
                 next_fs.show();
+
                 current_fs.animate({ opacity: 0 }, {
+
                     step: function (now) {
+
                         opacity = 1 - now;
 
                         current_fs.css({
                             'display': 'none',
                             'position': 'relative'
                         });
-                        next_fs.css({ 'opacity': opacity });
+
+                        next_fs.css({
+                            'opacity': opacity
+                        });
                     },
+
                     duration: 600
                 });
-
-
             }
+        },
 
+        // NEW: Handle HTTP errors
+        error: function (xhr) {
+
+            HandleProjectSubmissionError(xhr);
         }
+    });
+}
+
+function HandleProjectSubmissionError(xhr) {
+
+    let message = "Something went wrong. Please try again.";
+
+    switch (xhr.status) {
+
+        case 400:
+            message = xhr.responseJSON?.message ||
+                "Invalid request data.";
+            break;
+
+        case 401:
+            message = "Session expired. Please login again.";
+            break;
+
+        case 403:
+            message = "You are not authorized to perform this action.";
+            break;
+
+        case 404:
+            message = "Requested project was not found.";
+            break;
+
+        case 500:
+            message = "Unable to process the request. Please try again.";
+            break;
+
+        case 0:
+            message = "Unable to connect to the server.";
+            break;
+    }
+
+    Swal.fire({
+        title: "Error!",
+        text: message,
+        icon: "error"
     });
 }
 
 
 function ProjectSaveAsDraft(thisdata) {
+
+    // NEW: Prepare complete payload
+    let data = {
+        projid: $("#spanProjectId").html(),
+        type: 2,
+        Remarks: ""
+    };
+
+    // NEW: Encrypt complete payload
+    let encryptedPayload;
+
+    try {
+
+        encryptedPayload = encryptData(data);
+
+        if (typeof encryptedPayload !== "string" ||
+            !encryptedPayload.trim()) {
+
+            throw new Error("Encryption failed.");
+        }
+
+    } catch (error) {
+
+        Swal.fire({
+            title: "Error!",
+            text: "Unable to process request. Please try again.",
+            icon: "error"
+        });
+
+        return;
+    }
+
     $.ajax({
+
         url: '/Projects/ProjectSubmited',
         type: 'POST',
-        data: { "projid": $("#spanProjectId").html(), "type": 2, "Remarks": "" },
+
+        // NEW: Send encrypted payload
+        data: {
+            encrypted_payload: encryptedPayload
+        },
+
         success: function (response) {
 
-
+            // EXISTING: Validation error
             if (response.type == 400) {
 
-                let errorHtml = `<b>${response.message}</b><br><br>`;
+                // Use plain text to avoid HTML injection
+                let errorText = response.message + "\n\n";
 
                 if (response.errors) {
-                    $.each(response.errors, function (field, messages) {
-                        errorHtml += `<b>${field}</b>: ${messages.join(", ")}<br>`;
-                    });
+
+                    $.each(response.errors,
+                        function (field, messages) {
+
+                            errorText += field + ": " +
+                                messages.join(", ") + "\n";
+                        });
                 }
 
                 Swal.fire({
                     position: "center",
                     icon: "error",
                     title: "Validation Error",
-                    html: errorHtml,
+                    text: errorText,
                     showConfirmButton: true
                 });
             }
+
+            // EXISTING: Required document validation
             if (response.type == 404) {
+
                 Swal.fire({
                     position: "center",
                     icon: "error",
                     title: response.message,
-                    showConfirmButton: true,
-                   
+                    showConfirmButton: true
                 });
             }
+
+            // EXISTING: Draft saved successfully
             if (response >= 1) {
+
                 Swal.fire({
                     position: "top-end",
                     icon: "success",
@@ -606,12 +755,27 @@ function ProjectSaveAsDraft(thisdata) {
                     showConfirmButton: false,
                     timer: 1500
                 });
-                $("#draftUpload").prop("disabled", true).removeClass("enabled-button").addClass("disabled-button");
-                $("#finalupload").prop("disabled", false).removeClass("disabled-button").addClass("enabled-button");
+
+                $("#draftUpload")
+                    .prop("disabled", true)
+                    .removeClass("enabled-button")
+                    .addClass("disabled-button");
+
+                $("#finalupload")
+                    .prop("disabled", false)
+                    .removeClass("disabled-button")
+                    .addClass("enabled-button");
             }
+        },
+
+        // NEW: Handle HTTP errors
+        error: function (xhr) {
+
+            HandleProjectSubmissionError(xhr);
         }
     });
 }
+
 function validationIsSuccessful() {
     let inputVal = $("#ProjEdit_DetlsofUserBase").val();
     if (inputVal === "") {
@@ -829,7 +993,7 @@ $('#CompletionDate').on('change input', function () {
 });
 function AddProject(thistag) {
     
-    debugger;
+    
 
     const $btn = $(thistag);
 
@@ -985,113 +1149,274 @@ var data = {
 }
 
 //Helper function
+
 function submitProject(data, token, $btn) {
+
+    // NEW: Encrypt the complete project payload
+    let encryptedPayload;
+
+    try {
+
+        encryptedPayload = encryptData(JSON.stringify(data));
+
+        if (typeof encryptedPayload !== "string" ||
+            !encryptedPayload.trim()) {
+
+            throw new Error("Encryption failed.");
+        }
+
+    } catch (error) {
+
+        Swal.fire({
+            title: "Error!",
+            text: "Unable to process request. Please try again.",
+            icon: "error"
+        });
+
+        resetButton($btn);
+        return;
+    }
+
     $.ajax({
+
         url: '/Projects/AddProject',
         type: 'POST',
         dataType: 'json',
-        data: data,
+
+        // NEW: Send encrypted payload inside data property
+        data: {
+            encrypted_payload: encryptedPayload
+        },
+
+        // Existing anti-forgery token
         headers: {
             'RequestVerificationToken': token
         },
-        success: function(result) {
-            // Keep your existing success logic here
+
+        success: function (result) {
+
             if (result === -2) {
-                Swal.fire({ title: "Success!", text: "User has been Updated!", icon: "success" });
+                Swal.fire({
+                    title: "Success!",
+                    text: "User has been Updated!",
+                    icon: "success"
+                });
                 return;
             }
+
             if (result === -3) {
-                Swal.fire({ title: "Error!", text: "Project Name Already Exists!", icon: "error" });
-                return; 
+                Swal.fire({
+                    title: "Error!",
+                    text: "Project Name Already Exists!",
+                    icon: "error"
+                });
+                return;
             }
+
             if (result === -4) {
-                Swal.fire({ title: "Error!", text: "Incorrect Data!", icon: "error" });
+                Swal.fire({
+                    title: "Error!",
+                    text: "Incorrect Data!",
+                    icon: "error"
+                });
                 return;
             }
+
             if (result === -5) {
-                Swal.fire({ title: "Error!", text: "Incorrect Selection. Click again on Edit!", icon: "error" });
+                Swal.fire({
+                    title: "Error!",
+                    text: "Incorrect Selection. Click again on Edit!",
+                    icon: "error"
+                });
                 return;
             }
+
             if (result === -6) {
-    Swal.fire({ title: "Error!", text: "Completion Date cannot be before Initiation Date!", icon: "error" });
-    return;
-}
-if (result === -7) {
-    Swal.fire({ title: "Error!", text: "Initiation and Completion dates are required!", icon: "error" });
-    return;
-}
-if (result === -8) {
-    Swal.fire({ title: "Error!", text: "Completion Date cannot be before today!", icon: "error" });
-    return;
-}
+                Swal.fire({
+                    title: "Error!",
+                    text: "Completion Date cannot be before Initiation Date!",
+                    icon: "error"
+                });
+                return;
+            }
+
+            if (result === -7) {
+                Swal.fire({
+                    title: "Error!",
+                    text: "Initiation and Completion dates are required!",
+                    icon: "error"
+                });
+                return;
+            }
+
+            if (result === -8) {
+                Swal.fire({
+                    title: "Error!",
+                    text: "Completion Date cannot be before today!",
+                    icon: "error"
+                });
+                return;
+            }
+
             if (result && result.projId) {
+
                 const projid = result.projId;
+
                 $("#spanProjectId").html(projid);
-                $("#spanCurrentPslmId").html(result.currentPslmId || 0);
+
+                $("#spanCurrentPslmId").html(
+                    result.currentPslmId || 0
+                );
+
                 const creatid = "PROJECT ID : " + projid;
+
                 $("#projectId").html(creatid);
-              
 
                 if (typeof AttechHistory === "function") {
                     AttechHistory();
                 }
 
                 const current_fs = $btn.closest("fieldset");
+
                 const next_fs = current_fs.next("fieldset");
 
                 if (next_fs.length === 0) {
-                    Swal.fire({ title: "Success!", text: "Project saved successfully.", icon: "success" });
+
+                    Swal.fire({
+                        title: "Success!",
+                        text: "Project saved successfully.",
+                        icon: "success"
+                    });
+
                     return;
                 }
 
-                $("#progressbar li").eq($("fieldset").index(next_fs)).addClass("active");
+                $("#progressbar li")
+                    .eq($("fieldset").index(next_fs))
+                    .addClass("active");
+
                 next_fs.show();
 
                 current_fs.animate({ opacity: 0 }, {
-                    step: function(now) {
+
+                    step: function (now) {
+
                         const opacity = 1 - now;
-                        current_fs.css({ 'display': 'none', 'position': 'relative' });
-                        next_fs.css({ 'opacity': opacity });
+
+                        current_fs.css({
+                            'display': 'none',
+                            'position': 'relative'
+                        });
+
+                        next_fs.css({
+                            'opacity': opacity
+                        });
                     },
+
                     duration: 600
                 });
+
                 return;
             }
 
-            Swal.fire({ title: "Error!", text: "Unexpected response received from server.", icon: "error" });
+            Swal.fire({
+                title: "Error!",
+                text: "Unexpected response received from server.",
+                icon: "error"
+            });
         },
-        error: function(xhr) {
-            let message = "Something went wrong. Please try again.";
+
+        error: function (xhr) {
+
+            let message =
+                "Something went wrong. Please try again.";
 
             if (xhr.status === 400 && xhr.responseJSON) {
+
                 if (xhr.responseJSON.errors) {
+
                     let validationMessages = [];
-                    $.each(xhr.responseJSON.errors, function(key, errors) {
-                        if (Array.isArray(errors)) {
-                            errors.forEach(function(err) {
-                                validationMessages.push(err);
-                            });
+
+                    $.each(
+                        xhr.responseJSON.errors,
+                        function (key, errors) {
+
+                            if (Array.isArray(errors)) {
+
+                                errors.forEach(function (err) {
+
+                                    validationMessages.push(err);
+
+                                });
+                            }
                         }
-                    });
+                    );
+
                     if (validationMessages.length > 0) {
-                        Swal.fire({ title: "Validation Error!", html: validationMessages.join("<br>"), icon: "error" });
+
+                        Swal.fire({
+                            title: "Validation Error!",
+
+                            // NEW: Use text instead of HTML
+                            // to prevent HTML injection
+                            text: validationMessages.join("\n"),
+
+                            icon: "error"
+                        });
+
                         return;
                     }
                 }
-                message = xhr.responseJSON.message || "Invalid submitted data. Please check required fields.";
-            }
-            else if (xhr.status === 401) message = "Session expired. Please login again.";
-            else if (xhr.status === 403) message = "Request blocked. Please refresh the page and try again.";
-            else if (xhr.status === 404) message = "Requested project was not found.";
-            else if (xhr.status === 500) message = "Server error occurred. Please try again later.";
 
-            Swal.fire({ title: "Error!", text: message, icon: "error" });
+                message = xhr.responseJSON.message ||
+                    "Invalid submitted data. Please check required fields.";
+            }
+
+            else if (xhr.status === 401) {
+
+                message =
+                    "Session expired. Please login again.";
+            }
+
+            else if (xhr.status === 403) {
+
+                message =
+                    "Request blocked. Please refresh the page and try again.";
+            }
+
+            else if (xhr.status === 404) {
+
+                message =
+                    "Requested project was not found.";
+            }
+
+            // NEW: Handle existing server Conflict response
+            else if (xhr.status === 409) {
+
+                message = xhr.responseJSON?.message ||
+                    "This project cannot be edited at this time.";
+            }
+
+            else if (xhr.status === 500) {
+
+                message =
+                    "Server error occurred. Please try again later.";
+            }
+
+            Swal.fire({
+                title: "Error!",
+                text: message,
+                icon: "error"
+            });
         },
-        complete: function() {
+
+        complete: function () {
+
             resetButton($btn);
         }
     });
 }
+
 
 function resetButton($btn) {
     $btn.data("submitting", false);
@@ -1109,7 +1434,7 @@ function resetButton($btn) {
 
 
 function updateButtonText() {
-    debugger;
+    
     var isAIML = $("#Is_AI_ML").val();
 
     if (isAIML === "true") {
