@@ -21,6 +21,7 @@ using Microsoft.EntityFrameworkCore;
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using swas.BAL.Constants;
 using swas.BAL.DTO;
 using swas.BAL.Helpers;
 using swas.BAL.Interfaces;
@@ -343,7 +344,7 @@ namespace swas.UI.Controllers
                     proj.Sponsor ??= string.Empty;
                     proj.ProjName ??= string.Empty;
 
-                    ViewBag.IsSpecialForm = proj.ProposalId == 7 || proj.ProposalId == 8;
+                    ViewBag.IsSpecialForm = proj.ProposalId == (int)ProposalEnum.AgendaPointsOtherThanDevp || proj.ProposalId == (int)ProposalEnum.COTSWhitelisting;
                     ViewBag.ProjectEncyId = id;
                     ViewBag.Projects = await _projectsRepository.GetMyProjects();
 
@@ -431,7 +432,7 @@ namespace swas.UI.Controllers
                 if (Data == null)
                     return BadRequest(new { success = false, message = "Invalid project data." });
 
-                bool isSpecialForm = Data.ProposalId == 7 || Data.ProposalId == 8 || Data.ProposalId == 5;
+                bool isSpecialForm = Data.ProposalId == (int) ProposalEnum.AgendaPointsOtherThanDevp || Data.ProposalId == (int)ProposalEnum.COTSWhitelisting || Data.ProposalId == (int)ProposalEnum.Waiver;
                 bool isEdit = Data.ProjId != 0;
                 bool datesLocked = false;
                 tbl_Projects? existingProject = null;
@@ -546,8 +547,8 @@ namespace swas.UI.Controllers
                     Data.Details_licensing = "N/A";
 
                     Data.Is_AI_ML = false;
-                    Data.HostTypeID = 1;
-                    Data.Apptype = 1;
+                    Data.HostTypeID = (int) HostTypeEnum.ADN;
+                    Data.Apptype = (int) AppTypeEnum.WebApplication;
                     Data.InitiatedDate = DateTime.Now;
                     Data.CompletionDate = DateTime.Now;
                 }
@@ -606,7 +607,7 @@ namespace swas.UI.Controllers
                 // ---------- Name / re-vetting checks ----------
                 if (!isEdit)
                 {
-                    if (Data.ProposalId == 3)
+                    if (Data.ProposalId == (int)ProposalEnum.ReWhitelisting)
                         Data.ProjName = await GetReVettedProjectName(Data);
 
                     if (await _projectsRepository.ProjectNameExists(Data))
@@ -614,7 +615,7 @@ namespace swas.UI.Controllers
                 }
                 else
                 {
-                    if (Data.ProposalId == 3 && existingProject!.ProposalId != 3)
+                    if (Data.ProposalId == (int)ProposalEnum.ReWhitelisting && existingProject!.ProposalId != (int)ProposalEnum.ReWhitelisting)
                     {
                         Data.ProjName = await GetReVettedProjectName(Data);
                         if (await _projectsRepository.ProjectNameExists(Data))
@@ -1464,7 +1465,7 @@ namespace swas.UI.Controllers
                 }
 
                 // ── 7. Whitelist update logic ──────────────────────────────────────
-                if (psmove.StatusActionsMappingId == 88)
+                if (psmove.StatusActionsMappingId == (int)StatusActionsMappingEnum.WhitelistingCompletedDDGIT_ApprovedOrCompleted)
                 {
                     var projname = _dbContext.Projects.Find(psmove.ProjId);
                     if (projname == null) return Json(-999);
@@ -1481,7 +1482,7 @@ namespace swas.UI.Controllers
                         _dbContext.SaveChanges();
                     }
                 }
-                else if (psmove.StatusActionsMappingId == 78)
+                else if (psmove.StatusActionsMappingId == (int)StatusActionsMappingEnum.RemoteTestACG_ApprovedOrCompleted)
                 {
                     var projname = _dbContext.Projects.Find(psmove.ProjId);
                     if (projname == null) return Json(-999);
@@ -1790,7 +1791,7 @@ namespace swas.UI.Controllers
         {
             try
             {
-                if (StageId == 1)
+                if (StageId == (int)ProjectStageEnum.InitialStage)
                     return Json(nmum.NotSave);
 
                 var movent = await _psmRepository.GetByByte(PsmId);
@@ -3081,7 +3082,7 @@ namespace swas.UI.Controllers
 
                 entry.DDGIT_approval = !(entry.DDGIT_approval ?? false);
 
-                if (actiontype == 3)
+                if (actiontype == (int)ProjectActionEnum.Closed)
                 {
                     entry.DDGIT_approval = false;
                     entry.UserRequest = false;
@@ -3127,7 +3128,7 @@ namespace swas.UI.Controllers
                         join tsam in _dbContext.TrnStatusActionsMapping on stkmov.StatusActionsMappingId equals tsam.StatusActionsMappingId
                         join ms in _dbContext.mStatus on tsam.StatusId equals ms.StatusId
                         join ma in _dbContext.mActions on tsam.ActionsId equals ma.ActionsId
-                        where tsam.StatusActionsMappingId == 103
+                        where tsam.StatusActionsMappingId == (int)StatusActionsMappingEnum.Hosted_ApprovedOrCompleted
                         select new
                         {
                             p.ProjId,
@@ -3977,7 +3978,7 @@ namespace swas.UI.Controllers
                     var result = await _projectsRepository.ProcessProjectCommentAsync(
                         uploadfile: null,
                         Comments: "Not Applicable",
-                        StkStatusId: 6,
+                        StkStatusId: (int)StakeStatusEnum.NotApplicable,
                         ProjectId: item.ProjectId,
                         psmid: item.PsmId,
                         CommentDate: DateTime.Now, Helper.LoginDetails(Logins)

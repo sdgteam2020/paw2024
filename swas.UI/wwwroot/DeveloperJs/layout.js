@@ -4,6 +4,18 @@
         const el = document.getElementById("IpAddress");
         return el ? (el.textContent || "").trim() : "";
     }
+    const myHeadersIncrementStart = new Headers();
+    myHeadersIncrementStart.append("X-API-KEY", 'a3d22234-b59e-4db0-84f3-2456ddc08399');
+    const requestStart = {
+        method: "POST",
+        redirect: "follow",
+        headers: myHeadersIncrementStart
+    };
+
+    fetch("https://192.168.10.40/hitcounter/Application/ApplicationSessionStart", requestStart)
+        .then((response) => response.text())
+        .then((result) => console.log(result))
+        .catch((error) => console.error(error));
 
     function safeInitDataTable(selector, options) {
         if (!window.jQuery) return null;

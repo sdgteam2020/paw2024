@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using swas.BAL.Constants;
 using swas.BAL.DTO;
 using swas.BAL.Interfaces;
 using swas.DAL;
@@ -81,7 +82,7 @@ namespace swas.BAL.Repository
 
         public async Task<int> GetCommentStatusByPsmiId(int psmid)
         {
-            var ret = await _context.StkComment.Where(i => i.PsmId == psmid && i.StkStatusId==1).Select(i=>i.StkStatusId).FirstOrDefaultAsync();
+            var ret = await _context.StkComment.Where(i => i.PsmId == psmid && i.StkStatusId == (int) StakeStatusEnum.Accepted).Select(i=>i.StkStatusId).FirstOrDefaultAsync();
           if(ret==null)
                 return 0;
           else
