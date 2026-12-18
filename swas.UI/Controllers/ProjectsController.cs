@@ -304,13 +304,19 @@ namespace swas.UI.Controllers
                 });
 
                 ViewBag.ProposalTypes = proposalTypes;
-
+                var logins = GetSessionLogin();
                 if (id != null)
                 {
                     string decryptedValue = _dataProtector.Unprotect(id);
                     int ids = int.Parse(decryptedValue);
 
                     tbl_Projects proj = await _projectsRepository.GetProjectByPsmIdAsync(ids);
+
+                    if(proj.StakeHolderId != logins?.unitid)
+                    {
+                        TempData["FailureMessage"] = "You are Not Authorized Unit To Edit This project";
+                        return Redirect("/Projects/Create");
+                    }
 
                     if (proj == null)
                     {
@@ -687,10 +693,7 @@ namespace swas.UI.Controllers
                             !seenFields.Add(property.Name))
                             throw new Newtonsoft.Json.JsonException("Invalid project field.");
 
-                        if (property.Value.Type != JTokenType.String &&
-                            property.Value.Type != JTokenType.Integer &&
-                            property.Value.Type != JTokenType.Float &&
-                            property.Value.Type != JTokenType.Boolean &&
+                        if (property.Value.Type != JTokenType.String && property.Value.Type != JTokenType.Integer &&  property.Value.Type != JTokenType.Float && property.Value.Type != JTokenType.Boolean &&
                             property.Value.Type != JTokenType.Null)
                             throw new Newtonsoft.Json.JsonException("Invalid project field value.");
 
@@ -1713,58 +1716,7 @@ namespace swas.UI.Controllers
         {
             try
             {
-                /*
-                ============================================================
-                OLD CODE
-                This writes directly into the existing page content and may
-                invalidate the original digital signature.
-                ============================================================
-
-                using var memoryStream = new MemoryStream();
-
-                using var pdfDoc = new PdfDocument(
-                    new PdfReader(filePath),
-                    new PdfWriter(memoryStream));
-
-                using var doc = new Document(pdfDoc);
-
-                var font = PdfFontFactory.CreateFont(
-                    StandardFonts.TIMES_ROMAN);
-
-                var paragraph = new Paragraph(
-                    $"{ip} {DateTime.Now}")
-                    .SetFont(font)
-                    .SetFontSize(50);
-
-                var gs1 = new PdfExtGState()
-                    .SetFillOpacity(0.2f);
-
-                for (int i = 1; i <= pdfDoc.GetNumberOfPages(); i++)
-                {
-                    var pdfPage = pdfDoc.GetPage(i);
-
-                    var over = new PdfCanvas(pdfPage);
-
-                    over.SaveState();
-                    over.SetExtGState(gs1);
-
-                    doc.ShowTextAligned(
-                        paragraph,
-                        297,
-                        450,
-                        i,
-                        TextAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        45);
-
-                    over.RestoreState();
-                }
-
-                doc.Close();
-
-                return memoryStream.ToArray();
-                */
-
+              
 
                 /*
                 ============================================================
@@ -4762,7 +4714,7 @@ namespace swas.UI.Controllers
                         join tsam in _dbContext.TrnStatusActionsMapping on stkmov.StatusActionsMappingId equals tsam.StatusActionsMappingId
                         join ms in _dbContext.mStatus on tsam.StatusId equals ms.StatusId
                         join ma in _dbContext.mActions on tsam.ActionsId equals ma.ActionsId
-                        where tsam.StatusActionsMappingId == (int)StatusActionsMappingEnum.Hosted_ApprovedOrCompleted
+                        where tsam.StatusActionsMappingId == (int)StatusActionsMappingEnum.WhitelistingCompletedDDGIT_ApprovedOrCompleted
                         select new
                         {
                             p.ProjId,
@@ -4916,38 +4868,101 @@ namespace swas.UI.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetProjectRemainderHistory(string ProjectId,bool Encrypted)
+        public async Task<IActionResult> GetProjectRemainderHistory(
+      string encrypted_payload)
         {
             try
             {
+                // NEW: Validate session
+                var loginUser = GetSessionLogin();
+
+                if (loginUser == null)
+                    return Unauthorized();
+
+                // NEW: Validate encrypted payload
+                if (!CryptoHelper.IsCryptoJs(encrypted_payload) ||
+                    string.IsNullOrWhiteSpace(loginUser.CryptoKey))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // NEW: Decrypt complete payload
+                var data = JObject.Parse(
+                    CryptoHelper.SafeDecrypt(
+                        encrypted_payload, loginUser.CryptoKey));
+
+                string ProjectId = data["ProjectId"]?.ToString();
+
+                if (string.IsNullOrWhiteSpace(ProjectId) ||
+                    !bool.TryParse(data["Encrypted"]?.ToString(), out bool Encrypted))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // EXISTING BUSINESS LOGIC
                 int dataProjId = 0;
+
                 if (Encrypted == true)
                 {
-
-                dataProjId = int.Parse(_dataProtector.Unprotect(ProjectId));
+                    dataProjId = int.Parse(
+                        _dataProtector.Unprotect(ProjectId));
                 }
                 else
                 {
                     dataProjId = int.Parse(ProjectId);
                 }
 
-                    _logger.LogInformation("Fetching remainder history for ProjectId: {ProjectId}", dataProjId);
+                _logger.LogInformation(
+                    "Fetching remainder history for ProjectId: {ProjectId}",
+                    dataProjId);
 
                 if (dataProjId <= 0)
-                    return BadRequest(new { success = false, message = "Invalid project ID." });
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid project ID."
+                    });
 
-                var history = await _Remainder.ProjectRemainderMovHistory(dataProjId);
+                var history = await _Remainder
+                    .ProjectRemainderMovHistory(dataProjId);
 
                 if (history == null || !history.Any())
-                    return Json(new { success = false, message = "No legacy history found." });
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No legacy history found."
+                    });
 
-                return Json(new { success = true, data = history });
+                return Json(new
+                {
+                    success = true,
+                    data = history
+                });
+            }
+            catch (Exception ex) when (
+                ex is CryptographicException ||
+                ex is Newtonsoft.Json.JsonException ||
+                ex is FormatException ||
+                ex is OverflowException)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid request data."
+                });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "Error fetching project remainder history for ProjectId: {ProjectId}",
-                    ProjectId);
+                _logger.LogError(
+                    ex, "Error fetching project remainder history.");
 
                 return RedirectToAction("Home", "Error");
             }

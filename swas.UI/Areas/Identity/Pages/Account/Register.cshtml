@@ -18,7 +18,9 @@
     var units = (List<UnitDtl>)ViewData["Unit"];
     var Rank = (List<mRank>)ViewData["rank"];
 
-   
+    var appointments = ViewData["AppointmentList"]
+     as IEnumerable<SelectListItem>
+     ?? Enumerable.Empty<SelectListItem>();
     ViewData["SusNoList"] = Model.SusNoList;
 
 
@@ -117,24 +119,28 @@
 
                           
                                 <tr>
-                                    <td>
-                                        <label asp-for="Input.appointment"
-                                               class="label control-label reg-label-m5">
-                                            Appointment
-                                        </label>
-                                    </td>
+                                    <tr>
+                                        <td>
+                                            <label asp-for="Input.appointment"
+                                                   class="label control-label reg-label-m5">
+                                                Appointment
+                                            </label>
+                                        </td>
 
-                                    <td colspan="2">
-                                        <select asp-for="Input.appointment"
-                                                asp-items="Model.AppointmentList"
-                                                class="form-control"
-                                                required>
-                                            <option value="">-- Select Appointment --</option>
-                                        </select>
+                                        <td colspan="2">
+                                            <select asp-for="Input.appointment"
+                                                    asp-items="@appointments"
+                                                    class="form-control"
+                                                    required>
 
-                                        <span asp-validation-for="Input.appointment"
-                                              class="text-danger"></span>
-                                    </td>
+                                                <option value="">-- Select Appointment --</option>
+
+                                            </select>
+
+                                            <span asp-validation-for="Input.appointment"
+                                                  class="text-danger"></span>
+                                        </td>
+                                    </tr>
                                 </tr>
 
                                 <tr>
@@ -194,9 +200,9 @@
                                     <td></td>
                                     <td>
                                         <div class="input-group" id="show_hide_password">
-                                            <input asp-for="Input.Password" hidden="hidden" maxlength="15"
-                                                   class="ms form-control inputs" readonly="readonly"
-                                                   autocomplete="new-password" aria-required="true" id="myInput"
+                                            <input asp-for="Input.Password"  maxlength="15"
+                                                   class="ms form-control inputs" 
+                                                   autocomplete="off" aria-required="true" id="myInput"
                                                    placeholder="Password" />
                                             <span asp-validation-for="Input.Password" class="text-danger"></span>
                                         </div>
@@ -207,9 +213,9 @@
                                     <td></td>
                                     <td>
                                         <div class="input-group" id="show_hide_conf_password">
-                                            <input asp-for="Input.ConfirmPassword" hidden="hidden" maxlength="15"
-                                                   class="ms form-control inputs" readonly="readonly"
-                                                   autocomplete="new-password" aria-required="true"
+                                            <input asp-for="Input.ConfirmPassword"  maxlength="15"
+                                                   class="ms form-control inputs" 
+                                                   autocomplete="ooff" aria-required="true"
                                                    placeholder="Confirm Password" />
                                             <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
                                         </div>

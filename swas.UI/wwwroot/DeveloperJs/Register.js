@@ -108,21 +108,21 @@ $('.char-limit').each(function () {
 });
 $('.form-control').keypress(function (e) {
     let keyCode = e.which;
-
+   
     if (
         (keyCode >= 65 && keyCode <= 90) ||   // A-Z
         (keyCode >= 97 && keyCode <= 122) ||  // a-z
         (keyCode >= 48 && keyCode <= 57) ||   // 0-9
         keyCode == 32 ||  // space
         keyCode == 189 || // -
-        keyCode == 95     // _
+        keyCode == 95 ||    // _
+        keyCode == 64   //@
     ) {
         return true;
     }
     else {
 
-        if (
-            keyCode == 46 ||  // .
+        if (keyCode == 46 ||  // .
             keyCode == 44 ||  // ,
             keyCode == 40 ||  // (
             keyCode == 41 ||  // )

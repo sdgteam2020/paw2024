@@ -565,7 +565,7 @@ s.IsDashboard,
         }
 
         [HttpGet]
-
+        [AllowAnonymous]
         public async Task<IActionResult> NewProject()
         {
             try

@@ -83,9 +83,11 @@
 <body
     data-flag="@flag"
     data-buttontext="@ButtonText"
-  
-    data-ip="@ip">
-    <input id="Logincrypto" value="@Logins.CryptoKey"/>
+      data-ip="@(ip ?? string.Empty)">
+
+    <input type="hidden"
+           id="Logincrypto"
+           value="@(Logins?.CryptoKey ?? string.Empty)" />
     <header class="top-headers paw-top-headers">
         <div class="container">
             <div class="row align-items-center">
@@ -112,7 +114,7 @@
     
 
     <!-- ===================== Modals ===================== -->
-    <span class="d-none IpAddress">@Logins.IpAddress</span>
+    <span class="d-none IpAddress">@(Logins?.IpAddress ?? string.Empty)</span>
     <div class="modal fade bd-example-modal-xl" id="ProjectPolicyModel" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -421,10 +423,13 @@
                                         required>
                                     <option value="">-- Select Appointment --</option>
 
-                                    @foreach (var item in (IEnumerable<SelectListItem>)ViewData["AppointmentList"])
-                                    {
-                                        <option value="@item.Text">@item.Text</option>
-                                    }
+                                @if (ViewData["AppointmentList"] is IEnumerable<SelectListItem> appointments)
+{
+    foreach (var item in appointments)
+    {
+        <option value="@item.Text">@item.Text</option>
+    }
+}
                                 </select>
                             </div>
 
@@ -661,7 +666,8 @@
                                 <select class="form-control select2-appointment"
                                         id="appt" name="appt" required>
                                     <option value="">-- Select Appointment --</option>
-                                    @foreach (var item in (IEnumerable<SelectListItem>)ViewData["AppointmentList"])
+                                    @foreach (var item in (ViewData["AppointmentList"] as IEnumerable<SelectListItem>)
+       ?? Enumerable.Empty<SelectListItem>())
                                     {
                                         <option value="@item.Value">@item.Text</option>
                                     }

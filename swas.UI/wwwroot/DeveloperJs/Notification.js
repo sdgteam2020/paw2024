@@ -56,13 +56,18 @@ function IsReadNotification(ProjId, type) {
 
 function UndoNotification(ProjId, type, ToUnitId) {
 
+    // NEW: Encrypt complete payload
+    const encryptedPayload = encryptData({
+        ProjId: ProjId,
+        type: type,
+        ToUnitId: ToUnitId
+    });
+
     $.ajax({
         url: '/Notification/UndoNotification',
         type: 'POST',
         data: {
-            "ProjId": ProjId,
-            "type": type,
-            "ToUnitId": ToUnitId
+            encrypted_payload: encryptedPayload
         },
         success: function (response) {
 

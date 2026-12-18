@@ -288,7 +288,7 @@ namespace swas.BAL.Helpers
                 HttpMethods.IsTrace(request.Method))
             {
                 await next();
-                return;
+                    return;
             }
 
             // NEW: Check whether request has been cancelled

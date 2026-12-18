@@ -1,19 +1,20 @@
 ﻿
 #nullable disable
 using System.ComponentModel.DataAnnotations;
+using ASPNetCoreIdentityCustomFields.Data;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ASPNetCoreIdentityCustomFields.Data;
-using swas.UI.Controllers;
-using swas.BAL.Helpers;
-using swas.BAL.Utility;
-using swas.DAL.Models;
 using swas.BAL.DTO;
+using swas.BAL.Helpers;
 using swas.BAL.Interfaces;
-using Microsoft.AspNetCore.Authorization;
+using swas.BAL.Utility;
 using swas.DAL;
+using swas.DAL.Models;
+using swas.UI.Controllers;
+using static swas.UI.Controllers.AccountController;
 
 namespace swas.Areas.Identity.Pages.Account
 {
@@ -271,6 +272,35 @@ namespace swas.Areas.Identity.Pages.Account
 
                     // Redirect after successful login
                     return RedirectToAction("Promo", "Home");
+                }
+                else
+                {
+                    // Two-factor authentication
+                    if (result.RequiresTwoFactor)
+                    {
+                        return RedirectToPage("./LoginWith2fa", new
+                        {
+                            ReturnUrl = returnUrl,
+                            RememberMe = Input.RememberMe
+                        });
+                    }
+
+                    // Check whether username exists in the database
+                    var checkUser = await _userManager
+     .FindByNameAsync(Input.UserName);
+
+                    if (checkUser == null)
+                    {
+                        // Username does not exist - registration flow
+                        TempData["UserName"] = Input.UserName;
+
+                        return RedirectToAction("NewProject", "Home");
+                    }
+
+                    // Username exists but authentication failed
+                    TempData["FailureMessage"] = "Invalid username or password.";
+
+                    return RedirectToPage("./Login", new { returnUrl });
                 }
 
                 // Account locked

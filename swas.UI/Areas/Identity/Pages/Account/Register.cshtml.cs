@@ -177,6 +177,7 @@ namespace swas.Areas.Identity.Pages.Account
                     tasks.Add(dt);
                 }
                 ViewData["unitdtl"] = _context.tbl_mUnitBranch.ToList();
+                ViewData["AppointmentList"] = await _appointmentservice.LoadAppointments();
                 ViewData["Unit"] = _context.tbl_mUnitBranch.ToList();
                 await LoadAppointments();
                 SusNoList = await _appointmentservice.LoadSusNo();
@@ -228,7 +229,7 @@ namespace swas.Areas.Identity.Pages.Account
                 ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
 
-
+                ViewData["AppointmentList"] = await _appointmentservice.LoadAppointments();
                 ViewData["unitdtl"] = _context.tbl_mUnitBranch.ToList();
                 await Task.Delay(1000);
                 Input = new InputModel();
@@ -310,15 +311,18 @@ namespace swas.Areas.Identity.Pages.Account
             
             var userName = Environment.GetEnvironmentVariable("CommonUserNamePass__userName")??"";
           
-            var pass = Environment.GetEnvironmentVariable("CommonUserNamePass__Pass") ?? "";
+            //var pass = Environment.GetEnvironmentVariable("CommonUserNamePass__Pass") ?? "";
+            var pass = Input.Password;
             if (Input.RoleName == null)
             {
                 Input.RoleName = userName;
-                Input.Password = pass;
+                //Input.Password = pass;
+                Input.Password = Input.Password;
             }
             else
             {
-                Input.Password = pass;
+                //Input.Password = pass;
+                Input.Password = Input.Password;
             }
 
             var role = await _roleManager.FindByIdAsync(Input.RoleName);

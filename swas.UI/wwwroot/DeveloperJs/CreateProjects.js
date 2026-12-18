@@ -257,6 +257,7 @@ $(document).ready(function() {
 
 
     $(document).on("click", "#projectNameDropdown li", function () {
+   
         let projectId = $(this).data("id");
         let projectName = $(this).data("name");
 
@@ -274,6 +275,7 @@ $(document).ready(function() {
 
 
     function getProjectDetails(projId) {
+        
         $.ajax({
             url: '/Projects/GetProjectDetails',
             method: 'GET',

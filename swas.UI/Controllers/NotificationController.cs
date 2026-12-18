@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using swas.BAL.Constants;
 using swas.BAL.DTO;
 using swas.BAL.Helpers;
@@ -353,34 +354,78 @@ namespace swas.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UndoNotification(int ProjId, int type, int ToUnitId)
+        public async Task<IActionResult> UndoNotification(
+       string encrypted_payload)
         {
+            var loginUser = SessionHelper.GetObjectFromJson<Login>(
+                _httpContextAccessor.HttpContext.Session, "User");
 
-
-            var loginUser = SessionHelper.GetObjectFromJson<Login>(_httpContextAccessor.HttpContext.Session, "User");
             if (loginUser != null)
             {
+                int ProjId, type, ToUnitId;
+
+                // NEW: Decrypt and validate payload
                 try
                 {
-                    if (ProjId != null)
+                    if (!CryptoHelper.IsCryptoJs(encrypted_payload) ||
+                        string.IsNullOrWhiteSpace(loginUser.CryptoKey))
                     {
-                        if (type == 2)
+                        return BadRequest(new
                         {
-                            var notify = await _notificationRepository.GetNotifByToAndFormId(type, ToUnitId, ProjId, loginUser.unitid);
+                            success = false,
+                            message = "Invalid request data."
+                        });
+                    }
 
-                            if (notify != null)
+                    var data = JObject.Parse(
+                        CryptoHelper.SafeDecrypt(
+                            encrypted_payload, loginUser.CryptoKey));
+
+                    if (!int.TryParse(data["ProjId"]?.ToString(), out ProjId) ||
+                        !int.TryParse(data["type"]?.ToString(), out type) ||
+                        !int.TryParse(data["ToUnitId"]?.ToString(), out ToUnitId))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            message = "Invalid request data."
+                        });
+                    }
+                }
+                catch (Exception ex) when (
+                    ex is CryptographicException ||
+                    ex is Newtonsoft.Json.JsonException ||
+                    ex is FormatException)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid request data."
+                    });
+                }
+
+                // EXISTING BUSINESS LOGIC
+                try
+                {
+                    if (type == 2)
+                    {
+                        var notify = await _notificationRepository
+                            .GetNotifByToAndFormId(
+                                type, ToUnitId, ProjId, loginUser.unitid);
+
+                        if (notify != null)
+                        {
+                            notify.ReadDateTime = DateTime.Now;
+                            notify.IsRead = true;
+
+                            var updateResult = await _notificationRepository
+                                .UpdateNotification(notify);
+
+                            if (updateResult)
                             {
-                                notify.ReadDateTime = DateTime.Now;
-                                notify.IsRead = true;  // Added 12thNov
-
-                                var updateResult = await _notificationRepository.UpdateNotification(notify);
-                                if (updateResult)
-                                {
-                                    return Json(ProjId);
-                                }
+                                return Json(ProjId);
                             }
                         }
-
                     }
 
                     return Json(0);
@@ -388,9 +433,15 @@ namespace swas.UI.Controllers
                 catch (Exception ex)
                 {
                     swas.BAL.Utility.Error.ExceptionHandle(ex.Message);
+
                     int dynamicEventId = DateTime.UtcNow.Ticks.GetHashCode();
-                    var eventId = new EventId(dynamicEventId, "UndoNotification");
-                    _logger.Log(LogLevel.Error, eventId, "An error occurred while on Undo Notification in NotificationController.", ex, (s, e) => $"{s} - {e?.Message}");
+
+                    var eventId = new EventId(
+                        dynamicEventId, "UndoNotification");
+
+                    _logger.Log(LogLevel.Error, eventId,
+                        "An error occurred while on Undo Notification in NotificationController.",
+                        ex, (s, e) => $"{s} - {e?.Message}");
 
                     return RedirectToAction("Error", "Home");
                 }

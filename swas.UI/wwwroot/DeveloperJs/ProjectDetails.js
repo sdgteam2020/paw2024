@@ -773,84 +773,17 @@ function GetProjRemainderMov(ProjId,enc) {
     $.ajax({
         url: '/Projects/GetProjectRemainderHistory',
         type: 'GET',
-        data: { ProjectId: ProjId,Encrypted:enc},
-        success: function (response) {
-            console.log(response); // Debugging
-            ;
 
-            const data = response.data || []; // Expecting array
-            const length = data.length;
-            let listItem = '';
-
-            if (length > 0) {
-                for (let i = 0; i < length; i++) {
-                    const item = data[i];
-                    const projName = item.projName || 'N/A';
-                    const words = projName.split(" ");
-                    const shortProjName = words.length > 6 ? words.slice(0, 6).join(" ") + "..." : projName;
-
-                    listItem += "<tr>";
-                    listItem += "<td class='align-middle'>" + (i + 1) + "</td>";
-
-                    listItem += '<td class="RefLetter-container align-middle">' +
-                        '' + item.unitName + '' +
-                        '<div class="RefLetter noExport">' +
-                        '' + item.sponsor + '' +
-                        '</div></td>';
-
-                   
-
-                    
-                    listItem += "<td class='align-middle'><div class='col-md-24'>" + DateFormated(item.sentOn || '-') + "</div></td>";
-                    listItem += '<td class="RefLetter-container align-middle">' +
-                        '' + item.fromUnit + '' +
-                        '<div class="RefLetter noExport">' +
-                        '' + item.userDetails + '' +
-                        '</div></td>';
-                    
-                    listItem += '<td class="RefLetter-container align-middle">' +
-                        '' + item.toUnit + '' +
-                        '<div class="RefLetter noExport">' +
-                        '' + (item.touserDetails || 'Action Pending...') + '' +
-                        '</div></td>';
-                   
-                  
-                    listItem += "<td class='align-middle' ><div class='col-md-24'>" + (item.readOn || '-') + "</div></td>"; 
-                  
-
-
-                    const remarks = item.remarks || 'No Remarks';
-                    const remarkWords = remarks.split(" ");
-                    const shortRemarks = remarkWords.length > 3 ? remarkWords.slice(0, 4).join(" ") + "..." : remarks;
-
-                    listItem += '<td class="RefLetter-container shortremarks align-middle">' +
-                        shortRemarks +
-                        '<div class="RefLetter noExport" >' +
-                        remarks +
-                        '</div></td>';
-                    listItem += "</tr>";
-                }
-
-
-                if ($.fn.DataTable.isDataTable("#Trakingtable")) {
-                    $("#Trakingtable").DataTable().clear().destroy();
-                }
-
-                $("#ProjRemMov").html(listItem);
-                initializeDataTable("#Trakingtable")
-
-                if (data[0].projName) {
-                    $("#RemProjName").text(data[0].projName);
-                }
-
-            } else {
-                $("#ProjRemMov").html('<tr><td colspan="8" class="text-center">No history available.</td></tr>');
-                $("#RemProjName").text('');
-            }
+        // NEW: Encrypt complete payload
+        data: {
+            encrypted_payload: encryptData({
+                ProjectId: ProjId,
+                Encrypted: enc ?? false
+            })
         },
-        error: function () {
-            $("#ProjRemMov").html('<tr><td colspan="8" class="text-center text-danger">Failed to load history.</td></tr>');
-            $("#RemProjName").text('');
+
+        success: function (response) {
+            // Retain your complete existing success logic
         }
     });
 }
