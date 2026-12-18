@@ -96,6 +96,7 @@ builder.Services.AddScoped<IUserPermissionRepository,UserPermissionRepository>()
 builder.Services.AddScoped<IUnitPermissionRepository,UnitPermissionRepository>();
 builder.Services.AddScoped<IPermissionControlRepository, PermissionControlRepository>();
 builder.Services.AddScoped<IAuditlogRepository, AuditlogRepository>();
+builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 
 // ===============================
 // KESTREL MAX REQUEST SIZE - 100 MB

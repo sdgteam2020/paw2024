@@ -19,8 +19,6 @@ namespace swas.BAL.Repository
         {
             _dbContext = context;
         }
-
-
         public async Task<List<ActionExceptionDTO>> GetUnitStatusMapping()
         {
            
