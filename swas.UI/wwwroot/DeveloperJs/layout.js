@@ -4,19 +4,6 @@
         const el = document.getElementById("IpAddress");
         return el ? (el.textContent || "").trim() : "";
     }
-    const myHeadersIncrementStart = new Headers();
-    myHeadersIncrementStart.append("X-API-KEY", 'a3d22234-b59e-4db0-84f3-2456ddc08399');
-    const requestStart = {
-        method: "POST",
-        redirect: "follow",
-        headers: myHeadersIncrementStart
-    };
-
-    fetch("https://192.168.10.40/hitcounter/Application/ApplicationSessionStart", requestStart)
-        .then((response) => response.text())
-        .then((result) => console.log(result))
-        .catch((error) => console.error(error));
-
     function safeInitDataTable(selector, options) {
         if (!window.jQuery) return null;
         if (!$.fn || !$.fn.DataTable) return null;
@@ -28,6 +15,180 @@
         }
 
         return $el.DataTable(options || {});
+    }
+    function InitializeAppointmentAutocomplete(container) {
+
+        const $container = $(container);
+        const $appointmentName = $container.find("#txtAppointmentName").first();
+
+        if (!$appointmentName.length) {
+            return;
+        }
+
+        if (typeof $.fn.autocomplete !== "function") {
+            console.error("jQuery UI Autocomplete is not loaded.");
+            return;
+        }
+
+        // Avoid duplicate initialization
+        if ($appointmentName.autocomplete("instance")) {
+            return;
+        }
+
+        const $form = $appointmentName.closest("form");
+        const $scope = $form.length ? $form : $container;
+
+        const $appointmentId = $scope.find("#appointment");
+        const $existingId = $scope.find("#spnAppointmentId");
+        const $modal = $appointmentName.closest(".modal");
+
+        function getToken() {
+
+            return $scope.find('input[name="__RequestVerificationToken"]')
+                .first().val()
+                || (typeof RequestVerificationToken !== "undefined"
+                    ? RequestVerificationToken : "");
+        }
+
+        const initialId = $existingId.text().trim() || $appointmentId.val();
+
+        let inputChanged = false;
+
+        $appointmentName.on("input.appointmentAutocomplete", function () {
+
+            inputChanged = true;
+
+            $appointmentId.val("");
+        });
+
+        $appointmentName.autocomplete({
+
+            minLength: 2,
+            delay: 300,
+
+            appendTo: $modal.length ? $modal : null,
+
+            source: function (request, response) {
+
+                $.ajax({
+
+                    url: "/Master/GetALLByAppointmentName",
+
+                    type: "POST",
+
+                    global: false,
+
+                    dataType: "json",
+
+                    contentType: "application/x-www-form-urlencoded",
+
+                    data: {
+                        AppointmentName: request.term
+                    },
+
+                    headers: {
+                        RequestVerificationToken: getToken()
+                    },
+
+                    success: function (data) {
+
+                        response($.map(Array.isArray(data) ? data : [], function (item) {
+
+                            return {
+                                label: item.AppointmentName ?? item.appointmentName,
+                                value: item.ApptId ?? item.apptId
+                            };
+
+                        }));
+                    },
+
+                    error: function (xhr) {
+
+                        response([]);
+
+                        console.error("Appointment search failed:", xhr.status);
+                    }
+                });
+            },
+
+            focus: function (event) {
+
+                event.preventDefault();
+            },
+
+            select: function (event, ui) {
+
+                event.preventDefault();
+
+                $appointmentName.val(ui.item.label);
+
+                $appointmentId.val(ui.item.value);
+
+                inputChanged = true;
+            },
+
+            change: function (event, ui) {
+
+                if (inputChanged && !ui.item && !$appointmentId.val()) {
+
+                    $appointmentName.val("");
+
+                    $appointmentId.val("");
+                }
+            },
+
+            open: function () {
+
+                $(this).autocomplete("widget").css("z-index", 9999);
+            }
+        });
+
+        // Load existing appointment name in edit mode
+        if (Number(initialId) > 0) {
+
+            $.ajax({
+
+                url: "/Master/GetByApptId",
+
+                type: "POST",
+
+                global: false,
+
+                dataType: "json",
+
+                contentType: "application/x-www-form-urlencoded",
+
+                data: {
+                    ApptId: initialId
+                },
+
+                headers: {
+                    RequestVerificationToken: getToken()
+                },
+
+                success: function (data) {
+
+                    if (data && !inputChanged) {
+
+                        const id = data.ApptId ?? data.apptId;
+
+                        const name =
+                            data.AppointmentName ?? data.appointmentName;
+
+                        $existingId.text(id);
+
+                        $appointmentName.val(name);
+
+                        $appointmentId.val(id);
+                    }
+                },
+
+                error: function (xhr) {
+
+                    console.error("Appointment loading failed:", xhr.status);
+                }
+            });
+        }
     }
 
     function initDtWithPdfPopup(tableSelector, watermarkProvider) {
@@ -140,6 +301,10 @@
                         $("#editUserModalBody").html(result);
 
                         $("#editUserModal").one("shown.bs.modal", function () {
+
+                            // Initialize autocomplete after modal is fully visible
+                            InitializeAppointmentAutocomplete("#editUserModalBody");
+
                             $("#editUserModalBody .dropdownsearch").each(function () {
                                 if ($(this).hasClass("select2-hidden-accessible")) {
                                     $(this).select2("destroy");            // avoid a second init on the same select
@@ -268,6 +433,7 @@
         let regex = /[^a-zA-Z0-9 ]/g;
         input.value = input.value.replace(regex, "");
     };
+
     $(function () {
         initDtWithPdfPopup("#Software", getWatermarkText);
         initializeDataTable("#SoftwareType1");
@@ -285,6 +451,7 @@
         }
 
         bindEditUserModal();
+
         bindPolicyCorner();
 
         checksize();

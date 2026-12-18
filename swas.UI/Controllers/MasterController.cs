@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.CodeAnalysis;
+using Microsoft.DotNet.Scaffolding.Shared;
 using Newtonsoft.Json;
 
 using swas.BAL;
@@ -25,8 +26,10 @@ namespace swas.UI.Controllers
         private readonly IActionsRepository _actionsRepository;
         private readonly IUnitRepository _unitRepository;
         private readonly IConfiguration _configuration;
+        private readonly IAppointmentRepository _appointmentRepository;
         public MasterController(IHttpContextAccessor httpContextAccessor, IDdlRepository ddlRepository,
-            IStkStatusRepository stkStatusRepository, IStagesRepository stagesRepository, IConfiguration configuration, IStatusRepository statusRepository, IActionsRepository actionsRepository, IUnitRepository unitRepository)
+            IStkStatusRepository stkStatusRepository, IStagesRepository stagesRepository, IConfiguration configuration, IStatusRepository statusRepository, IActionsRepository actionsRepository,
+            IUnitRepository unitRepository, IAppointmentRepository appointmentRepository)
         {
             _httpContextAccessor = httpContextAccessor;
             _dlRepository = ddlRepository;
@@ -36,6 +39,7 @@ namespace swas.UI.Controllers
             _actionsRepository = actionsRepository;
             _unitRepository = unitRepository;
             _configuration = configuration;
+            _appointmentRepository = appointmentRepository;
         }
         public IActionResult Index()
         {
@@ -347,6 +351,17 @@ namespace swas.UI.Controllers
             {
                 return Json(nmum.Exception);
             }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetALLByAppointmentName(string AppointmentName)
+        {
+            return Json(await _appointmentRepository.GetALLByAppointmentName(AppointmentName));
+        }
+        [HttpPost]
+        public async Task<IActionResult> GetByApptId(short ApptId)
+        {
+            return Json(await _appointmentRepository.GetByApptId(ApptId));
         }
 
         #endregion

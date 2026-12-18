@@ -29,7 +29,7 @@ namespace swas.UI.NewFolder
                 var connectSrc =
                     "connect-src 'self' " +
                    
-                    "https://dgisapp.army.mil:55102" + " https://192.168.10.40"+ " http://192.168.10.40";
+                    "https://dgisapp.army.mil:55102";
 
                 if (_env.IsDevelopment())
                 {
@@ -41,7 +41,7 @@ namespace swas.UI.NewFolder
                 }
 
                 headers["Content-Security-Policy"] =
-                    "default-src 'self' https://192.168.10.40 http://192.168.10.40; " +
+                    "default-src 'self'; " +
                     "script-src 'self'; " +
                     "style-src 'self'; " +
                     "img-src 'self' data: blob:; " +

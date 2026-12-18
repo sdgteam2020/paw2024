@@ -10,9 +10,9 @@ namespace swas.DAL.Models
     public class MAppointment
     {
         [Key]
-        public int ApptId { get; set; }
+        public short ApptId { get; set; }
 
-        public string AppointmentName { get; set; }
+        public string AppointmentName { get; set; }=string.Empty;
         public bool IsActive { get; set; }
         public int Updatedby { get; set; }
         public DateTime UpdatedOn { get; set; }
