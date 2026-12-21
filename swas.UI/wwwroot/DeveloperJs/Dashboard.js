@@ -4,8 +4,9 @@ let Status = "";
 
 
 $(document).ready(function () {
-   
-    Getbarchart()
+    if (document.getElementById("myChart")) {
+        Getbarchart();
+    }
     GetAllDashbaordCount();
     InboxNotificationCount();
     CreateChartSummary();
@@ -1035,7 +1036,13 @@ function GetAllDashbaordCount() {
 
 
 
-    function Getbarchart() {
+function Getbarchart() {
+    const canvas = document.getElementById("myChart");
+
+    if (!canvas || typeof Chart === "undefined") {
+        return;
+    }
+
         $.ajax({
             url: '/Home/indexToBarChartS',
             method: 'GET',
@@ -1081,11 +1088,14 @@ function GetAllDashbaordCount() {
 
                 }).flat();
 
-                const canvas = document.getElementById("myChart");
-
-                if (!canvas) {
-                    console.warn("Canvas #myChart not found");
+                if (!canvas.isConnected) {
                     return;
+                }
+
+                const existingChart = Chart.getChart(canvas);
+
+                if (existingChart) {
+                    existingChart.destroy();
                 }
 
                 const ctx = canvas.getContext("2d");
