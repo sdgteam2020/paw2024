@@ -50,7 +50,7 @@
                                         <form id="account" method="post" class="form-group row g-3" novalidate>
 
                                             @Html.AntiForgeryToken()
-                                            <input type="hidden" id="loginCryptoKey" value="@Model.LoginCryptoKey" />
+                                            <span id="spnhdns" class="d-none">@Model.LoginCryptoKey</span>
                                            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
 {
     <div class="col-12">
@@ -78,10 +78,7 @@
                                                            placeholder="Enter Username"
                                                            value="ddgit_ihqa"
                                                            required
-                                                           onpaste="return false;" 
-       oncopy="return false;" 
-       oncut="return false;"
-       autocomplete="off"
+                                                           autocomplete="off"
                                                            />
 
                                                   
@@ -109,9 +106,6 @@
                                                            maxlength="100"
                                                            data-maxlength="100"
                                                            placeholder="Enter Password"
-                                                           onpaste="return false;"
-                                                           oncopy="return false;"
-                                                           oncut="return false;"
                                                            autocomplete="off"
                                                            value="Dte@123"
                                                            required />

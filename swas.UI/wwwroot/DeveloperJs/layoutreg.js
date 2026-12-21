@@ -24,7 +24,7 @@
         window.history.forward();
     }
     window.setTimeout(preventBack, 0);
-    window.onunload = function() { return null; };
+    //window.onunload = function() { return null; };
 })();
 /**
  * Your ValInData(input) function moved from inline.
