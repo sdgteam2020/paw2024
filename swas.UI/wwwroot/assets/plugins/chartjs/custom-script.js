@@ -1,6 +1,6 @@
 $(function() {
-    let ctx = document.getElementById('chart1').getContext('2d');
-    let myChart = new Chart(ctx, {
+    var ctx = document.getElementById('chart1').getContext('2d');
+    var myChart = new Chart(ctx, {
         type: 'line',
         data: {
             labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],

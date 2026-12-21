@@ -8,8 +8,6 @@
 @model RegisterModel
 @inject IHttpContextAccessor HttpContextAccessor
 
-
-
 @{
     Layout = "~/Views/Shared/_Layoutreg.cshtml";
 
@@ -23,14 +21,11 @@
      ?? Enumerable.Empty<SelectListItem>();
     ViewData["SusNoList"] = Model.SusNoList;
 
-
     Login Logins = SessionHelper.GetObjectFromJson<Login>(HttpContextAccessor.HttpContext.Session, "User");
-
 
 }
 
-
-<link href="~/css/Register.css" rel="stylesheet"/>
+<link href="~/css/Register.css" rel="stylesheet" />
 
 <div id="layoutAuthentication">
     <div id="layoutAuthentication_content">
@@ -38,7 +33,7 @@
         <div class="card radius-10 reg-card-wrap">
             <div class="card-body reg-card-inner">
                 <div class="card-d btn-primary card-header">
-                    <h3 class="text-center card-show font-weight-light my-4"><u>NEW USER REGISTRATION</u></h3>
+                    <h3 class="text-center card-show">NEW USER REGISTRATION</h3>
                 </div>
 
                 <form id="registerForm" method="post">
@@ -73,7 +68,7 @@
                                         </td>
                                         <td colspan="2">
                                             <input asp-for="Input.UserName" class="form-control char-limit" data-maxlength="20"
-                                                   required aria-required="true" readonly
+                                                   required aria-required="true" 
                                                    placeholder="Regn Id Reqd for Login & More Users Regn for this unit" />
 
                                             <span class="charErrorMsg d-none paw-red-font">Cannot exceed more than 20 characters!</span>
@@ -117,30 +112,23 @@
                                     </td>
                                 </tr>
 
-                          
                                 <tr>
-                                    <tr>
-                                        <td>
-                                            <label asp-for="Input.appointment"
-                                                   class="label control-label reg-label-m5">
-                                                Appointment
-                                            </label>
-                                        </td>
-
-                                        <td colspan="2">
-                                            <select asp-for="Input.appointment"
-                                                    asp-items="@appointments"
-                                                    class="form-control"
-                                                    required>
-
-                                                <option value="">-- Select Appointment --</option>
-
-                                            </select>
-
-                                            <span asp-validation-for="Input.appointment"
-                                                  class="text-danger"></span>
-                                        </td>
-                                    </tr>
+                                    <td>
+                                        <label asp-for="Input.appointment"
+                                               class="label control-label reg-label-m5">
+                                            Appointment
+                                        </label>
+                                    </td>
+                                    <td colspan="2">
+                                        <select asp-for="Input.appointment"
+                                                asp-items="@appointments"
+                                                class="form-control"
+                                                required>
+                                            <option value="">-- Select Appointment --</option>
+                                        </select>
+                                        <span asp-validation-for="Input.appointment"
+                                              class="text-danger"></span>
+                                    </td>
                                 </tr>
 
                                 <tr>
@@ -164,7 +152,7 @@
                                             <option value="">Select Unit</option>
                                             @if (units != null && units.Any())
                                             {
-                                                @foreach (var unit in units)
+                                                foreach (var unit in units)
                                                 {
                                                     <option value="@unit.unitid">@unit.UnitName</option>
                                                 }
@@ -173,7 +161,7 @@
                                             {
                                                 <option value="">No unit available</option>
                                             }
-                                           
+
                                         </select>
                                         <span asp-validation-for="Input.unitId" class="text-danger"></span>
                                     </td>
@@ -189,7 +177,7 @@
                                     </td>
                                     <td colspan="2">
                                         <select asp-for="Input.RoleName" class="form-control dropdownsearch"
-                                                asp-items='new SelectList(roles,"Id","Name")'>
+                                                asp-items='new SelectList(roles, "Id", "Name")'>
                                             <option value="">----- Select Role ------</option>
                                         </select>
                                         <span asp-validation-for="Input.RoleName" class="text-danger"></span>
@@ -197,40 +185,70 @@
                                 </tr>
 
                                 <tr>
-                                    <td></td>
                                     <td>
+                                        <label for="myInput" class="label control-label reg-label-m5">
+                                            Password
+                                        </label>
+                                    </td>
+                                    <td colspan="2">
                                         <div class="input-group" id="show_hide_password">
-                                            <input asp-for="Input.Password"  maxlength="15"
-                                                   class="ms form-control inputs" 
-                                                   autocomplete="off" aria-required="true" id="myInput"
+                                            <input asp-for="Input.Password"
+                                                   type="password"
+                                                   maxlength="15"
+                                                   class="ms form-control inputs"
+                                                   autocomplete="new-password"
+                                                   aria-required="true"
+                                                   id="myInput"
                                                    placeholder="Password" />
-                                            <span asp-validation-for="Input.Password" class="text-danger"></span>
                                         </div>
+                                        <span asp-validation-for="Input.Password" class="text-danger"></span>
                                     </td>
                                 </tr>
 
                                 <tr>
-                                    <td></td>
                                     <td>
+                                        <label asp-for="Input.ConfirmPassword" class="label control-label reg-label-m5">
+                                            Confirm Password
+                                        </label>
+                                    </td>
+                                    <td colspan="2">
                                         <div class="input-group" id="show_hide_conf_password">
-                                            <input asp-for="Input.ConfirmPassword"  maxlength="15"
-                                                   class="ms form-control inputs" 
-                                                   autocomplete="ooff" aria-required="true"
+                                            <input asp-for="Input.ConfirmPassword"
+                                                   type="password"
+                                                   maxlength="15"
+                                                   class="ms form-control inputs"
+                                                   autocomplete="new-password"
+                                                   aria-required="true"
                                                    placeholder="Confirm Password" />
-                                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
                                         </div>
+                                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
                                     </td>
                                 </tr>
 
                                 <tr class="reg-row-center">
-                                    <td colspan="2">
-                                        <button type="submit" class="btn btn-success m-2 reg-btn-w132" id="btnsearch">Register</button>
+                                    <td colspan="3">
+                                        <button type="submit"
+                                                class="btn btn-success m-2 reg-btn-w132"
+                                                id="btnsearch">
+                                            Register
+                                        </button>
                                     </td>
                                 </tr>
 
-                                
                                 <tr class="reg-row-center">
-                                    <td colspan="2">
+                                    <td colspan="3">
+                                        <span class="text-muted">
+                                            Already have an account?
+                                        </span>
+                                        <a href="/Identity/Account/Login"
+                                           class="fw-semibold text-decoration-none">
+                                            Sign In
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr class="reg-row-center">
+                                    <td colspan="3">
                                         <div class="col-12 reg-msg-red">
                                             @TempData["msg"]
                                         </div>
@@ -248,7 +266,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="UnitAdd" tabindex="-1" aria-labelledby="UnitAddViewLabel" aria-hidden="true">
+<div class="modal fade" id="UnitAdd" tabindex="-1" aria-labelledby="UnitAddLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content reg-modal-w650">
             <div class="modal-header">
@@ -261,6 +279,5 @@
         </div>
     </div>
 </div>
-
 
 <script src="~/developerjs/register.js"></script>

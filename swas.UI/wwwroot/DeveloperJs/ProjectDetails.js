@@ -560,7 +560,7 @@ $(document).on("click", ".date-action", function (e) {
         }
 
     }).then((result) => {
-        debugger;
+       
         if (result.isConfirmed && result.value) {
 
             let remarks = result.value;

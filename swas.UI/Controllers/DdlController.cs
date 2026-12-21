@@ -52,7 +52,7 @@ namespace swas.UI.Controllers
             return project;
 
         }
-
+        [AllowAnonymous]
         public async Task<List<UnitDtl>> ddlUnit()
         {
           

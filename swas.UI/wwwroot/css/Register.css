@@ -1,93 +1,134 @@
-﻿
-.col-md-2 {
-    max-width: 100% !important;
+﻿/* Registration Card */
+.reg-card-wrap {
+    width: 95%;
+    max-width: 950px;
+    margin: 30px auto;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
 }
 
-.card-header:first-child {
-    border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) 0 0;
+/* Registration Card Body */
+.reg-card-inner {
     width: 100%;
-    background: #044c92;
+    margin: 0 auto;
+    padding: 25px;
 }
 
-.plus-circle {
-    width: 40px;
-    height: 40px;
-    line-height: 40px;
+/* Registration Header */
+.reg-card-wrap .card-header {
+    width: 100%;
+    background-color: #044c92;
+    color: #ffffff;
+    border-radius: 6px 6px 0 0;
+    padding: 15px;
     text-align: center;
-    border-radius: 50%;
-    background-color: red;
-    color: white;
-    font-size: 24px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
 }
 
-    .plus-circle:hover {
-        background-color: darkred;
+    .reg-card-wrap .card-header h3 {
+        font-size: 22px;
+        font-weight: 600;
+        margin: 0 !important;
     }
 
-
-
-
-
-.reg-card-wrap {
-    margin-right: 20%;
-    margin-left: 5%;
+/* Table */
+.reg-card-wrap .table {
+    width: 100%;
+    margin-bottom: 0;
 }
 
+    .reg-card-wrap .table td {
+        vertical-align: middle;
+        padding: 10px;
+    }
 
-.reg-card-inner {
-    width: 75%;
-    margin-left: 13%;
-}
-
-
+/* Registration Labels */
 .reg-label-m5 {
     margin: 5px;
+    font-weight: 500;
 }
-
 
 .reg-td-w65 {
     width: 65%;
 }
 
-
+/* Plus Circle Buttons */
+.plus-circle,
 .reg-plus-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 40px;
     height: 40px;
-    line-height: 40px;
-    text-align: center;
     border-radius: 50%;
     background-color: #044c92;
-    color: white;
+    color: #ffffff;
     font-size: 24px;
     cursor: pointer;
     transition: background-color 0.3s ease;
 }
 
+    .plus-circle:hover,
+    .reg-plus-circle:hover {
+        background-color: #03376b;
+    }
 
+/* Unit Registration */
+.unitreg {
+    width: 50px;
+    min-width: 50px;
+    text-align: center;
+}
+
+/* Row Alignment */
 .reg-row-center {
     text-align: center;
 }
 
-
+/* Register Button */
 .reg-btn-w132 {
-    width: 132px;
+    min-width: 132px;
+    padding: 10px 20px;
+    font-weight: 600;
+    border-radius: 5px;
 }
 
-
-.reg-msg-red {
-    color: red;
+/* Error Messages */
+.reg-msg-red,
+.paw-red-font {
+    color: #dc3545;
 }
 
+/* Add Unit Modal */
+#UnitAdd .modal-dialog {
+    max-width: 650px;
+}
 
 .reg-modal-w650 {
-    width: 120% !important;
+    width: 100%;
 }
 
-.paw-red-font {
-    color: red;
-}
-.unitreg {
-    width: 50px;
+/* Mobile Responsive Design */
+@media (max-width: 768px) {
+
+    .reg-card-wrap {
+        width: 96%;
+        margin: 15px auto;
+    }
+
+    .reg-card-inner {
+        padding: 12px;
+    }
+
+    .reg-card-wrap .card-header h3 {
+        font-size: 18px;
+    }
+
+    .reg-card-wrap .table td {
+        padding: 8px;
+    }
+
+    #UnitAdd .modal-dialog {
+        margin: 10px;
+    }
 }
