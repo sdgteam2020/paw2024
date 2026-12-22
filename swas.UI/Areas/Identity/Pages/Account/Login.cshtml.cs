@@ -303,68 +303,7 @@ namespace swas.Areas.Identity.Pages.Account
                     return RedirectToPage("./Login", new { returnUrl });
                 }
 
-                // Account locked
-                if (result.IsLockedOut)
-                {
-                    Input.UserName = string.Empty;
-                    Input.Password = string.Empty;
-
-                    ModelState.AddModelError(
-                        "",
-                        "The account is locked."
-                    );
-
-                    return Page();
-                }
-
-                // Two-factor authentication
-                if (result.RequiresTwoFactor)
-                {
-                    return RedirectToPage("./LoginWith2fa", new
-                    {
-                        ReturnUrl = returnUrl,
-                        RememberMe = Input.RememberMe
-                    });
-                }
-
-                // Sign-in not allowed
-                if (result.IsNotAllowed)
-                {
-                    Input.Password = string.Empty;
-
-                    ModelState.AddModelError(
-                        "",
-                        "Sign-in is not allowed for this account."
-                    );
-
-                    return Page();
-                }
-
-                // Check whether user exists
-                var existingUser = await _userManager
-                    .FindByNameAsync(Input.UserName);
-
-                if (existingUser == null)
-                {
-                    Input.UserName = string.Empty;
-                    Input.Password = string.Empty;
-
-                    ModelState.Clear();
-                    ModelState.AddModelError(string.Empty, "Invalid username or password.");
-
-                    return PageWithFreshKey();
-                }
-
-                // Invalid password
-                Input.Password = string.Empty;
-
-                ModelState.Clear();
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Invalid username or password."
-                );
-
-                return Page();
+                
             }
             catch (Exception ex)
             {

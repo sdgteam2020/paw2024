@@ -1,9 +1,10 @@
 ﻿
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 namespace ASPNetCoreIdentityCustomFields.Data
 {
-    public class ApplicationUser : IdentityUser
+    public class    ApplicationUser : IdentityUser
     {
         public int UserIntId { get; set; }
 
@@ -22,7 +23,7 @@ namespace ASPNetCoreIdentityCustomFields.Data
         [Required]
         public int unitid { get; set; }
 
-      
+        //[Column("appointment", TypeName = "int")]
         public int? appointment { get; set; }
 
         [StringLength(20, ErrorMessage = "IC No cannot exceed 20 characters")]

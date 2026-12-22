@@ -104,8 +104,9 @@ namespace swas.DAL
               .HasColumnType("int");
 
             modelBuilder.Entity<ApplicationUser>()
-        .Property(e => e.appointment)
-        .HasColumnType("nvarchar(max)");
+       .Property(e => e.appointment)
+       .HasColumnType("int")
+       .IsRequired(false);
             modelBuilder.Entity<trnWhiteListed>()
     .Property(x => x.ContactNo)
     .HasColumnType("nvarchar(50)")
