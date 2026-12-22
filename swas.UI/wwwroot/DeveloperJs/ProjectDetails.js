@@ -2563,6 +2563,7 @@ let allParkedData = [];
  * Fetches parked projects.
  */
 function GetParkedProject() {
+   
     $.ajax({
         url: "/Projects/GetActParkedProject",
         type: "GET",
