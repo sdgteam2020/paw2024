@@ -115,40 +115,8 @@ function buildProjectRow(project, StatusProjectlst, MovProjectlst, count) {
     return html;
 }
 
-function buildProjectRow(project, StatusProjectlst, MovProjectlst, count) {
 
-    let html = `
-        <tr>
-            <td class="clsspnprojId d-none noExport">${project.projId}</td>
-            <td class="align-middle text-center">${count}</td>
-            <td class="RefLetter-container btn-clsprojName">
-                <div class="tooltip-container noExport">
-                    ${trimByWords(project.projName, 5)}
-                </div>
-                <div class="RefLetter projnameforlabel">
-                    ${project.projName}
-                </div>
-            </td>
-    `;
 
-    StatusProjectlst.forEach(statusItem => {
-
-        if (!isValidStatus(statusItem.status)) return;
-
-        html += buildStatusCell(project, statusItem, MovProjectlst);
-    });
-
-    html += '</tr>';
-
-    return html;
-}
-
-function isDgisAiMlProject(projectId, MovProjectlst) {
-    return (MovProjectlst || []).some(function(movement) {
-        return Number(movement.projId) === Number(projectId) &&
-            Number(movement.statusId) === 55;
-    });
-}
 function isValidStatus(status) {
     const hiddenStatuses = [
         "BISAG-N",
@@ -182,35 +150,6 @@ function bindProjectClick() {
 }
 
 
-
-function ProjectWiseStatusByProjid(projid) {
-
-    const userdata = { "Projid": projid };
-    let encrypted_payload = encryptData(userdata);
-    $.ajax({
-        url: '/Home/GetProjectWiseStatus',
-        contentType: 'application/x-www-form-urlencoded',
-        data: { encrypted_payload : encrypted_payload },
-        type: 'POST',
-
-        success: function (response) {
-
-            if (!validateProjResponse(response)) return;
-
-            const { statusProjectlst, movProjectlst } = response;
-
-            const header = buildProjHeader(statusProjectlst);
-            const body = buildProjBody(statusProjectlst, movProjectlst);
-
-            $(".tblProjectWiseStatusByprojid").html(header + body);
-        },
-
-        error: function (error) {
-            console.log('Error:', error);
-            Swal.fire({ text: 'An error occurred while fetching data.' });
-        }
-    });
-}
 function ProjectWiseStatusByProjid(projid) {
 
     const userdata = { "Projid": projid };
@@ -414,126 +353,93 @@ function buildProjStatusCell(project, statusItem, MovProjectlst) {
     `;
 }
 
-function isValidStatus(status) {
-    const hiddenStatuses = [
-        "bisag-n",
-        "re-vetting",
-        
-        "re-whitelisting",
-        "fielded in next stc"
-    ];
-
-    return !hiddenStatuses.includes(
-        String(status ?? "").trim().toLowerCase()
-    );
-}
-
 
 
                             
+{
+        const pdfFileInput = document.getElementById('pdfFileInput');
+    if (pdfFileInput != null) {
+        pdfFileInput.addEventListener('change', function (event) {
+            const file = event.target.files[0];
 
-    const pdfFileInput = document.getElementById('pdfFileInput');
-if (pdfFileInput != null) {
-    pdfFileInput.addEventListener('change', function (event) {
-        const file = event.target.files[0];
-
-        if (file) {
-
-
-            const maxSizeInBytes = 10 * 1024 * 1024;
-            if (file.size > maxSizeInBytes) {
-                $('#uploadButton').hide();
-                pdfFileInput.value = '';
-                Swal.fire({
-                    title: 'File Size Exceeded',
-                    text: 'Please select a file smaller than 10MB.',
-                    icon: 'error',
-                    confirmButtonText: 'OK'
-                });
-                return;
-            }
+            if (file) {
 
 
-            const reader = new FileReader();
-            reader.onloadend = function () {
-                const bytes = new Uint8Array(reader.result);
-                const pdfHeader = new Uint8Array([37, 80, 68, 70, 45]); // %PDF-
-                const isPDF = compareArrays(bytes.slice(0, 5), pdfHeader);
-                if (isPDF) {
-
-                    console.log('PDF file is valid. Proceed with upload.');
-                } else {
-
-                    Swal.fire({
-                        title: 'Invalid File ....!',
-                        text: 'Invalid PDF file. Please select a valid PDF file.',
-                        icon: 'error',
-                        confirmButtonText: 'OK'
-                    });
+                const maxSizeInBytes = 10 * 1024 * 1024;
+                if (file.size > maxSizeInBytes) {
                     $('#uploadButton').hide();
                     pdfFileInput.value = '';
-                }
-            };
-
-
-            reader.readAsArrayBuffer(file);
-        }
-    });
-
-
-    pdfFileInput.addEventListener('change', function (event) {
-        const file = event.target.files[0];
-
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = function () {
-                const bytes = new Uint8Array(reader.result);
-                const pdfHeader = new Uint8Array([37, 80, 68, 70, 45]); // %PDF-
-                const isPDF = compareArrays(bytes.slice(0, 5), pdfHeader);
-                if (isPDF) {
-
-                    console.log('PDF file is valid. Proceed with upload.');
-                } else {
-                    pdfFileInput.value = '';
                     Swal.fire({
-                        title: 'Invalid File ....!',
-                        text: 'Invalid PDF file. Please select a valid PDF file.',
+                        title: 'File Size Exceeded',
+                        text: 'Please select a file smaller than 10MB.',
                         icon: 'error',
                         confirmButtonText: 'OK'
                     });
+                    return;
                 }
-            };
 
 
-            reader.readAsArrayBuffer(file);
+                const reader = new FileReader();
+                reader.onloadend = function () {
+                    const bytes = new Uint8Array(reader.result);
+                    const pdfHeader = new Uint8Array([37, 80, 68, 70, 45]); // %PDF-
+                    const isPDF = compareArrays(bytes.slice(0, 5), pdfHeader);
+                    if (isPDF) {
+
+                        console.log('PDF file is valid. Proceed with upload.');
+                    } else {
+
+                        Swal.fire({
+                            title: 'Invalid File ....!',
+                            text: 'Invalid PDF file. Please select a valid PDF file.',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        $('#uploadButton').hide();
+                        pdfFileInput.value = '';
+                    }
+                };
+
+
+                reader.readAsArrayBuffer(file);
+            }
+        });
+        if (pdfFileInput != null) {
+
+            pdfFileInput.addEventListener('change', function (event) {
+                const file = event.target.files[0];
+
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = function () {
+                        const bytes = new Uint8Array(reader.result);
+                        const pdfHeader = new Uint8Array([37, 80, 68, 70, 45]); // %PDF-
+                        const isPDF = compareArrays(bytes.slice(0, 5), pdfHeader);
+                        if (isPDF) {
+
+                            console.log('PDF file is valid. Proceed with upload.');
+                        } else {
+                            pdfFileInput.value = '';
+                            Swal.fire({
+                                title: 'Invalid File ....!',
+                                text: 'Invalid PDF file. Please select a valid PDF file.',
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    };
+
+
+                    reader.readAsArrayBuffer(file);
+                }
+            });
         }
-    });
 
+    }
 }
     
 
-    function compareArrays(array1, array2) {
-        if (array1.length !== array2.length) {
-            return false;
-        }
-        for (let i = 0; i < array1.length; i++) {
-            if (array1[i] !== array2[i]) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-
-
-
-
-    
-
-    
-
-
-    function compareArrays(array1, array2) {
+   function compareArrays(array1, array2) {
         const pdfFileInputs = document.getElementById('pdfFileInput');
         if (array1.length !== array2.length) {
             pdfFileInputs.value = '';
@@ -559,8 +465,8 @@ if (pdfFileInput != null) {
     $(document).ready(function () {
 
         function checkConditions() {
-            let remarksLength = $('#AttHisAdd_Reamarks').val().length;
-            let pdfFileInput = $('#pdfFileInput')[0].files.length;
+            let remarksLength = ($('#AttHisAdd_Reamarks').val() || '').length;
+            let pdfFileInput = $('#pdfFileInput')[0]?.files?.length || 0;
 
             if (remarksLength > 1 && pdfFileInput > 0) {
                 $('#uploadButton').prop('disabled', false);
@@ -570,7 +476,7 @@ if (pdfFileInput != null) {
         }
 
         $('#upload').click(function () {
-            let documentDescription = $('#pdfFileInput').val();
+            let documentDescription = $('#pdfFileInput').val() || '';
             if (documentDescription.trim() === "") {
                 Swal.fire({
                     title: 'Missing Upload File  ....!',

@@ -1,16 +1,3 @@
-/*!
- * jQuery JavaScript Library v3.5.1
- * comments://jquery.com/
- *
- * Includes Sizzle.js
- * comments://sizzlejs.com/
- *
- * Copyright JS Foundation and other contributors
- * Released under the MIT license
- * comments://jquery.org/license
- *
- * Date: 2020-05-04T22:49Z
- */
 ( function( global, factory ) {
 
 	"use strict";

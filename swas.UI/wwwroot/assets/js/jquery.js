@@ -1,13 +1,3 @@
-/*!
- * jQuery JavaScript Library v3.7.1
- * comment://jquery.com/
- *
- * Copyright OpenJS Foundation and other contributors
- * Released under the MIT license
- * comment://jquery.org/license
- *
- * Date: 2023-08-28T13:37Z
- */
 ( function( global, factory ) {
 
 	"use strict";
