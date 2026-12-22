@@ -361,11 +361,10 @@ function bindProjectComments(response) {
         listItem +=
             "<td class='align-middle RefLetter-container'>";
 
-        listItem +=
-            "<a href='/Projects/ProjHistory?EncyID=" +
-            encodeURIComponent(item.encyID) +
-            "' target='_blank'>";
-
+      listItem +=
+    "<a href='/Projects/ProjHistory?EncyID=" +
+    encodeURIComponent(item.encyID) +
+    "'>";
         listItem +=
             "<span class='projNameDetail noExport'>" +
             trimByChars(item.projectName, 35) +
