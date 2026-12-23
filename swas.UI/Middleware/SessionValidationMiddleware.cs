@@ -58,11 +58,28 @@ namespace swas.UI.Middleware
                 return;
             }
 
+            // Load and check application session
+            await context.Session.LoadAsync(context.RequestAborted);
             // Check application session
             var userSession = context.Session.GetString("User");
 
-            if (string.IsNullOrWhiteSpace(userSession))
-            {
+            bool isAuthenticated =
+                context.User.Identity?.IsAuthenticated == true;
+
+            bool hasUserSession =
+                !string.IsNullOrWhiteSpace(userSession);
+
+            _logger.LogInformation(
+                "Session Check: Path={Path}, Authenticated={Authenticated}, " +
+                "HasUserSession={HasUserSession}, IsAjax={IsAjax}",
+                context.Request.Path,
+                isAuthenticated,
+                hasUserSession,
+                IsAjaxRequest(context.Request)
+            );
+
+            if (!isAuthenticated || !hasUserSession)
+            { 
                 _logger.LogWarning(
                     "Session validation failed. Path={Path}, Authenticated={Authenticated}",
                     path,

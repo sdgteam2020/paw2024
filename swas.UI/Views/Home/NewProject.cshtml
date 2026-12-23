@@ -620,59 +620,101 @@
         </div>
     </section>
 
-    <div class="modal fade bd-example-modal-xl" id="WhiteListModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal fade bd-example-modal-xl"
+         id="WhiteListModal"
+         tabindex="-1"
+         role="dialog"
+         aria-hidden="true">
+
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
+
                 <div class="modal-header">
                     <h5 class="modal-title">Add to WhiteList</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" data-cancel="true"></button>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            data-cancel="true">
+                    </button>
                 </div>
 
                 <div class="modal-body">
-                    <form id="WhiteListForm">
+
+                    <form id="WhiteListForm" novalidate>
+
+                        @Html.AntiForgeryToken()
+
                         <div class="row">
+
                             <div class="col-md-4 mb-2">
                                 <label for="swName" class="form-label">
                                     Name of SW Appl<span class="required-star">*</span>
                                 </label>
-                                <input type="text" class="form-control" id="swName" name="swName" required placeholder="Enter Software/Application Name" />
-                                <div class="invalid-feedback paw-invalid-red">This field is required.</div>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="swName"
+                                       name="swName"
+                                       required
+                                       maxlength="200"
+                                       placeholder="Enter Software/Application Name" />
+
+                                <div class="invalid-feedback paw-invalid-red">
+                                    This field is required.
+                                </div>
                             </div>
 
                             <div class="col-md-4 mb-2">
-                                <label for="hostedOn" class="form-label">Hosted On<span class="required-star">*</span></label>
-                                <select class="form-control" id="hostedOn" name="hostedOn" required>
+                                <label for="hostedOn" class="form-label">
+                                    Hosted On<span class="required-star">*</span>
+                                </label>
+
+                                <select class="form-control"
+                                        id="hostedOn"
+                                        name="hostedOn"
+                                        required>
+
                                     <option value="">-- Select Hosted On --</option>
+
                                     @if (ViewBag.hosttype != null)
                                     {
                                         foreach (var unit in (IEnumerable<dynamic>)ViewBag.hosttype)
                                         {
-                                            <option value="@unit.HostTypeID">@unit.HostingDesc</option>
+                                            <option value="@unit.HostTypeID">
+                                                @unit.HostingDesc
+                                            </option>
                                         }
                                     }
+
                                 </select>
-                                <div class="invalid-feedback paw-invalid-red">This field is required.</div>
+
+                                <div class="invalid-feedback paw-invalid-red">
+                                    This field is required.
+                                </div>
                             </div>
 
-                            @* <div class="col-md-4 mb-2">
-                                <label for="appt" class="form-label">Appt<span class="required-star">*</span></label>
-                                <input type="text" class="form-control" id="appt" name="appt" required placeholder="Enter Appointment" />
-                                <div class="invalid-feedback paw-invalid-red">This field is required.</div>
-                            </div> *@
-                            
                             <div class="col-md-4 mb-2">
                                 <label for="appt" class="form-label">
                                     Appt<span class="required-star">*</span>
                                 </label>
 
                                 <select class="form-control select2-appointment"
-                                        id="appt" name="appt" required>
+                                        id="appt"
+                                        name="appt"
+                                        required>
+
                                     <option value="">-- Select Appointment --</option>
-                                    @foreach (var item in (ViewData["AppointmentList"] as IEnumerable<SelectListItem>)
-       ?? Enumerable.Empty<SelectListItem>())
+
+                                    @foreach (var item in
+                                        (ViewData["AppointmentList"] as IEnumerable<SelectListItem>)
+                                        ?? Enumerable.Empty<SelectListItem>())
                                     {
-                                        <option value="@item.Value">@item.Text</option>
+                                        <option value="@item.Value">
+                                            @item.Text
+                                        </option>
                                     }
+
                                 </select>
 
                                 <div class="invalid-feedback paw-invalid-red">
@@ -683,63 +725,152 @@
                         </div>
 
                         <div class="row">
+
                             <div class="col-md-4 mb-2">
-                                <label for="sponsor" class="form-label">Sponsor (Unit)<span class="required-star">*</span></label>
-                                <select class="form-control" id="sponsor" name="sponsor" required>
+                                <label for="sponsor" class="form-label">
+                                    Sponsor (Unit)<span class="required-star">*</span>
+                                </label>
+
+                                <select class="form-control"
+                                        id="sponsor"
+                                        name="sponsor"
+                                        required>
+
                                     <option value="">-- Select Sponsor --</option>
+
                                     @if (ViewBag.Units != null)
                                     {
                                         foreach (var unit in ViewBag.Units)
                                         {
-                                            <option value="@unit.UnitName">@unit.UnitName</option>
+                                            <option value="@unit.UnitName">
+                                                @unit.UnitName
+                                            </option>
                                         }
                                     }
+
                                 </select>
-                                <div class="invalid-feedback paw-invalid-red">This field is required.</div>
+
+                                <div class="invalid-feedback paw-invalid-red">
+                                    This field is required.
+                                </div>
                             </div>
 
                             <div class="col-md-4 mb-2">
-                                <label for="telNo" class="form-label">Tele No<span class="required-star">*</span></label>
-                                <input type="text" class="form-control" id="telNo" name="telNo" required placeholder="Enter Telephone Number" />
-                                <div class="invalid-feedback paw-invalid-red">This field is required.</div>
+                                <label for="telNo" class="form-label">
+                                    Tele No<span class="required-star">*</span>
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="telNo"
+                                       name="telNo"
+                                       maxlength="200"
+                                       required
+                                       placeholder="Enter Telephone Number" />
+
+                                <div class="invalid-feedback paw-invalid-red">
+                                    This field is required.
+                                </div>
                             </div>
 
                             <div class="col-md-4 mb-2">
-                                <label for="clearanceDate" class="form-label">Dt of ACG Clearance<span class="required-star">*</span></label>
-                                <input type="date" class="form-control" id="clearanceDate" name="clearanceDate" required placeholder="Select Clearance Date" />
-                                <div class="invalid-feedback paw-invalid-red">This field is required.</div>
+                                <label for="clearanceDate" class="form-label">
+                                    Dt of ACG Clearance<span class="required-star">*</span>
+                                </label>
+
+                                <input type="date"
+                                       class="form-control"
+                                       id="clearanceDate"
+                                       name="clearanceDate"
+                                       required />
+
+                                <div class="invalid-feedback paw-invalid-red">
+                                    This field is required.
+                                </div>
                             </div>
+
                         </div>
 
                         <div class="row">
+
                             <div class="col-md-4 mb-2">
-                                <label for="certNo" class="form-label">Cert No<span class="required-star">*</span></label>
-                                <input type="text" class="form-control" id="certNo" name="certNo" required placeholder="Enter Certificate Number" />
-                                <div class="invalid-feedback paw-invalid-red">This field is required.</div>
+                                <label for="certNo" class="form-label">
+                                    Cert No<span class="required-star">*</span>
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="certNo"
+                                       name="certNo"
+                                       maxlength="200"
+                                       required
+                                       placeholder="Enter Certificate Number" />
+
+                                <div class="invalid-feedback paw-invalid-red">
+                                    This field is required.
+                                </div>
                             </div>
 
                             <div class="col-md-4 mb-2">
-                                <label for="validUpto" class="form-label">DDGIT WL Date<span class="required-star">*</span></label>
-                                <input type="date" class="form-control" id="validUpto" name="validUpto" required placeholder="Select Valid Upto Date" />
-                                <div class="invalid-feedback paw-invalid-red">This field is required.</div>
+                                <label for="validUpto" class="form-label">
+                                    DDGIT WL Date<span class="required-star">*</span>
+                                </label>
+
+                                <input type="date"
+                                       class="form-control"
+                                       id="validUpto"
+                                       name="validUpto"
+                                       required />
+
+                                <div class="invalid-feedback paw-invalid-red">
+                                    This field is required.
+                                </div>
                             </div>
 
                             <div class="col-md-4 mb-2">
-                                <label for="remarks" class="form-label">Remarks<span class="required-star">*</span></label>
-                                <textarea class="form-control" id="remarks" name="remarks" required placeholder="Enter Remarks"></textarea>
+                                <label for="remarks" class="form-label">
+                                    Remarks<span class="required-star">*</span>
+                                </label>
+
+                                <textarea class="form-control"
+                                          id="remarks"
+                                          name="remarks"
+                                          maxlength="500"
+                                          required
+                                          placeholder="Enter Remarks"></textarea>
+
+                                <div class="invalid-feedback paw-invalid-red">
+                                    This field is required.
+                                </div>
                             </div>
+
                         </div>
 
-                        <button type="submit" class="btn btn-primary" id="btn_Save">Save</button>
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-cancel="true">Cancel</button>
-                        <button type="button" class="btn btn-success d-none" id="btnDummyData">dummy data</button>
-                    </form>
-                </div>
+                        <button type="submit"
+                                class="btn btn-primary"
+                                id="btn_Save">
+                            Save
+                        </button>
 
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal"
+                                data-cancel="true">
+                            Cancel
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-success d-none"
+                                id="btnDummyData">
+                            Dummy Data
+                        </button>
+
+                    </form>
+
+                </div>
             </div>
         </div>
     </div>
-
     <script src="~/developerjs/Tooltip.js"></script>
     <script src="~/developerjs/newproject.js"></script>
     <script src="~/developerjs/CommanDatatable.js"></script>    

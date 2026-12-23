@@ -307,99 +307,199 @@ $("#hostedOn,  #certNo, #remarks, #appt").on("input", function () {
 });
 
 
-$("#btn_Save").on('click', function (e) {
-    e.preventDefault();
+$(document).ready(function () {
 
-    let formData = {
-        ProjName: $('#swName').val(),
-        mHostTypeId: $('#hostedOn').val(),
-        appt: $('#appt option:selected').text(),
-        Fmn: $('#sponsor').val(),
-        ContactNo: $('#telNo').val(),
-        Clearence: $('#clearanceDate').val(),
-        CertNo: $('#certNo').val(),
-        ValidUpto: $('#validUpto').val(),
-        Remarks: $('#remarks').val(),
-    };
-    let isValid = true;
-   
-    $("input[required], select[required], textarea[required]").each(function () {
-        
-        let value = $(this).val();
-        let maxLength = 200;
-        if ($(this).attr('id') === 'remarks') {
-            maxLength = 500;
-        }
+    const $form = $("#WhiteListForm");
+    const $saveButton = $("#btn_Save");
 
-        if (!value || value.trim() === "") {
-           
-            isValid = false;
+    // Required field validation
+    function validateField(element) {
 
-            $(this).addClass("is-invalid");
-            $(this).siblings(".invalid-feedback").text("This field is required.").show();
+        const $field = $(element);
+        const value = String($field.val() ?? "");
+        const fieldId = $field.attr("id");
+
+        const maxLength = fieldId === "remarks" ? 500 : 200;
+
+        let errorMessage = "";
+
+        if (value.trim() === "") {
+
+            errorMessage = fieldId === "appt"
+                ? "Please select an appointment."
+                : "This field is required.";
 
         } else if (value.length > maxLength) {
-            isValid = false;
 
-            $(this).addClass("is-invalid");
-            $(this).siblings(".invalid-feedback")
-                .text("Cannot exceed " + maxLength + " characters.")
-                .show();
-
-        } else {
-            $(this).removeClass("is-invalid");
-            $(this).siblings(".invalid-feedback").hide();
-        }
-    });
-    $("input[required], textarea[required]").on("input", function () {
-        let maxLength = 200;
-        if ($(this).attr('id') === 'remarks') {
-            maxLength = 500;
+            errorMessage = "Cannot exceed "
+                + maxLength + " characters.";
         }
 
-        let value = $(this).val();
+        const isInvalid = errorMessage !== "";
 
-        if (value && value.trim() !== "" && value.length <= maxLength) {
-            $(this).removeClass("is-invalid");
-            $(this).siblings(".invalid-feedback").hide();
+        // Apply validation to normal fields
+        $field.toggleClass("is-invalid", isInvalid);
+
+        $field.attr("aria-invalid", isInvalid ? "true" : "false");
+
+        // Apply validation to Select2 dropdown
+        if ($field.hasClass("select2-hidden-accessible")) {
+
+            $field
+                .next(".select2-container")
+                .find(".select2-selection")
+                .toggleClass("is-invalid", isInvalid);
         }
-    });
-    $("select[required]").on("change", function () {
-        let value = $(this).val();
-        if (value && value.trim() !== "") {
-            $(this).removeClass("is-invalid");
-            $(this).siblings(".invalid-feedback").hide();
+
+        // Show or hide validation message
+        $field
+            .siblings(".invalid-feedback")
+            .text(errorMessage)
+            .toggleClass("d-block", isInvalid);
+
+        return !isInvalid;
+    }
+
+
+    // Validate fields while typing or changing values
+    $form.on(
+        "input change",
+        "input[required], select[required], textarea[required]",
+        function () {
+
+            validateField(this);
+
         }
-    });
-    if (isValid) {
+    );
+
+
+    // Form submission
+    $form.on("submit", function (e) {
+
+        e.preventDefault();
+        debugger;
+        let isValid = true;
+
+        // Validate only WhiteListForm fields
+        $form.find(
+            "input[required], select[required], textarea[required]"
+        ).each(function () {
+
+            if (!validateField(this)) {
+
+                isValid = false;
+
+            }
+
+        });
+
+
+        if (!isValid) {
+
+            return;
+
+        }
+
+
+        // Prepare form data
+        const formData = {
+
+            ProjName: $("#swName").val().trim(),
+
+            mHostTypeId: $("#hostedOn").val(),
+
+            appt: $("#appt option:selected").text().trim(),
+
+            Fmn: $("#sponsor").val(),
+
+            ContactNo: $("#telNo").val().trim(),
+
+            Clearence: $("#clearanceDate").val(),
+
+            CertNo: $("#certNo").val().trim(),
+
+            ValidUpto: $("#validUpto").val(),
+
+            Remarks: $("#remarks").val().trim(),
+
+            __RequestVerificationToken: $form
+                .find('input[name="__RequestVerificationToken"]')
+                .val()
+
+        };
+
+
+        // Save whitelist details
         $.ajax({
-            url: '/Home/SaveWhiteList',
-            type: 'POST',
+
+            url: "/Home/SaveWhiteList",
+
+            type: "POST",
+
             data: formData,
+
+            beforeSend: function () {
+
+                $saveButton.prop("disabled", true);
+                $saveButton.text("Saving...");
+
+            },
+
             success: function (response) {
 
-                $('#WhiteListedProjectDetail .modal-content').css('filter', '');
-                $('#WhiteListModal').modal('hide');
+                $("#WhiteListedProjectDetail .modal-content")
+                    .css("filter", "");
 
-
+                $("#WhiteListModal").modal("hide");
 
                 Swal.fire({
-                    title: 'Success',
+
+                    title: "Success",
+
                     text: response.message,
-                    icon: 'success',
-                    confirmButtonText: 'OK'
-                }).then(() => {
+
+                    icon: "success",
+
+                    confirmButtonText: "OK"
+
+                }).then(function () {
+
                     location.reload();
+
                 });
 
             },
+
             error: function (xhr, status, error) {
-                Swal.fire('Error', xhr.responseJSON ? xhr.responseJSON.message : 'An error occurred', 'error');
+
+                console.error("Status Code:", xhr.status);
+                console.error("Status Text:", xhr.statusText);
+                console.error("Response:", xhr.responseText);
+                console.error("Error:", error);
+
+                const errorMessage =
+                    xhr.responseJSON?.message ||
+                    xhr.statusText ||
+                    "An error occurred while saving the details.";
+
+                Swal.fire({
+                    title: "Error " + xhr.status,
+                    text: errorMessage,
+                    icon: "error"
+                });
+            }, 
+
+            complete: function () {
+
+                $saveButton.prop("disabled", false);
+                $saveButton.text("Save");
+
             }
+
         });
-    } else {
-        console.log("This is not valid");
-    }
+
+    });
+
 });
 function cancelModal(button) {
     $('#WhiteListModal').modal('hide');

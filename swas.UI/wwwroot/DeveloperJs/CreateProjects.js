@@ -1443,9 +1443,11 @@ function updateButtonText() {
 
         $("#finalupload").val("Submit to HQ DGIS");
         $("#aaprovingautho").text("HQ DGIS");
+        $("#aaprovingauthoMobNo").text("(Tele No: 32879)");
     } else {
         $("#finalupload").val("Submit to DDGIT");
         $("#aaprovingautho").text("DDGIT");
+        $("#aaprovingauthoMobNo").text("(Tele No: 39864)");
     }
 }
 

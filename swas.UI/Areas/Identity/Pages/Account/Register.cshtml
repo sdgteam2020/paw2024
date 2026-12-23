@@ -37,7 +37,8 @@
                 </div>
 
                 <form id="registerForm" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div asp-validation-summary="All"
+                         class="text-danger"></div>
 
                     <div class="row">
                         <div class="col-md-12">
@@ -82,7 +83,7 @@
                                         <label asp-for="Input.Rank" class="label control-label reg-label-m5">Rank</label>
                                     </td>
                                     <td colspan="2">
-                                        <select asp-for="Input.Rank" class="form-control dropdownsearch">
+                                        <select asp-for="Input.Rank" class="form-control dropdownsearch" required>
                                             <option value="">--- Select ---</option>
                                             @if (Rank != null && Rank.Any())
                                             {
@@ -148,7 +149,7 @@
                                         <label asp-for="Input.unitId" class="label control-label">Select Unit</label>
                                     </td>
                                     <td>
-                                        <select asp-for="Input.unitId" class="form-control dropdownsearch">
+                                        <select asp-for="Input.unitId" class="form-control dropdownsearch" required>
                                             <option value="">Select Unit</option>
                                             @if (units != null && units.Any())
                                             {
@@ -186,42 +187,76 @@
 
                                 <tr>
                                     <td>
-                                        <label for="myInput" class="label control-label reg-label-m5">
+                                        <label for="myInput"
+                                               class="label control-label reg-label-m5">
                                             Password
                                         </label>
                                     </td>
+
                                     <td colspan="2">
+
                                         <div class="input-group" id="show_hide_password">
+
                                             <input asp-for="Input.Password"
                                                    type="password"
+                                                   id="myInput"
                                                    maxlength="15"
                                                    class="ms form-control inputs"
                                                    autocomplete="new-password"
+                                                   required
                                                    aria-required="true"
-                                                   id="myInput"
+                                                   data-minlength="@Model.RegistrationPasswordOptions.RequiredLength"
+                                                   data-require-uppercase="@Model.RegistrationPasswordOptions.RequireUppercase.ToString().ToLowerInvariant()"
+                                                   data-require-lowercase="@Model.RegistrationPasswordOptions.RequireLowercase.ToString().ToLowerInvariant()"
+                                                   data-require-digit="@Model.RegistrationPasswordOptions.RequireDigit.ToString().ToLowerInvariant()"
+                                                   data-require-special="@Model.RegistrationPasswordOptions.RequireNonAlphanumeric.ToString().ToLowerInvariant()"
+                                                   data-unique-chars="@Model.RegistrationPasswordOptions.RequiredUniqueChars"
                                                    placeholder="Password" />
+
                                         </div>
-                                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+
+                                        <span id="passwordClientError"
+                                              class="text-danger d-block"
+                                              aria-live="polite"></span>
+
+                                        <span asp-validation-for="Input.Password"
+                                              class="text-danger"></span>
+
                                     </td>
                                 </tr>
 
                                 <tr>
                                     <td>
-                                        <label asp-for="Input.ConfirmPassword" class="label control-label reg-label-m5">
+                                        <label for="myCnfInput"
+                                               class="label control-label reg-label-m5">
                                             Confirm Password
                                         </label>
                                     </td>
+
                                     <td colspan="2">
-                                        <div class="input-group" id="show_hide_conf_password">
+
+                                        <div class="input-group"
+                                             id="show_hide_conf_password">
+
                                             <input asp-for="Input.ConfirmPassword"
                                                    type="password"
+                                                   id="myCnfInput"
                                                    maxlength="15"
                                                    class="ms form-control inputs"
                                                    autocomplete="new-password"
+                                                   required
                                                    aria-required="true"
                                                    placeholder="Confirm Password" />
+
                                         </div>
-                                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+
+                                        <span id="confirmPasswordClientError"
+                                              class="text-danger d-block"
+                                              aria-live="polite"></span>
+
+                                        <span asp-validation-for="Input.ConfirmPassword"
+                                              class="text-danger"></span>
+
                                     </td>
                                 </tr>
 
@@ -280,4 +315,4 @@
     </div>
 </div>
 
-<script src="~/developerjs/register.js"></script>
+<script src="~/developerjs/register.js" asp-append-version="true"></script>

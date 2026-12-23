@@ -898,10 +898,10 @@ s.IsDashboard,
                 var safeFileName = Path.GetFileName(id);
 
                 // Optional strong validation
-                if (!Regex.IsMatch(safeFileName, @"^[a-zA-Z0-9_\-.]+$"))
-                {
-                    return BadRequest("Invalid file name.");
-                }
+                //if (!Regex.IsMatch(safeFileName, @"^[a-zA-Z0-9_\-.]+$"))
+                //{
+                //    return BadRequest("Invalid file name.");
+                //}
 
                 var ip = _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString();
 

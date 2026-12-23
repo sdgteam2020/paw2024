@@ -72,7 +72,8 @@ namespace swas.Areas.Identity.Pages.Account
             _appointmentservice = appointmentservice;
 
         }
-
+        public Microsoft.AspNetCore.Identity.PasswordOptions
+    RegistrationPasswordOptions => _userManager.Options.Password;
         [BindProperty]
 
         public InputModel Input { get; set; }
@@ -97,23 +98,19 @@ namespace swas.Areas.Identity.Pages.Account
             public string UserName { get; set; }
 
             [Required(ErrorMessage = "Password is required.")]
-            [StringLength(100,
-       ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.",
-       MinimumLength = 6)]
-            [RegularExpression(@"^[a-zA-Z0-9_@]+$",
-       ErrorMessage = "Only letters, numbers, underscore (_) and @ are allowed.")]
+            [StringLength(15, ErrorMessage = "Password cannot exceed 15 characters.")]
+            [RegularExpression(
+       @"^[A-Za-z0-9_@]+$",
+       ErrorMessage = "Only alphabets, numbers, _ and @ are allowed.")]
             [DataType(DataType.Password)]
-            [Display(Name = "Password")]
             public string Password { get; set; }
 
 
-            [Required(ErrorMessage = "Confirm password is required.")]
-            [RegularExpression(@"^[a-zA-Z0-9_@]+$",
-                ErrorMessage = "Only letters, numbers, underscore (_) and @ are allowed.")]
+            [Required(ErrorMessage = "Confirm Password is required.")]
             [DataType(DataType.Password)]
-            [Display(Name = "Confirm password")]
+            [Display(Name = "Confirm Password")]
             [Compare(nameof(Password),
-                ErrorMessage = "The password and confirmation password do not match.")]
+                ErrorMessage = "Password and Confirm Password do not match.")]
             public string ConfirmPassword { get; set; }
 
             [Required(ErrorMessage = "RoleName is required.")]
@@ -170,7 +167,10 @@ namespace swas.Areas.Identity.Pages.Account
                 ReturnUrl = returnUrl;
                 ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
-                
+                if (!ModelState.IsValid)
+                {
+                    return Page();
+                }
                 var addlroles = from Users in _userManager.Users
                                 select new
                                 {
@@ -300,133 +300,312 @@ namespace swas.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
+            // ==================================================
+            // 1. Load All Dropdown Data
+            // ==================================================
 
-            // ✅ Model validation
-          
             TempData["Tabshift"] = 0;
-            ViewData["unitdtl"] = _context.tbl_mUnitBranch.ToList();
-            ViewData["Command"] = _context.mCommand.ToList();
-            ViewData["Corps"] = _context.mCorps.ToList();
+
+            ViewData["unitdtl"] =
+                await _context.tbl_mUnitBranch.ToListAsync();
+
+            ViewData["Command"] =
+                await _context.mCommand.ToListAsync();
+
+            ViewData["Corps"] =
+                await _context.mCorps.ToListAsync();
+
             await LoadAppointments();
-            ViewData["roles"] = _roleManager.Roles
+
+            ViewData["roles"] = await _roleManager.Roles
                 .Where(a => a.Name == "Unit" || a.Name == "Dte")
-                .Select(a => a)
-                .ToList();
+                .ToListAsync();
 
-           
             returnUrl ??= Url.Content("~/Identity/Account/Register");
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
-            
-            var userName = Environment.GetEnvironmentVariable("CommonUserNamePass__userName")??"";
-          
-            //var pass = Environment.GetEnvironmentVariable("CommonUserNamePass__Pass") ?? "";
-            var pass = Input.Password;
-            if (Input.RoleName == null)
+            ExternalLogins = (await _signInManager
+                .GetExternalAuthenticationSchemesAsync()).ToList();
+
+
+            // ==================================================
+            // 2. Check Input Model
+            // ==================================================
+
+            if (Input == null)
             {
-                Input.RoleName = userName;
-                //Input.Password = pass;
-                Input.Password = Input.Password;
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Invalid registration request.");
+
+                return Page();
             }
-            else
+
+
+            // ==================================================
+            // 3. Validate Mandatory Fields
+            // ==================================================
+
+            if (string.IsNullOrWhiteSpace(Input.UserName))
             {
-                //Input.Password = pass;
-                Input.Password = Input.Password;
+                ModelState.AddModelError(
+                    "Input.UserName",
+                    "Registration ID is required.");
             }
 
-            var role = await _roleManager.FindByIdAsync(Input.RoleName);
-
-            if (Input.RoleName != null && Input.Password != null && Input.unitId > 0 && Input.UserName != null && Input.Rank != null && Input.OfficerName != null && Input.Tele_Army != null)
+            if (string.IsNullOrWhiteSpace(Input.Rank))
             {
-                var adminUserName = User.Identity.Name; // You might need to adjust this based on how you get the admin's UserName
-
-                var rankId = _context.mRank.FirstOrDefault(x => x.RankName == Input.Rank).Id;
-                bool flg = true;
-                ApplicationUser inputModel = new ApplicationUser();
-
-                inputModel = new ApplicationUser();
-
-                var list = (from a in _userManager.Users
-                            where a.unitid == Input.unitId
-                            select new ApplicationUser()
-                            {
-                                UserName = a.UserName,
-                            }).ToList();
-
-                if (list.Count > 0)
-                {
-                    inputModel = await _userManager.Users
-                        .Where(a => a.unitid == Input.unitId)
-                        .Select(a => a)
-                        .FirstOrDefaultAsync();
-
-                    if (inputModel != null)
-                    {
-                        flg = true;
-                    }
-                    else
-                    {
-                        flg = false;
-                    }
-                }
-                else
-                {
-                    flg = true;
-                }
-
-                if (flg == true)
-                {
-                    var user = CreateUser();
-
-                    user.EmailConfirmed = true;
-                    user.RoleName = Input.RoleName;
-                    user.domain_iam = Input.UserName;
-                    user.appointment = Input.appointment;
-                    user.unitid = Input.unitId;
-                    user.UserName = Input.UserName;
-                    user.Rank = rankId;
-                    user.Offr_Name = Input.OfficerName;
-                    user.Tele_Army = Input.Tele_Army;
-                    user.CreatedDate = DateTime.Now;
-                    user.Flag = true;
-                    await _userStore.SetUserNameAsync(user, Input.UserName, CancellationToken.None);
-                    await _emailStore.SetEmailAsync(user, Input.UserName, CancellationToken.None);
-
-                    string pwd = pass;
-                    var result = await _userManager.CreateAsync(user, pwd);
-
-                    if (result.Succeeded)
-                    {
-                        _logger.LogInformation("User created a new account with password.");
-
-                        await _userManager.AddToRoleAsync(user, "Unit");
-
-                        var userId = await _userManager.GetUserIdAsync(user);
-
-                        TempData["SuccessMessage"] = "User successfully Registered!";
-
-                        return LocalRedirect("~/Identity/Account/Register");
-                    }
-                    else
-                    {
-                        TempData["FailureMessage"] = "Registration Failed!";
-                        return LocalRedirect("~/Identity/Account/Register");
-                    }
-                }
-                else
-                {
-                    TempData["FailureMessage"] = "Existing Regn ID Incorrect!";
-                    return LocalRedirect("~/Identity/Account/Register");
-                }
+                ModelState.AddModelError(
+                    "Input.Rank",
+                    "Please select Rank.");
             }
-            else
+
+            if (string.IsNullOrWhiteSpace(Input.OfficerName))
             {
-                TempData["FailureMessage"] = "One of the important input missing!";
-                return LocalRedirect("~/Identity/Account/Register");
+                ModelState.AddModelError(
+                    "Input.OfficerName",
+                    "Officer Name is required.");
             }
-            
+
+            if (string.IsNullOrWhiteSpace(Input.Tele_Army))
+            {
+                ModelState.AddModelError(
+                    "Input.Tele_Army",
+                    "Telephone Number is required.");
+            }
+
+            if (Input.unitId <= 0)
+            {
+                ModelState.AddModelError(
+                    "Input.unitId",
+                    "Please select Unit.");
+            }
+
+
+            // ==================================================
+            // 4. Password Validation
+            // ==================================================
+
+            if (string.IsNullOrWhiteSpace(Input.Password))
+            {
+                ModelState.AddModelError(
+                    "Input.Password",
+                    "Password is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(Input.ConfirmPassword))
+            {
+                ModelState.AddModelError(
+                    "Input.ConfirmPassword",
+                    "Confirm Password is required.");
+            }
+
+            if (!string.IsNullOrEmpty(Input.Password) &&
+                !string.IsNullOrEmpty(Input.ConfirmPassword) &&
+                !string.Equals(
+                    Input.Password,
+                    Input.ConfirmPassword,
+                    StringComparison.Ordinal))
+            {
+                ModelState.AddModelError(
+                    "Input.ConfirmPassword",
+                    "Password and Confirm Password do not match.");
+            }
+
+
+            // ==================================================
+            // 5. Role Validation
+            // ==================================================
+
+            if (string.IsNullOrWhiteSpace(Input.RoleName))
+            {
+                Input.RoleName = Environment.GetEnvironmentVariable(
+                    "CommonUserNamePass__userName");
+            }
+
+            if (string.IsNullOrWhiteSpace(Input.RoleName))
+            {
+                ModelState.AddModelError(
+                    "Input.RoleName",
+                    "Please select Role.");
+            }
+
+
+            // ==================================================
+            // 6. Check Complete Model Validation
+            // ==================================================
+
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
+
+
+            // ==================================================
+            // 7. Validate Selected Role
+            // ==================================================
+
+            var role = await _roleManager.FindByIdAsync(
+                Input.RoleName
+            );
+
+            if (role == null ||
+                (role.Name != "Unit" && role.Name != "Dte"))
+            {
+                ModelState.AddModelError(
+                    "Input.RoleName",
+                    "Please select a valid Role.");
+
+                return Page();
+            }
+
+
+            // ==================================================
+            // 8. Validate Selected Rank
+            // ==================================================
+
+            var rank = await _context.mRank
+                .FirstOrDefaultAsync(
+                    x => x.RankName == Input.Rank
+                );
+
+            if (rank == null)
+            {
+                ModelState.AddModelError(
+                    "Input.Rank",
+                    "Please select a valid Rank.");
+
+                return Page();
+            }
+
+            var rankId = rank.Id;
+
+
+            // ==================================================
+            // 9. Existing Unit Registration Validation
+            // ==================================================
+
+            bool flg = true;
+
+            bool unitUserExists = await _userManager.Users
+                .AnyAsync(a => a.unitid == Input.unitId);
+
+            if (unitUserExists)
+            {
+                var inputModel = await _userManager.Users
+                    .FirstOrDefaultAsync(
+                        a => a.unitid == Input.unitId
+                    );
+
+                flg = inputModel != null;
+            }
+
+            if (!flg)
+            {
+                ModelState.AddModelError(
+                    "Input.UserName",
+                    "Existing Regn ID Incorrect!");
+
+                return Page();
+            }
+
+
+            // ==================================================
+            // 10. Create Application User
+            // ==================================================
+
+            var user = CreateUser();
+
+            user.EmailConfirmed = true;
+            user.RoleName = Input.RoleName;
+            user.domain_iam = Input.UserName;
+            user.appointment = Input.appointment;
+            user.unitid = Input.unitId;
+            user.UserName = Input.UserName;
+            user.Rank = rankId;
+            user.Offr_Name = Input.OfficerName;
+            user.Tele_Army = Input.Tele_Army;
+            user.CreatedDate = DateTime.Now;
+            user.Flag = true;
+
+            await _userStore.SetUserNameAsync(
+                user,
+                Input.UserName,
+                CancellationToken.None
+            );
+
+            await _emailStore.SetEmailAsync(
+                user,
+                Input.UserName,
+                CancellationToken.None
+            );
+
+
+            // ==================================================
+            // 11. Register User
+            // ==================================================
+
+            var result = await _userManager.CreateAsync(
+                user,
+                Input.Password
+            );
+
+
+            // ==================================================
+            // 12. Registration Failed
+            // ==================================================
+
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        error.Description
+                    );
+                }
+
+                return Page();
+            }
+
+
+            // ==================================================
+            // 13. Assign User Role
+            // ==================================================
+
+            var roleResult = await _userManager.AddToRoleAsync(
+                user,
+                "Unit"
+            );
+
+            if (!roleResult.Succeeded)
+            {
+                _logger.LogWarning(
+                    "User account created but role assignment failed."
+                );
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Account was created, but role assignment failed. " +
+                    "Please contact the administrator before retrying."
+                );
+
+                return Page();
+            }
+
+
+            // ==================================================
+            // 14. Registration Successful
+            // ==================================================
+
+            _logger.LogInformation(
+                "User successfully registered."
+            );
+
+            TempData["SuccessMessage"] =
+                "User successfully Registered!";
+
+            return LocalRedirect("~/Identity/Account/Register");
         }
-
         private async Task LoadAppointments()
         {
             AppointmentList = await _context.MAppointments
