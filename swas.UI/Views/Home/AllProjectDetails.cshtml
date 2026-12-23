@@ -32,32 +32,22 @@
      class="d-none">
 </div>
 <head>
-    <link href="~/css/newpage.css" rel="stylesheet" />
-    <link  href="~/css/AllprojectDetails.css" rel="stylesheet"/>
-    <link href="~/css/NewProject.css" rel="stylesheet" />
-    <link href="~/assets/css/tooltip.css" rel="stylesheet" />
+    <link href="~/css/newpage.css" rel="stylesheet" asp-append-version="true" />
+    <link  href="~/css/AllprojectDetails.css" rel="stylesheet" asp-append-version="true"/>
+    <link href="~/css/NewProject.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/assets/css/tooltip.css" rel="stylesheet" asp-append-version="true" />
 
 
-    <link href="~/assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/assets/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true">
 
 
-    <link href="~/assets/css/font-awesome/fonts/font-awesome.min.css" rel="stylesheet" />
-    <script language="JavaScript" type="text/javascript" src="~/assets/js/jquery.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/js/main.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/jquery.dataTables.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/dataTables.bootstrap4.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/dataTables.buttons.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/buttons.bootstrap4.min.js"></script>
-@*     <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/jszip.min.js"></script> *@
-@*     <script language="JavaScript" type="text/javascript" src="~/js/pdfmake.min.js"></script> *@
-@*     <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/vfs_fonts.js"></script> *@
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/buttons.html5.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/buttons.print.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/buttons.colVis.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/dataTables.responsive.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/responsive.bootstrap4.min.js"></script>
-    <script language="JavaScript" type="text/javascript" src="~/js/sweetalert2.min.js"></script>
-    <script src="~/DeveloperJs/ddlSanal.js"></script>
+    <link href="~/assets/css/font-awesome/fonts/font-awesome.min.css" rel="stylesheet" asp-append-version="true" />
+    <script language="JavaScript" type="text/javascript" src="~/assets/js/jquery.min.js" asp-append-version="true"></script>
+    <script language="JavaScript" type="text/javascript" src="~/assets/js/main.js" asp-append-version="true"></script>
+    <partial name="~/Views/Shared/_DataTableJS.cshtml" />
+    <partial name="~/Views/Shared/_DataTableJS.cshtml" />
+    <script language="JavaScript" type="text/javascript" src="~/js/sweetalert2.min.js" asp-append-version="true"></script>
+    <script src="~/DeveloperJs/ddlSanal.js" asp-append-version="true"></script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 
@@ -354,11 +344,11 @@
         return truncatedText;
     }
 }
-<script src="~/developerjs/home_allprojectdetails.js"></script>
-<script src="~/developerjs/Tooltip.js"></script>
-<script src="~/developerjs/newproject.js"></script>
+<script src="~/developerjs/home_allprojectdetails.js" asp-append-version="true"></script>
+<script src="~/developerjs/Tooltip.js" asp-append-version="true"></script>
+<script src="~/developerjs/newproject.js" asp-append-version="true"></script>
 
-<script src="~/developerjs/NewProjectDataTable.js"></script>
+<script src="~/developerjs/NewProjectDataTable.js" asp-append-version="true"></script>
 
 @*<script src="~/developerjs/commanfordatatable.js"></script>
 *@

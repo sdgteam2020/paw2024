@@ -33,83 +33,52 @@
 
 
 
-<link href="~/font-awesome/css/all.min.css" rel="stylesheet" />
+<link href="~/font-awesome/css/all.min.css" rel="stylesheet" asp-append-version="true" />
 
 
 
 
 
 <!-- CSS Files -->
-<link href="~/css/select2.min.css" rel="stylesheet" />
+<link href="~/css/select2.min.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/animated.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/layout.css" rel="stylesheet" asp-append-version="true" />
 
-<link href="~/css/layout.css" rel="stylesheet" />
+<link href="~/assets/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true">
+<link href="~/assets/css/bootstrap-extended.css" rel="stylesheet" asp-append-version="true">
+<partial name="~/Views/Shared/_DataTableCSS.cshtml" />
 
+<link href="~/assets/css/style.css" rel="stylesheet" asp-append-version="true">
+<link href="~/css/main.css" rel="stylesheet" asp-append-version="true" />
 
+<link href="~/jquery/autocomplete.css" rel="stylesheet" asp-append-version="true" />
 
-<!--data Table-->
-<link rel="stylesheet" href="~/assets/dataTable/css/bootstrap.css">
-<link href="~/assets/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="~/assets/dataTable/css/dataTables.bootstrap4.min.css">
-
-
-<link rel="stylesheet" href="~/assets/dataTable/css/buttons.bootstrap4.min.css">
-<link href="~/css/animated.css" rel="stylesheet" />
-
-<link href="~/assets/dataTable/css/searchbuilder.datatables.min.css" rel="stylesheet" />
-
-
-
-<link href="~/assets/dataTable/css/datatables.datetime.min.css" rel="stylesheet" />
-
-
-<link href="~/assets/css/bootstrap-extended.css" rel="stylesheet">
-<link href="~/assets/css/style.css" rel="stylesheet">
-<link href="~/css/main.css" rel="stylesheet" />
-
-<link href="~/jquery/autocomplete.css" rel="stylesheet" />
-
-<script src="~/assets/js/jquery.min.js"></script>
-<script src="~/jquery/autocomplete.js"></script>
-<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
-<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/assets/js/jquery.min.js" asp-append-version="true"></script>
+<script src="~/jquery/autocomplete.js" asp-append-version="true"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js" asp-append-version="true"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js" asp-append-version="true"></script>
 
 
 <!-- Bootstrap Icons (Add this in your layout if not already included) -->
 
 
-<script language="JavaScript" type="text/javascript" src="~/assets/js/bootstrap.bundle.min.js"></script>
+<script language="JavaScript" type="text/javascript" src="~/assets/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
 
 
 <!-- Main JS-->
 
-<!-- dataTable-->
-<script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/jquery.dataTables.min.js"></script>
-<script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/dataTables.bootstrap4.min.js"></script>
-<script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/dataTables.buttons.min.js"></script>
+<partial name="~/Views/Shared/_DataTableJS.cshtml" />
 
-@* <script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/jszip.min.js"></script> *@
-
-<script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/buttons.html5.min.js"></script>
-<script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/buttons.print.min.js"></script>
-<script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/buttons.colVis.min.js"></script>
-<script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/dataTables.responsive.min.js"></script>
-<script language="JavaScript" type="text/javascript" src="~/assets/dataTable/js/responsive.bootstrap4.min.js"></script>
-<script src="~/assets/dataTable/js/buttons.bootstrap4.min.js"></script>
-
-<script src="~/assets/dataTable/js/datatables.datetime.min.js"></script>
-<script src="~/assets/dataTable/js/datatables.searchbuilder.min.js"></script>
-<script src="~/assets/dataTable/js/fnmultifilter.js"></script>
-
-<link href="~/css/sweetalert2.min.css" rel="stylesheet">
-<script src="~/assets/datatable/js/select2.min.js"></script>
+<link href="~/css/sweetalert2.min.css" rel="stylesheet" asp-append-version="true" />
+<script src="~/assets/datatable/js/select2.min.js" asp-append-version="true"></script>
 
 
-<script language="JavaScript" type="text/javascript" src="~/js/sweetalert2.min.js"></script>
+<script language="JavaScript" type="text/javascript" src="~/js/sweetalert2.min.js" asp-append-version="true"></script>
 
-<script src="~/DeveloperJs/ddlSanal.js"></script>
+<script src="~/DeveloperJs/ddlSanal.js" asp-append-version="true"></script>
 
-<script src="~/developerjs/notification.js"></script>
-<script src="~/DeveloperJs/Comman.js?v1"></script>
+<script src="~/developerjs/notification.js" asp-append-version="true"></script>
+<script src="~/DeveloperJs/Comman.js?v1" asp-append-version="true"></script>
 
 
 <body class="sidebar-collapsed sidebar-hover">
@@ -750,24 +719,23 @@
 
 
     <!-- Central JS for handling alerts -->
-	<script src="~/developerjs/centralerrororsuccess.js"></script>
+	<script src="~/developerjs/centralerrororsuccess.js" asp-append-version="true"></script>
 
 
     @RenderSection("Scripts", required: false)
-    <script src="~/developerjs/whitelistedpartialview.js"></script>
-    <script src="~/DeveloperJs/ProjectstkholderComments.js"></script>
-    <script src="~/assets/js/main.js"></script> 
-    <script src="~/DeveloperJs/layout.js"></script>
-    <script src="~/developerjs/ProjectstckholdercommentforProjHistory.js"></script>
-	<script src="~/developerjs/promo.js"></script>
-    <script src="~/lib/cryptojs/core.js"></script>
-    <script src="~/lib/cryptojs/enc-base64.js"></script>
-    <script src="~/lib/cryptojs/md5.js"></script>
-    <script src="~/lib/cryptojs/evpkdf.js"></script>
-    <script src="~/lib/cryptojs/cipher-core.js"></script>
-    <script src="~/lib/cryptojs/aes.js"></script>
-    <script src="~/DeveloperJs/EncryptedForm.js"
-            asp-append-version="true">
+    <script src="~/developerjs/whitelistedpartialview.js" asp-append-version="true"></script>
+    <script src="~/DeveloperJs/ProjectstkholderComments.js" asp-append-version="true"></script>
+    <script src="~/assets/js/main.js" asp-append-version="true"></script> 
+    <script src="~/DeveloperJs/layout.js" asp-append-version="true"></script>
+    <script src="~/developerjs/ProjectstckholdercommentforProjHistory.js" asp-append-version="true"></script>
+	<script src="~/developerjs/promo.js" asp-append-version="true"></script>
+    <script src="~/lib/cryptojs/core.js" asp-append-version="true"></script>
+    <script src="~/lib/cryptojs/enc-base64.js" asp-append-version="true"></script>
+    <script src="~/lib/cryptojs/md5.js" asp-append-version="true"></script>
+    <script src="~/lib/cryptojs/evpkdf.js" asp-append-version="true"></script>
+    <script src="~/lib/cryptojs/cipher-core.js" asp-append-version="true"></script>
+    <script src="~/lib/cryptojs/aes.js" asp-append-version="true"></script>
+    <script src="~/DeveloperJs/EncryptedForm.js" asp-append-version="true">
     </script>
 </body>
 </html>

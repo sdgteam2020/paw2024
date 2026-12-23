@@ -1442,10 +1442,13 @@ function getProjGetsummay(spnstatusId, IsDuplicate) {
 
                 } else {
                     let count = 1;
-                    $('#dashboardDeatils').dataTable().fnClearTable();
-                    $('#dashboardDeatils').dataTable().fnDestroy();
-                    $('#dashboardDeatilsforClosed').dataTable().fnClearTable();
-                    $('#dashboardDeatilsforClosed').dataTable().fnDestroy();
+
+                    if ($.fn.dataTable.isDataTable('#dashboardDeatils')) {
+                        $('#dashboardDeatils').DataTable().clear().destroy();
+                    }
+                    if ($.fn.dataTable.isDataTable('#dashboardDeatilsforClosed')) {
+                        $('#dashboardDeatilsforClosed').DataTable().clear().destroy();
+                    }
 
                     let unitId = $('#spndashboardUnitId').text().trim();
                     for (let i = 0; i < response.length; i++) {

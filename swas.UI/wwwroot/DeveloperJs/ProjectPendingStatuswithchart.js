@@ -24,8 +24,9 @@
                     let count = 1;
                     let countc = 1;
 
-                    $('#tblprojhold').dataTable().fnClearTable();
-                    $('#tblprojhold').dataTable().fnDestroy();
+                    if ($.fn.dataTable.isDataTable('#tblprojhold')) {
+                        $('#tblprojhold').DataTable().clear().destroy();
+                    }
 
                     const labels = [];
                     const totals = [];
