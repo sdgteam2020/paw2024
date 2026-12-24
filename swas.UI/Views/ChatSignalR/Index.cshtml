@@ -1,7 +1,7 @@
 ﻿@{
     ViewData["Title"] = "Chat";
 }
-<link href="~/css/chat.css" rel="stylesheet" />
+<link href="~/css/chat.css" rel="stylesheet" asp-append-version="true" />
 <div class="container-fluid h-200">
     <div class="newprojectheading text-center">
         Inter-User-Msg
@@ -80,7 +80,7 @@
 </div>
 
 
-<script src="~/developerjs/signalRchat.js"></script>
+<script src="~/developerjs/signalRchat.js" asp-append-version="true"></script>
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");

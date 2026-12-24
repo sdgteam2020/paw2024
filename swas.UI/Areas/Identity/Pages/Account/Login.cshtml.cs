@@ -15,6 +15,7 @@ using swas.DAL;
 using swas.DAL.Models;
 using swas.UI.Controllers;
 using static swas.UI.Controllers.AccountController;
+using Microsoft.EntityFrameworkCore;
 
 namespace swas.Areas.Identity.Pages.Account
 {
@@ -44,6 +45,7 @@ namespace swas.Areas.Identity.Pages.Account
             _loginCryptoKeyService = loginCryptoKeyService;
 
         }
+
         [BindProperty]
         public InputModel Input { get; set; }
         public IList<AuthenticationScheme> ExternalLogins { get; set; }
@@ -61,7 +63,7 @@ namespace swas.Areas.Identity.Pages.Account
 
             [Required]
             [DataType(DataType.Password)]
-            [StringLength(1000, MinimumLength = 6, ErrorMessage = "Password must be between 6 and 1000 characters.")]
+            [StringLength(1000, MinimumLength = 7, ErrorMessage = "Password must be between 7 and 1000 characters.")]
             public string Password { get; set; }
 
             [Display(Name = "Remember me?")]
@@ -103,7 +105,7 @@ namespace swas.Areas.Identity.Pages.Account
 
                 if (!ModelState.IsValid)
                 {
-                    return Page();
+                    return PageWithFreshKey();
                 }
 
                 // Get login crypto key
@@ -161,149 +163,127 @@ namespace swas.Areas.Identity.Pages.Account
                     return Page();
                 }
 
-                // Authenticate using ASP.NET Core Identity
-                _logger.LogWarning("STEP 1: Before PasswordSignInAsync");
+                var userdet = await _userManager.FindByNameAsync(Input.UserName);
 
-                var result = await _signInManager.PasswordSignInAsync(
-                    Input.UserName,
-                    Input.Password,
-                    Input.RememberMe,
-                    lockoutOnFailure: true
-                );
-
-                _logger.LogWarning(
-                    "STEP 2: SignIn completed. Succeeded={Succeeded}",
-                    result.Succeeded
-                );
-
-                if (result.Succeeded)
+                if (userdet != null)
                 {
-                    _logger.LogWarning("STEP 3: Authentication successful");
-                    ApplicationUser userdet =
-                        await _userManager.FindByNameAsync(Input.UserName);
+                    await _signInManager.SignOutAsync(); // Sign out any existing user
+                    await _userManager.UpdateSecurityStampAsync(userdet); // Update security stamp to invalidate old tokens
 
-                    if (userdet == null)
+                    // Authenticate using ASP.NET Core Identity
+                    _logger.LogWarning("STEP 1: Before PasswordSignInAsync");
+
+                    var result = await _signInManager.PasswordSignInAsync(
+                        userdet.UserName,
+                        Input.Password,
+                        false,
+                        lockoutOnFailure: true
+                    );
+
+                    if (result.Succeeded)
                     {
-                        ModelState.AddModelError(
-                            "",
-                            "User details could not be loaded."
+                        _logger.LogWarning("STEP 3: Authentication successful");
+                        var unitdetl = await _unitRepository.GetUnitDtl(userdet.unitid);
+
+                        if (unitdetl == null)
+                        {
+                            ModelState.AddModelError(
+                                "",
+                                "Unit details could not be loaded."
+                            );
+
+                            Input.Password = string.Empty;
+                            return Page();
+                        }
+
+                        int cla = await _unitRepository.GetIdCalendar();
+
+                        Login Db = new Login();
+
+                        CommonHelper commonHelper = new CommonHelper(_context);
+                        var userRank = commonHelper.UserRankDetail(userdet);
+
+                        Db.UserName = userdet.UserName;
+                        Db.Comdid = unitdetl.unitid;
+                        Db.Corpsid = unitdetl.CorpsId;
+                        Db.Iamuserid = userdet.UserName;
+                        Db.Unit = unitdetl.UnitName;
+                        Db.unitid = userdet.unitid;
+                        Db.Appontment = userdet.appointment;
+                        Db.UserIntId = userdet.unitid;
+                        Db.Rank_id = Convert.ToInt32(userdet.Rank);
+                        Db.Rank = userRank;
+                        Db.IcNo = userdet.Icno;
+                        Db.Offr_Name = userdet.Offr_Name;
+                        Db.IpAddress = watermarkText;
+                        Db.CryptoKey = cryptoKey;
+                        Db.cla = cla;
+
+                        var roles = await _userManager.GetRolesAsync(userdet);
+                        Db.Role = roles.Any() ? roles[0] : "Unit";
+
+                        if (Db.ActualUserName == null)
+                        {
+                            Db.ActualUserName = Input.UserName;
+                        }
+
+                        // Save login log
+                        tbl_LoginLog logs = new tbl_LoginLog
+                        {
+                            UserId = userdet.UserIntId,
+                            IP = ipAddress,
+                            IsActive = true,
+                            Updatedby = userdet.unitid,
+                            UpdatedOn = DateTime.UtcNow,
+                            logindate = DateTime.UtcNow,
+                            userName = userdet.UserName,
+                            unitid = userdet.unitid
+                        };
+
+                        await _userRepository.Add(logs);
+
+                        // Initialize user session
+                        SessionHelper.SetObjectAsJson(
+                            HttpContext.Session,
+                            "User",
+                            Db
                         );
 
-                        Input.Password = string.Empty;
-                        return Page();
-                    }
-
-                    var unitdetl = await _unitRepository
-                        .GetUnitDtl(userdet.unitid);
-
-                    if (unitdetl == null)
-                    {
-                        ModelState.AddModelError(
-                            "",
-                            "Unit details could not be loaded."
+                        HttpContext.Session.SetString(
+                            "SessionLastActivity",
+                            DateTime.UtcNow.ToString("O")
                         );
 
-                        Input.Password = string.Empty;
-                        return Page();
+                        HttpContext.Session.SetString(
+                            "UserName",
+                            Input.UserName
+                        );
+
+                        // Redirect after successful login
+                        return RedirectToAction("Promo", "Home");
                     }
-
-                    int cla = await _unitRepository.GetIdCalendar();
-
-                    Login Db = new Login();
-
-                    CommonHelper commonHelper = new CommonHelper(_context);
-                    var userRank = commonHelper.UserRankDetail(userdet);
-
-                    Db.UserName = userdet.UserName;
-                    Db.Comdid = unitdetl.unitid;
-                    Db.Corpsid = unitdetl.CorpsId;
-                    Db.Iamuserid = userdet.UserName;
-                    Db.Unit = unitdetl.UnitName;
-                    Db.unitid = userdet.unitid;
-                    Db.Appontment = userdet.appointment;
-                    Db.UserIntId = userdet.unitid;
-                    Db.Rank_id = Convert.ToInt32(userdet.Rank);
-                    Db.Rank = userRank;
-                    Db.IcNo = userdet.Icno;
-                    Db.Offr_Name = userdet.Offr_Name;
-                    Db.IpAddress = watermarkText;
-                    Db.CryptoKey = cryptoKey;
-                    Db.cla = cla;
-
-                    var roles = await _userManager.GetRolesAsync(userdet);
-                    Db.Role = roles.Any() ? roles[0] : "Unit";
-
-                    if (Db.ActualUserName == null)
+                    else if (result.IsLockedOut)
                     {
-                        Db.ActualUserName = Input.UserName;
+                        TempData["FailureMessage"] = "Account Locked Out Please Try after 10 minutes.";
+                        return PageWithFreshKey();
                     }
-
-                    // Save login log
-                    tbl_LoginLog logs = new tbl_LoginLog
+                    else if (result.IsNotAllowed)
                     {
-                        UserId = userdet.UserIntId,
-                        IP = ipAddress,
-                        IsActive = true,
-                        Updatedby = userdet.unitid,
-                        UpdatedOn = DateTime.UtcNow,
-                        logindate = DateTime.UtcNow,
-                        userName = userdet.UserName,
-                        unitid = userdet.unitid
-                    };
-
-                    await _userRepository.Add(logs);
-
-                    // Initialize user session
-                    SessionHelper.SetObjectAsJson(
-                        HttpContext.Session,
-                        "User",
-                        Db
-                    );
-
-                    HttpContext.Session.SetString(
-                        "SessionLastActivity",
-                        DateTime.UtcNow.ToString("O")
-                    );
-
-                    HttpContext.Session.SetString(
-                        "UserName",
-                        Input.UserName
-                    );
-
-                    // Redirect after successful login
-                    return RedirectToAction("Promo", "Home");
+                        TempData["FailureMessage"] = "Already Login " + userdet.UserName + " Please Try Some Time";
+                        return PageWithFreshKey();
+                    }
+                    else
+                    {
+                        TempData["FailureMessage"] = "Not Valid User / Password. Access Failed Count " + userdet.AccessFailedCount + " Max Access Attempts 3";
+                        return PageWithFreshKey();
+                    }
                 }
                 else
                 {
-                    // Two-factor authentication
-                    if (result.RequiresTwoFactor)
-                    {
-                        return RedirectToPage("./LoginWith2fa", new
-                        {
-                            ReturnUrl = returnUrl,
-                            RememberMe = Input.RememberMe
-                        });
-                    }
-
-                    // Check whether username exists in the database
-                    var checkUser = await _userManager
-     .FindByNameAsync(Input.UserName);
-
-                    if (checkUser == null)
-                    {
-                        // Username does not exist - registration flow
-                        TempData["UserName"] = Input.UserName;
-
-                        return RedirectToAction("NewProject", "Home");
-                    }
-
-                    // Username exists but authentication failed
-                    TempData["FailureMessage"] = "Invalid username or password.";
-
-                    return RedirectToPage("./Login", new { returnUrl });
+                    ModelState.AddModelError("","User details could not be loaded.");
+                    Input.Password = string.Empty;
+                    return PageWithFreshKey();
                 }
-
-                
             }
             catch (Exception ex)
             {

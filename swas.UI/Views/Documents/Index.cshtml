@@ -9,7 +9,7 @@
     int sno = 0;
 }
 
-<link href="~/css/document_index.css" rel="stylesheet"/>
+<link href="~/css/document_index.css" rel="stylesheet" asp-append-version="true" />
 
 @using (Html.BeginForm("Index", "Documents", FormMethod.Get))
 {
@@ -79,4 +79,4 @@
 
 
 </div>
-<script src="~/developerjs/documents_index.js"></script>
+<script src="~/developerjs/documents_index.js" asp-append-version="true"></script>

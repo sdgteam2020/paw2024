@@ -6,7 +6,7 @@
     ViewData["Title"] = "Edit Sub Stage";
 
 }
-<link href="~/css/status_edit.css" rel="stylesheet" />
+<link href="~/css/status_edit.css" rel="stylesheet" asp-append-version="true" />
 <div>
     <div class="container mt-1">
         <div class="row justify-content-center">
@@ -21,7 +21,7 @@
                                     <b>Stage Name</b>
                                     <span class="required-indicator">*</span>
                                 </label>
-                                <input asp-for="Status" class="form-control" required onkeyup="ValInData(this)" value="@Model.Status" />
+                                <input asp-for="Status" class="form-control" required value="@Model.Status" />
                             </div>
                         </div>
                     </div>
@@ -49,4 +49,4 @@
 
 
 
-    <script src="~/developerjs/Status.js"></script>
+<script src="~/developerjs/Status.js" asp-append-version="true"></script>

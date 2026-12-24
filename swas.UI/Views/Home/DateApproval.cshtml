@@ -14,8 +14,8 @@
 
 	Login Logins = SessionHelper.GetObjectFromJson<Login>(HttpContextAccessor.HttpContext.Session, "User");
 }
-<link href="~/css/timeline.css" rel="stylesheet" />
-<link href="~/css/LegacyApproval.css" rel="stylesheet"/>
+<link href="~/css/timeline.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/LegacyApproval.css" rel="stylesheet" asp-append-version="true" />
 
 <body>
 	<div id="tabledateContainer">
@@ -140,9 +140,9 @@
 </body>
 
 
-<script src="~/DeveloperJs/LegacyApproval.js"></script>
-<script src="~/DeveloperJs/Notification.js?v1"></script>
-<script src="~/developerjs/mtable.js?v1"></script>
-<script src="~/DeveloperJs/CommanDatatable.js?v1"></script>
-<script src="~/DeveloperJs/Comman.js"></script>
+<script src="~/DeveloperJs/LegacyApproval.js" asp-append-version="true"></script>
+<script src="~/DeveloperJs/Notification.js" asp-append-version="true"></script>
+<script src="~/developerjs/mtable.js" asp-append-version="true"></script>
+<script src="~/DeveloperJs/CommanDatatable.js" asp-append-version="true"></script>
+<script src="~/DeveloperJs/Comman.js" asp-append-version="true"></script>
 

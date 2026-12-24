@@ -12,12 +12,12 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
     }
-    <link href="~/assets/css/style.css" rel="stylesheet">
-    <link href="~/css/Dashboard.css" rel="stylesheet">
+<link href="~/assets/css/style.css" rel="stylesheet" asp-append-version="true">
+<link href="~/css/Dashboard.css" rel="stylesheet" asp-append-version="true">
 
-    <script src="~/js/chart.js"></script>
+<script src="~/js/chart.js" asp-append-version="true"></script>
 
-    <script src="~/js/chartjs-plugin-datalabels.js"></script>
+<script src="~/js/chartjs-plugin-datalabels.js" asp-append-version="true"></script>
     <!--plugins-->
 
 
@@ -383,5 +383,5 @@
 @await Html.PartialAsync("_whitelistdProjectView")
 
 
-<script src="~/developerjs/commandatatable.js"></script>
-<script src="~/developerjs/dashboard.js"></script>
+<script src="~/developerjs/commandatatable.js" asp-append-version="true"></script>
+<script src="~/developerjs/dashboard.js" asp-append-version="true"></script>

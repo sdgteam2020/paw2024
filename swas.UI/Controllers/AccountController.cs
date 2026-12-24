@@ -484,6 +484,8 @@ namespace swas.UI.Controllers
         }
 
         [AllowAnonymous]
+        [HttpGet]
+        [ResponseCache(Duration = 0,Location = ResponseCacheLocation.None,NoStore = true)]
         public IActionResult FinalLogout()
         {
             return View();
@@ -574,29 +576,71 @@ namespace swas.UI.Controllers
             return Json("Success");
         }
 
+
         public async Task<IActionResult> Logout(string returnUrl = null)
         {
-            await signInManager.SignOutAsync();
-            await HttpContext.SignOutAsync();
-            HttpContext.Session.Clear();
-            foreach (var cookie in Request.Cookies.Keys)      // clear all cookies
+            // Remove the session token to clear user-specific session data
+            //SessionHelper.ClaerObjectAsJson(HttpContext.Session, "User");
+
+            var user = await userManager.GetUserAsync(User);
+
+            if (user != null)
             {
-                Response.Cookies.Delete(cookie);
+                // Invalidate existing Identity authentication cookies
+                var result = await userManager.UpdateSecurityStampAsync(user);
+
+                if (!result.Succeeded)
+                {
+                    _logger.LogWarning("Security stamp update failed.");
+                }
             }
-            Login Db = new Login();
-            SessionHelper.ClaerObjectAsJson(HttpContext.Session, "User");
+
+            // Sign out from ASP.NET Core Identity
+            await signInManager.SignOutAsync();
+            
+            // Clear server-side session data
+            HttpContext.Session.Clear();
+
+            //await HttpContext.Session.CommitAsync();
+
+            // Clear TempData
+            TempData.Clear();
+            HttpContext.Items["LogoutCompleted"] = true;
+
+            // Cookie options matching your existing cookies
+            var cookieOptions = new CookieOptions
+            {
+                Path = "/",
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict
+            };
+
+            // Remove application session cookies
+            Response.Cookies.Delete(".AspNetCore.Identity.Application");
+            Response.Cookies.Delete(".AspNetCore.Session");
+            Response.Cookies.Delete(".AspNetCore.Mvc.CookieTempDataProvider");
+
+            // Remove application antiforgery cookies
+            foreach (var cookie in Request.Cookies.Keys)
+            {
+                if (cookie.StartsWith(".AspNetCore.Antiforgery."))
+                {
+                    Response.Cookies.Delete(cookie, cookieOptions);
+                }
+            }
+
+            Response.Headers["Cache-Control"] = "no-store";
+            Response.Headers["Pragma"] = "no-cache";
 
             _logger.LogInformation("User logged out.");
 
             if (returnUrl != null)
             {
+                return RedirectToPage("/Account/Login", new { area = "Identity" });
+            }
 
-                return RedirectToAction("Login", "Account", new { area = "Identity" });
-            }
-            else
-            {
-                return RedirectToAction("FinalLogout", "Account");
-            }
+            return RedirectToAction("FinalLogout", "Account");
         }
 
         [Authorize(Policy = "Admin")]

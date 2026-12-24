@@ -1,7 +1,7 @@
 ﻿<html>
 
 <head>
-    <link href="~/css/StratgicAnalysis.css" rel="stylesheet" />
+    <link href="~/css/StratgicAnalysis.css" rel="stylesheet" asp-append-version="true" />
 </head>
 <div class="card radius-10 w-100">
     <div class="card-body">
@@ -41,8 +41,8 @@
 
 
 </html>
-<script src="~/assets/plugins/chartjs/chart.min.js"></script>
-<script src="~/developerjs/home_stratgicanalysis.js"></script>
+<script src="~/assets/plugins/chartjs/chart.min.js" asp-append-version="true"></script>
+<script src="~/developerjs/home_stratgicanalysis.js" asp-append-version="true"></script>
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");

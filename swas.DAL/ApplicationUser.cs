@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 namespace ASPNetCoreIdentityCustomFields.Data
 {
-    public class    ApplicationUser : IdentityUser
+    public class ApplicationUser : IdentityUser
     {
         public int UserIntId { get; set; }
 

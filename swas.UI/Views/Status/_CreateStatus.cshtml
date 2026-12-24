@@ -11,7 +11,7 @@
     Login Logins = SessionHelper.GetObjectFromJson<Login>(HttpContextAccessor.HttpContext.Session, "User");
 
 }
-<link href="~/css/_createstatus.css" rel="stylesheet" />
+<link href="~/css/_createstatus.css" rel="stylesheet" asp-append-version="true" />
 <div>
     <div class="container mt-1">
         <div class="row justify-content-center">
@@ -49,4 +49,4 @@
     <partial name="_ValidationScriptsPartial" />
 }
 
-<script src="~/developerjs/_createstatus.js"></script>
+<script src="~/developerjs/_createstatus.js" asp-append-version="true"></script>

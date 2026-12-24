@@ -6,7 +6,7 @@
     ViewBag.Title = "Actions List";
 }
 
-<link href="~/css/attHistory_actions_index.css"/>
+<link href="~/css/attHistory_actions_index.css" asp-append-version="true" />
 
 <button type="button" class="btn btn-success btn-Mapping">Add Actions</button>
 
@@ -74,8 +74,8 @@
     </div>
 </div>
 
-<script src="~/js/sweetalert2.min.js"></script>
-<script src="~/DeveloperJs/Actions.js"></script>
+<script src="~/js/sweetalert2.min.js" asp-append-version="true"></script>
+<script src="~/DeveloperJs/Actions.js" asp-append-version="true"></script>
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
