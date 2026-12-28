@@ -16,7 +16,7 @@
     <div class="container mt-1">
         <div class="row justify-content-center">
             <div class="container-fluid">
-                <form asp-action="CreateStatus" method="post" class="needs-validation" novalidate onsubmit="return validateForm()">
+                <form asp-action="CreateStatus" method="post" class="needs-validation"  >
                         @Html.AntiForgeryToken()
                     <div class="row">
                         <div class="col-md-6">
@@ -25,7 +25,7 @@
                                     <b>Sub Stage Name</b>
                                     <span class="required-indicator">*</span>
                                 </label>
-                                <input asp-for="Status" class="form-control" required onkeyup="ValInData(this)" />
+                                <input asp-for="Status" class="form-control" required  />
                                 <span asp-validation-for="Status" class="text-danger"></span>
                             </div>
                         </div>
