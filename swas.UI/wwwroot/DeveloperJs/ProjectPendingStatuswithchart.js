@@ -345,7 +345,7 @@ function bindProjHoldCommentsChart(labels, totals, totalsForlabel, colors) {
             plugins: {
                 title: {
                     display: true,
-                  
+                    /*text: 'Project Hold History (in Hours.Minute)'*/
                 },
                 legend: { display: false },
                 datalabels: {

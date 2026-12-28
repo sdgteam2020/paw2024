@@ -1910,6 +1910,7 @@ function renderCcBlockSent(project) {
  * Pull Back / Pulled Back block.
  */
 function renderPullBackBlock(project) {
+    console.log("projects " ,project)
     if (project.isHosted !== 0) {
         return `<div class="col-md-6">
                     <button class="btn btn-success invisible" disabled>Pull Back </button>
