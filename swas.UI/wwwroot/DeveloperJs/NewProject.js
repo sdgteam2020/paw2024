@@ -1,4 +1,24 @@
-﻿
+﻿function fixCommentTable() {
+    if ($.fn.DataTable.isDataTable('#Comment')) {
+        const table = $('#Comment').DataTable();
+
+        if (table.column(0).visible()) {
+            table.column(0).visible(false, false);
+        }
+
+        table.columns.adjust().draw(false);
+    }
+}
+// Handle every new DataTable initialization
+$(document).on('init.dt', '#Comment', function () {
+    fixCommentTable();
+});
+
+// Handle an already initialized DataTable
+$(document).ready(function () {
+    fixCommentTable();
+});
+
 $(document).ready(function () {
 
     $('#appt').select2({
@@ -593,8 +613,10 @@ $(document).ready(function () {
             }
             let newRow = `
             <tr class="cmntrow">
-                <td class='noExport d-none'><span class='noExport d-none' id='spnProjId'>${selectedOption.projid}</span><span class='noExport d-none' id='spnpsmId'>${selectedOption.psmid}</span><span class='noExport d-none' id='DateType'>${selectedOption.adminApprovalStatus}</span></td>
-                <td class="s-no-column">${1}</td>
+                <td class='noExport'><span class='noExport d-none' id='spnProjId'>${selectedOption.projid}</span><span class='noExport d-none' id='spnpsmId'>${selectedOption.psmid}</span><span class='noExport d-none' id='DateType'>${selectedOption.adminApprovalStatus}</span></td>
+                <td class="noExport text-center na-column"></td>
+                <td class="s-no-column text-center">${1}</td>
+                <td class="text-center">${selectedOption.projid}</td>
                 <td class='align-middle'>
                     <a href='/Projects/ProjHistory?EncyID=${encodeURIComponent(selectedOption.encyId)}'>
                         <span id='projectNameforcomment' class='projNameDetail'>${selectedOption.value}</span>
@@ -615,8 +637,18 @@ $(document).ready(function () {
 
 
 
-            $("#DetailBody").html("");
-            $("#DetailBody").prepend(newRow);
+            if ($.fn.DataTable.isDataTable('#Comment')) {
+                const table = $('#Comment').DataTable();
+
+                table.clear();
+                table.row.add($(newRow)[0]);
+
+                table.column(0).visible(false); // Hide extra column
+
+                table.columns.adjust().draw(false);
+            } else {
+                $("#DetailBody").html(newRow);
+            }
             setTimeout(() => {
                 $("#CommentProject").val('');
             }, 0);

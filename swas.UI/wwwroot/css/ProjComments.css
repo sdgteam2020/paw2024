@@ -133,16 +133,10 @@
         vertical-align: middle !important;
     }
 
-    /* Not Applicable column */
-    #Comment #notapplicableHeader {
-        width: 135px !important;
-        text-align: center;
-    }
-
     /* Serial number column */
     #Comment .s-no-column {
-        width: 65px !important;
-        min-width: 65px;
+        width: 75px !important;
+        min-width: 75px;
         max-width: none;
         white-space: nowrap;
         text-align: center;
@@ -704,24 +698,20 @@
         flex: 0 0 auto;
     }
 
-#Comment {
-    table-layout: auto;
+#Comment tbody tr.bold-text {
+    font-size: 13px;
+    font-weight: 700;
 }
 
-    #Comment tbody tr.bold-text {
-        font-size: 13px;
-        font-weight: 700;
-    }
+#Comment .status {
+    white-space: nowrap;
+}
 
-    #Comment .status {
-        white-space: nowrap;
-    }
-
-    #Comment .rowCheck,
-    #Comment #selectAll {
-        float: none;
-        margin: 0 !important;
-    }
+#Comment .rowCheck,
+#Comment #selectAll {
+    float: none;
+    margin: 0 !important;
+}
 
 #Comment_wrapper .dataTables_filter input,
 #Comment_wrapper .dt-search input {
@@ -772,11 +762,121 @@
     padding: 0 !important;
 }
 
-#Comment #notapplicableHeader {
-    width: 110px !important;
-    min-width: 110px !important;
-    max-width: 110px !important;
-    text-align: center;
-    white-space: nowrap;
-    padding: 8px 5px;
+/* =========================================
+   Stakeholder Comments: fixed column sizing
+   DataTables column 0 is hidden through its API.
+   ========================================= */
+
+#Comment {
+    width: 100% !important;
+    min-width: 1000px;
+    table-layout: fixed !important;
 }
+
+    #Comment th,
+    #Comment td {
+        vertical-align: middle !important;
+        box-sizing: border-box !important;
+        padding: 8px !important;
+    }
+
+    #Comment thead th {
+        white-space: nowrap !important;
+    }
+
+        /* Reserve room for DataTables sorting controls. */
+        #Comment thead th.dt-orderable-asc,
+        #Comment thead th.dt-orderable-desc,
+        #Comment thead th.sorting,
+        #Comment thead th.sorting_asc,
+        #Comment thead th.sorting_desc {
+            padding-right: 24px !important;
+        }
+
+        /* Logical DataTables column indices remain stable when filters hide columns.
+   Positional fallbacks apply only to the standard eight-column layout. */
+
+        /* Not Applicable */
+        #Comment colgroup col[data-dt-column="1"],
+        #Comment thead th[data-dt-column="1"],
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) colgroup col:nth-child(1):not([data-dt-column]),
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) thead th:nth-child(1):not([data-dt-column]) {
+            width: 145px !important;
+        }
+
+        /* Ser No */
+        #Comment colgroup col[data-dt-column="2"],
+        #Comment thead th[data-dt-column="2"],
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) colgroup col:nth-child(2):not([data-dt-column]),
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) thead th:nth-child(2):not([data-dt-column]) {
+            width: 75px !important;
+        }
+
+        /* Project Id */
+        #Comment colgroup col[data-dt-column="3"],
+        #Comment thead th[data-dt-column="3"],
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) colgroup col:nth-child(3):not([data-dt-column]),
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) thead th:nth-child(3):not([data-dt-column]) {
+            width: 90px !important;
+        }
+
+        /* Project Name */
+        #Comment colgroup col[data-dt-column="4"],
+        #Comment thead th[data-dt-column="4"],
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) colgroup col:nth-child(4):not([data-dt-column]),
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) thead th:nth-child(4):not([data-dt-column]) {
+            width: auto !important;
+        }
+
+        /* Stakeholder */
+        #Comment colgroup col[data-dt-column="5"],
+        #Comment thead th[data-dt-column="5"],
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) colgroup col:nth-child(5):not([data-dt-column]),
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) thead th:nth-child(5):not([data-dt-column]) {
+            width: 150px !important;
+        }
+
+        /* Received On */
+        #Comment colgroup col[data-dt-column="6"],
+        #Comment thead th[data-dt-column="6"],
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) colgroup col:nth-child(6):not([data-dt-column]),
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) thead th:nth-child(6):not([data-dt-column]) {
+            width: 175px !important;
+        }
+
+        /* Status */
+        #Comment colgroup col[data-dt-column="7"],
+        #Comment thead th[data-dt-column="7"],
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) colgroup col:nth-child(7):not([data-dt-column]),
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) thead th:nth-child(7):not([data-dt-column]) {
+            width: 120px !important;
+        }
+
+        /* Action */
+        #Comment colgroup col[data-dt-column="8"],
+        #Comment thead th[data-dt-column="8"],
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) colgroup col:nth-child(8):not([data-dt-column]),
+        #Comment:has(> thead > tr > th:nth-child(8):last-child) thead th:nth-child(8):not([data-dt-column]) {
+            width: 85px !important;
+        }
+
+    #Comment #notapplicableHeader {
+        width: 145px !important;
+        white-space: nowrap !important;
+        padding: 8px !important;
+    }
+
+        #Comment #notapplicableHeader #selectAll {
+            flex-shrink: 0;
+        }
+
+    /* Wrap long names without widening the table. */
+    #Comment .projNameDetail {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    #Comment tbody td:has(.projNameDetail) {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
