@@ -2055,20 +2055,53 @@ namespace swas.UI.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> FwdToProject(
-            [FromForm, Bind("Attachments")] tbl_ProjStakeHolderMov psmove,
-            [FromForm] string encryptedData,
-            [FromForm] string currentpsmid)
+ [FromForm] string encryptedData,
+ [FromForm] string currentpsmid)
         {
             try
             {
-                // =====================================================
-                // 1. BASIC MODEL VALIDATION
-                // =====================================================
 
-                if (psmove == null)
-                    ModelState.AddModelError(
-                        nameof(psmove), "Invalid request data.");
+                // Read uploaded PDFs directly from the multipart request.
+                // Both prefixed and unprefixed attachment field names are supported.
+                var form = await Request.ReadFormAsync();
+                var attachments = new List<AttachmentModel>();
+                var attachmentIndexes = new HashSet<int>();
 
+                foreach (var file in form.Files)
+                {
+                    var match = System.Text.RegularExpressions.Regex.Match(
+                        file.Name,
+                        @"^(?:psmove\.)?Attachments\[(\d+)\]\.File$",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                    if (!match.Success ||
+                        !int.TryParse(match.Groups[1].Value, out int index) ||
+                        !attachmentIndexes.Add(index))
+                    {
+                        return Json(-11);
+                    }
+
+                    attachments.Add(new AttachmentModel
+                    {
+                        File = file
+                    });
+                }
+
+                var psmove = new tbl_ProjStakeHolderMov
+                {
+                    Attachments = attachments
+                };
+
+                if (psmove.Attachments.Count == 0)
+                {
+                    return Json(new
+                    {
+                        type = 400,
+                        message = "Attachments are required."
+                    });
+                }
+
+                // 1. Basic request validation
                 if (string.IsNullOrWhiteSpace(encryptedData))
                     ModelState.AddModelError(
                         nameof(encryptedData), "Invalid encrypted data.");
@@ -2077,13 +2110,13 @@ namespace swas.UI.Controllers
                     ModelState.AddModelError(
                         nameof(currentpsmid), "Invalid current PSM Id.");
 
-                // EXISTING: Attachments are optional
+                // Remove collection-level validation entries (attachments are required above).
                 ModelState.Remove("Attachments");
                 ModelState.Remove("psmove.Attachments");
                 ModelState.Remove("Attachments.File");
                 ModelState.Remove("psmove.Attachments.File");
 
-                // NEW: These fields will be populated after decryption.
+                // These fields will be populated after decryption.
                 // Remove premature validation errors for these fields.
                 string[] encryptedFields =
                 {
@@ -2101,7 +2134,7 @@ namespace swas.UI.Controllers
                     ModelState.Remove($"psmove.{field}");
                 }
 
-                // NEW: Attachment remarks will also be decrypted.
+                // Attachment remarks will also be decrypted.
                 foreach (var key in ModelState.Keys.ToList())
                 {
                     if (System.Text.RegularExpressions.Regex.IsMatch(
@@ -2129,15 +2162,11 @@ namespace swas.UI.Controllers
                                     .ToList())
                     });
                 }
-
-                // =====================================================
                 // 2. DECRYPT COMPLETE REQUEST DATA
-                // =====================================================
-
                 var cryptoKey =
                     _loginCryptoKeyService.GetLoginCryptoKey(HttpContext);
 
-                // NEW: Validate encryption key
+                // Validate encryption key
                 if (string.IsNullOrWhiteSpace(cryptoKey))
                 {
                     _logger.LogError(
@@ -2148,7 +2177,7 @@ namespace swas.UI.Controllers
 
                 try
                 {
-                    // NEW: Validate encrypted format
+                    // Validate encrypted format
                     if (!CryptoHelper.IsCryptoJs(encryptedData) ||
                         !CryptoHelper.IsCryptoJs(currentpsmid))
                     {
@@ -2156,12 +2185,12 @@ namespace swas.UI.Controllers
                             "Invalid request data.");
                     }
 
-                    // EXISTING: Decrypt complete project payload
+                    // Decrypt complete project payload
                     var decryptedJson = CryptoHelper.SafeDecrypt(
                         encryptedData,
                         cryptoKey);
 
-                    // EXISTING: Decrypt current PSM ID
+                    // Decrypt current PSM ID
                     currentpsmid = CryptoHelper.SafeDecrypt(
                         currentpsmid,
                         cryptoKey).Trim('"');
@@ -2169,24 +2198,20 @@ namespace swas.UI.Controllers
                     if (string.IsNullOrWhiteSpace(decryptedJson))
                         return Json(-500);
 
-                    // NEW: Parse decrypted JSON
+                    // Parse decrypted JSON
                     JToken jsonToken = JToken.Parse(decryptedJson);
 
-                    // NEW: Handle double-serialized JSON
+                    // Handle double-serialized JSON
                     if (jsonToken.Type == JTokenType.String)
                     {
                         jsonToken = JToken.Parse(
                             jsonToken.Value<string>() ?? string.Empty);
                     }
 
-                    // NEW: Validate JSON object
+                    // Validate JSON object
                     if (jsonToken is not JObject payload)
                         return Json(-500);
-
-                    // -------------------------------------------------
-                    // NEW: Extract encrypted CC IDs
-                    // -------------------------------------------------
-
+                    // Extract encrypted CC IDs
                     if (payload["CcId"] is not JArray ccArray)
                         return Json(-500);
 
@@ -2204,11 +2229,7 @@ namespace swas.UI.Controllers
 
                         ccIds.Add(ccId);
                     }
-
-                    // -------------------------------------------------
-                    // NEW: Extract encrypted attachment remarks
-                    // -------------------------------------------------
-
+                    // Extract encrypted attachment remarks
                     if (payload["AttachmentRemarks"]
                         is not JObject attachmentRemarks)
                     {
@@ -2228,7 +2249,7 @@ namespace swas.UI.Controllers
                         }
                     }
 
-                    // NEW: Only deserialize required movement properties
+                    // Only deserialize required movement properties
                     var movementPayload = new JObject
                     {
                         ["ProjId"] =
@@ -2253,11 +2274,11 @@ namespace swas.UI.Controllers
                     if (decryptedModel == null)
                         return Json(-500);
 
-                    // EXISTING: Get project details
+                    // Get project details
                     var project = await _projectsRepository
                         .GetProjectByIdAsync(decryptedModel.ProjId);
 
-                    // EXISTING: Validate forward date
+                    // Validate forward date
                     if (project != null &&
                         decryptedModel.TimeStamp < project.InitiatedDate)
                     {
@@ -2268,7 +2289,7 @@ namespace swas.UI.Controllers
                         });
                     }
 
-                    // EXISTING: Restore decrypted movement values
+                    // Restore decrypted movement values
                     psmove.ProjId = decryptedModel.ProjId;
 
                     psmove.StatusActionsMappingId =
@@ -2280,10 +2301,10 @@ namespace swas.UI.Controllers
 
                     psmove.TimeStamp = decryptedModel.TimeStamp;
 
-                    // NEW: Restore decrypted CC IDs
+                    // Restore decrypted CC IDs
                     psmove.CcId = ccIds.ToArray();
 
-                    // NEW: Restore decrypted attachment remarks
+                    // Restore decrypted attachment remarks
                     if (psmove.Attachments != null &&
                         psmove.Attachments.Count > 0)
                     {
@@ -2296,7 +2317,11 @@ namespace swas.UI.Controllers
                                 continue;
 
                             string fileFieldName =
-                                attachment.File.Name;
+                                System.Text.RegularExpressions.Regex.Replace(
+                                    attachment.File.Name,
+                                    @"^psmove\.",
+                                    "",
+                                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
                             string remarksFieldName =
                                 System.Text.RegularExpressions.Regex.Replace(
@@ -2342,13 +2367,13 @@ namespace swas.UI.Controllers
                     return Json(-500);
                 }
 
-                // NEW: Validate the model after restoring encrypted fields.
+                // Validate the model after restoring encrypted fields.
                 // Initial form-binding errors were checked above.
                 ModelState.Clear();
 
                 TryValidateModel(psmove);
 
-                // EXISTING: Attachments are optional
+                // Remove collection-level validation entries (attachments are required above).
                 ModelState.Remove("Attachments");
                 ModelState.Remove("psmove.Attachments");
                 ModelState.Remove("Attachments.File");
@@ -2370,11 +2395,7 @@ namespace swas.UI.Controllers
                                     .ToList())
                     });
                 }
-
-                // =====================================================
                 // 3. SESSION VALIDATION
-                // =====================================================
-
                 var Logins = GetSessionLogin();
 
                 if (Logins == null ||
@@ -2383,22 +2404,14 @@ namespace swas.UI.Controllers
                 {
                     return Json(-401);
                 }
-
-                // =====================================================
                 // 4. VALIDATE DECRYPTED PSM ID
-                // =====================================================
-
                 if (string.IsNullOrWhiteSpace(currentpsmid) ||
                     !int.TryParse(currentpsmid, out int currentPsmId) ||
                     currentPsmId <= 0)
                 {
                     return Json(-999);
                 }
-
-                // =====================================================
                 // 5. VALIDATE MANDATORY BUSINESS FIELDS
-                // =====================================================
-
                 if (psmove.ProjId <= 0)
                     return Json(-999);
 
@@ -2407,11 +2420,7 @@ namespace swas.UI.Controllers
 
                 if (psmove.ToUnitId == 0)
                     return Json(-7);
-
-                // =====================================================
                 // 6. EXISTING FILE VALIDATION
-                // =====================================================
-
                 const long MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
                 var allowedExtensions =
@@ -2458,10 +2467,35 @@ namespace swas.UI.Controllers
                         }
                     }
                 }
+                // 8. EXISTING: CHECK TO UNIT AND CC UNIT
+                bool toUnitAlsoInCc =
+                    psmove.CcId != null &&
+                    psmove.CcId.Contains(psmove.ToUnitId);
 
-                // =====================================================
+                int psmid = currentPsmId;
+                // 8. GET CURRENT MOVEMENT RECORD
+                var currentMove = _dbContext.ProjStakeHolderMov
+                    .FirstOrDefault(x => x.PsmId == psmid);
+
+                if (currentMove == null)
+                    return Json(-4);
+
+                var getprojidbypsmid = currentMove.ProjId;
+                // 9. AUTHORISE CURRENT USER ON THIS MOVEMENT
+                var latst = _dbContext.ProjStakeHolderMov
+                    .Where(r => r.PsmId == psmid &&
+                                r.ToUnitId == Logins.unitid &&
+                                r.IsComplete == false &&
+                                r.IsComment == false)
+                    .FirstOrDefault();
+
+                if (latst == null)
+                    return Json(-4);
+
+                // Ensure the encrypted project belongs to the authorized movement.
+                if (psmove.ProjId != getprojidbypsmid)
+                    return Json(-4);
                 // 7. EXISTING WHITELIST UPDATE LOGIC
-                // =====================================================
                 if (psmove.StatusActionsMappingId == (int)StatusActionsMappingEnum.WhitelistingCompletedDDGIT_ApprovedOrCompleted)
                 {
                     var projname =
@@ -2511,50 +2545,10 @@ namespace swas.UI.Controllers
                         _dbContext.SaveChanges();
                     }
                 }
-
-                // =====================================================
-                // 8. EXISTING: CHECK TO UNIT AND CC UNIT
-                // =====================================================
-
-                bool toUnitAlsoInCc =
-                    psmove.CcId != null &&
-                    psmove.CcId.Contains(psmove.ToUnitId);
-
-                int psmid = currentPsmId;
-
-                // =====================================================
-                // 9. GET CURRENT MOVEMENT RECORD
-                // =====================================================
-
-                var currentMove = _dbContext.ProjStakeHolderMov
-                    .FirstOrDefault(x => x.PsmId == psmid);
-
-                if (currentMove == null)
-                    return Json(-4);
-
-                var getprojidbypsmid = currentMove.ProjId;
-
-                // =====================================================
-                // 10. AUTHORISE CURRENT USER ON THIS MOVEMENT
-                // =====================================================
-
-                var latst = _dbContext.ProjStakeHolderMov
-                    .Where(r => r.PsmId == psmid &&
-                                r.ToUnitId == Logins.unitid &&
-                                r.IsComplete == false &&
-                                r.IsComment == false)
-                    .FirstOrDefault();
-
-                if (latst == null)
-                    return Json(-4);
-
-                // =====================================================
                 // 11. EXISTING FORWARDING LOGIC
-                // =====================================================
-
                 if (!toUnitAlsoInCc)
                 {
-                    // EXISTING: Get legacy approval
+                    // Get legacy approval
                     var legacy_approval = _dbContext.LegacyHistory
                         .Where(x => x.ProjectId == getprojidbypsmid)
                         .OrderByDescending(x => x.HistoryId)
@@ -2563,11 +2557,7 @@ namespace swas.UI.Controllers
                     psmove.ProjId = getprojidbypsmid;
 
                     psmove.FromUnitId = Logins.unitid ?? 0;
-
-                    // -------------------------------------------------
-                    // EXISTING: Mark old movement complete
-                    // -------------------------------------------------
-
+                    // Mark old movement complete
                     var updateiscomplete =
                         await _projectsRepository
                             .GettXNByPsmIdAsync(currentPsmId);
@@ -2585,11 +2575,7 @@ namespace swas.UI.Controllers
 
                     psmove.UpdatedByUserId =
                         Logins.UserIntId;
-
-                    // -------------------------------------------------
-                    // EXISTING: Legacy approval date handling
-                    // -------------------------------------------------
-
+                    // Legacy approval date handling
                     if (legacy_approval?.ActionType ==
                         ActionTypeEnum.Approved)
                     {
@@ -2612,11 +2598,7 @@ namespace swas.UI.Controllers
                         psmove.TimeStamp =
                             DateTime.Now;
                     }
-
-                    // -------------------------------------------------
-                    // EXISTING: Set movement properties
-                    // -------------------------------------------------
-
+                    // Set movement properties
                     psmove.IsActive = true;
 
                     psmove.EditDeleteBy =
@@ -2638,11 +2620,7 @@ namespace swas.UI.Controllers
                     }
 
                     _dbContext.SaveChanges();
-
-                    // -------------------------------------------------
-                    // EXISTING: Mark reminders as read
-                    // -------------------------------------------------
-
+                    // Mark reminders as read
                     var remainders =
                         await _dbContext.TrnRemainders
                             .Where(r =>
@@ -2657,11 +2635,7 @@ namespace swas.UI.Controllers
                         await _Remainder.UpdateReaminderRead(
                             getprojidbypsmid, 0);
                     }
-
-                    // -------------------------------------------------
-                    // EXISTING: Reset read status of project comments
-                    // -------------------------------------------------
-
+                    // Reset read status of project comments
                     var projectMovements =
                         await _dbContext.ProjStakeHolderMov
                             .Where(x =>
@@ -2679,11 +2653,7 @@ namespace swas.UI.Controllers
                         .UpdateRange(projectMovements);
 
                     await _dbContext.SaveChangesAsync();
-
-                    // -------------------------------------------------
-                    // EXISTING: Add new project movement
-                    // -------------------------------------------------
-
+                    // Add new project movement
                     var Ret =
                         await _psmRepository.AddWithReturn(psmove);
 
@@ -2693,11 +2663,7 @@ namespace swas.UI.Controllers
                     var latestpsmid =
                         _projStakeHolderMovRepository
                             .GetLastRecProjectMov(getprojidbypsmid);
-
-                    // -------------------------------------------------
-                    // EXISTING: Save attachments
-                    // -------------------------------------------------
-
+                    // Save attachments
                     var errors = new List<int>();
 
                     if (psmove.Attachments != null &&
@@ -2736,11 +2702,7 @@ namespace swas.UI.Controllers
 
                     if (errors.Any())
                         return Json(errors);
-
-                    // -------------------------------------------------
-                    // EXISTING: Save CC movement records
-                    // -------------------------------------------------
-
+                    // Save CC movement records
                     if (psmove.CcId != null &&
                         psmove.CcId.Length > 0)
                     {
@@ -2769,18 +2731,18 @@ namespace swas.UI.Controllers
                         }
                     }
 
-                    // EXISTING: Success response
+                    // Success response
                     return Json(Ret);
                 }
                 else
                 {
-                    // EXISTING: ToUnit cannot also be a CC unit
+                    // ToUnit cannot also be a CC unit
                     return Json(nmum.TounitEqualsCCUnitID);
                 }
             }
             catch (Exception ex)
             {
-                // EXISTING: Exception handling
+                // Exception handling
                 _logger.LogError(
                     ex, "Error occurred in FwdToProject.");
 
@@ -2793,7 +2755,7 @@ namespace swas.UI.Controllers
         }
 
 
-        // ── File signature validation ─────────────────────────────────────────────
+        // ── File signature validation ─────────────────────────────────────────────   
 
         private async Task<bool> HasValidFileSignatureAsync(IFormFile file, string extension)
         {

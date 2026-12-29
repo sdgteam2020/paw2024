@@ -184,18 +184,17 @@
                 @if (HasPermission("InboxPermission"))
                 {
                     <li>
-                        <a href="/Projects/ProjDetails">
-                            <div class="inbox-container paw-inbox-ml-46">
-                                <div class="icon-container paw-inbox-ml--43">
+                        <a href="/Projects/ProjDetails" title="Inbox">
+                            <div class="icon-container">
 
-                                    <i class="fa-solid fa-inbox paw-nav-icon"
-                                       title="Inbox"></i>
+                                <i class="fa-solid fa-inbox paw-nav-icon"
+                                   title="Inbox"></i>
 
-                                    <span class="icon-name">Inbox</span>
+                                <span class="icon-name">Inbox</span>
 
-                                    <span id="InboxCount"
-                                          class="badge3 d-none InboxCount">0</span>
-                                </div>
+                                <span id="InboxCount"
+                                      class="badge3 d-none InboxCount">0</span>
+
                             </div>
                         </a>
                     </li>
@@ -252,23 +251,23 @@
                 @if (HasPermission("ChatPermission"))
                 {
                     <li>
-                        <a href="/Chat/Index">
-                            <div class="inbox-container paw-inbox-ml-46">
-                                <div class="icon-container paw-inbox-ml--43">
+                        <a href="/Chat/Index" title="Chat">
+                            <div class="icon-container">
 
-                                    <i class="fa-solid fa-comment-dots paw-nav-icon"
-                                       title="Chat"></i>
+                                <i class="fa-solid fa-comment-dots paw-nav-icon"
+                                   title="Chat"></i>
 
-                                    <span class="icon-name mr-3">Chat</span>
+                                <span class="icon-name">Chat</span>
 
-                                    <span id="InterUserMsgCount"
-                                          class="badge3 d-none InterUserMsgCount mt-1">
+                                <span id="InterUserMsgCount"
+                                      class="badge3 d-none InterUserMsgCount">
 
-                                        <i class="fa-solid fa-circle new-badge-icon"></i>
+                                    <i class="fa-solid fa-circle new-badge-icon"></i>
 
-                                        <span class="new-text">new</span>
-                                    </span>
-                                </div>
+                                    <span class="new-text">new</span>
+
+                                </span>
+
                             </div>
                         </a>
                     </li>

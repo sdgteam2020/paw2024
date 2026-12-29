@@ -76,35 +76,94 @@
     position: relative;
     display: inline-block;
 }
-
-.badge3 {
-    position: absolute;
-    top: -5px;
-    right: -33px;
-    background-color: red;
-    color: white;
-    border-radius: 50%;
-    padding: 5px 10px;
-    font-size: 12px;
-    line-height: 1;
-    text-align: center;
-    min-width: 20px;
+/* Sidebar notification badge alignment */
+.sidebar-wrapper .icon-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start !important;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    text-align: left !important;
 }
 
-.badge5 {
-    position: absolute;
-    top: 0px;
-    right: 18px;
-    background-color: red;
-    color: white;
-    border-radius: 50%;
-    padding: 5px 10px;
-    font-size: 12px;
-    line-height: 1;
-    text-align: center;
-    min-width: 20px;
+    .sidebar-wrapper .icon-container > i {
+        flex-shrink: 0;
+    }
+
+    /* Allow complete menu text */
+    .sidebar-wrapper .icon-container > .icon-name {
+        flex: 1;
+        min-width: 0;
+        text-align: left !important;
+        white-space: normal;
+        overflow-wrap: break-word;
+        line-height: 1.4;
+        margin-left: 0 !important;
+    }
+
+/* Make all sidebar icons white */
+.sidebar-wrapper .metismenu i,
+.sidebar-wrapper .paw-nav-icon,
+.sidebar-wrapper .paw-submenu-icon,
+.sidebar-wrapper .paw-home-icon,
+.sidebar-wrapper .paw-menu-toggle-icon {
+    color: #ffffff !important;
+}
+.sidebar-wrapper .metismenu li a:hover i,
+.sidebar-wrapper .metismenu li.mm-active > a i {
+    color: #ffffff !important;
 }
 
+/* Common notification badges */
+.sidebar-wrapper .badge3,
+.sidebar-wrapper .badge5 {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: auto;
+    width: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    background-color: red;
+    color: white;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+/* Chat notification badge */
+.sidebar-wrapper #InterUserMsgCount {
+    min-width: 32px;
+    padding: 0 6px;
+    font-size: 10px;
+    margin-top: 0 !important;
+}
+
+    .sidebar-wrapper #InterUserMsgCount .new-text {
+        display: inline !important;
+        color: white !important;
+        font-size: 10px;
+        visibility: visible;
+        text-transform: uppercase;
+    }
+
+    .sidebar-wrapper #InterUserMsgCount .new-badge-icon {
+        display: none;
+    }
+
+/* Preserve existing JavaScript visibility logic */
+.sidebar-wrapper .badge3.d-none,
+.sidebar-wrapper .badge5.d-none {
+    display: none !important;
+}
 .srno {
     width: 33.625px;
 }

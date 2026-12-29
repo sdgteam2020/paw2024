@@ -54,10 +54,10 @@ namespace swas.DAL.Models
         [NotMapped]
         public int[]? CcId { get; set; }
         [NotMapped]
-        [FromForm(Name = "Attachments")]
         public List<AttachmentModel> Attachments { get; set; }
+        = new List<AttachmentModel>();
 
-		public bool IsParked { get; set; }
+        public bool IsParked { get; set; }
 		public bool ForeClosed { get; set; }
 
 	}

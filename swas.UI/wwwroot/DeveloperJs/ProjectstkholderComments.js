@@ -271,7 +271,7 @@ function bindProjectComments(response) {
 
     let listItem = "";
 
-    // Destroy existing DataTable FIRST
+    // Destroy existing DataTable if response is empty
     if (!response || response.length === 0) {
 
         if ($.fn.DataTable.isDataTable("#Comment")) {
@@ -284,7 +284,9 @@ function bindProjectComments(response) {
 
         return;
     }
+
     $('.hdnotapp').addClass('d-none');
+
     let count = 0;
     let commentFalseCount = 0;
 
@@ -302,7 +304,7 @@ function bindProjectComments(response) {
             ("0" + date.getMinutes()).slice(-2) + ":" +
             ("0" + date.getSeconds()).slice(-2);
 
-
+        // Row highlighting
         if (item.isComment === false) {
 
             listItem += "<tr class='bold-text'>";
@@ -313,7 +315,7 @@ function bindProjectComments(response) {
             listItem += "<tr>";
         }
 
-
+        // Hidden project details
         listItem +=
             "<td class='noExport d-none'>" +
 
@@ -331,40 +333,45 @@ function bindProjectComments(response) {
 
             "</td>";
 
+        // Not Applicable checkbox
+        listItem +=
+            "<td class='noExport align-middle text-center'>";
 
-        listItem += `<td class='noExport'>`;
         if (item.stkStatusId != 1) {
-          
+
             listItem +=
-                
                 "<input type='checkbox' " +
-                "class='rowCheck' " +
+                "class='form-check-input rowCheck m-0' " +
                 "value='" + item.projId + "' " +
                 "data-psmid='" + item.psmId + "' " +
                 "data-projname='" + item.projectName + "'>";
         }
-        listItem += `</td>`
-        listItem += 
-            "<td class='align-middle sorting'>" +
+
+        listItem += "</td>";
+
+        // Serial Number
+        listItem +=
+            "<td class='align-middle text-center sorting'>" +
             (count + 1) +
             "</td>";
 
-
+        // Project ID
         listItem +=
-            "<td class='align-middle sorting'>" +
+            "<td class='align-middle text-center sorting'>" +
             "<span>" +
             item.projId +
             "</span>" +
             "</td>";
 
-
+        // Project Name
         listItem +=
             "<td class='align-middle RefLetter-container'>";
 
-      listItem +=
-    "<a href='/Projects/ProjHistory?EncyID=" +
-    encodeURIComponent(item.encyID) +
-    "'>";
+        listItem +=
+            "<a href='/Projects/ProjHistory?EncyID=" +
+            encodeURIComponent(item.encyID) +
+            "'>";
+
         listItem +=
             "<span class='projNameDetail noExport'>" +
             trimByChars(item.projectName, 35) +
@@ -374,12 +381,12 @@ function bindProjectComments(response) {
 
         listItem +=
             "<div class='projectName RefLetter'>" +
-            breakLinesByWords(item.projectName,5) +
+            breakLinesByWords(item.projectName, 5) +
             "</div>";
 
         listItem += "</td>";
 
-
+        // Stakeholder
         listItem +=
             "<td class='align-middle'>" +
             "<span class='stakeholder'>" +
@@ -387,132 +394,148 @@ function bindProjectComments(response) {
             "</span>" +
             "</td>";
 
-
+        // Received Date
         listItem +=
             "<td class='align-middle'>" +
-            "<span class='TimeStamp'>" +
+            "<span class='TimeStamp text-nowrap'>" +
             TimeStamp +
             "</span>" +
             "</td>";
 
-
+        // Accepted
         if (item.stkStatusId === 1) {
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<span class='status'>Accepted</span>" +
                 "</td>";
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<button type='button' " +
-                "class='cls-btncomment btn-icon btn-round btn-success mr-1'>" +
+                "class='cls-btncomment btn-icon btn-round btn-success me-1'>" +
                 "<i class='fas fa-comment'></i>" +
                 "</button>" +
                 "</td>";
         }
 
+        // Info
         else if (item.stkStatusId === 5) {
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<span class='status'>Info</span>" +
                 "</td>";
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<button type='button' " +
-                "class='cls-btncomment btn-icon btn-round btn-success mr-1'>" +
+                "class='cls-btncomment btn-icon btn-round btn-success me-1'>" +
                 "<i class='fas fa-comment'></i>" +
                 "</button>" +
                 "</td>";
         }
 
+        // Observation
         else if (item.stkStatusId === 2) {
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<span class='status'>Obsn</span>" +
                 "</td>";
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<button type='button' " +
-                "class='cls-btncomment btn-icon btn-round btn-warning mr-1'>" +
+                "class='cls-btncomment btn-icon btn-round btn-warning me-1'>" +
                 "<i class='fas fa-comment'></i>" +
                 "</button>" +
                 "</td>";
         }
 
+        // Rejected
         else if (item.stkStatusId === 3) {
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<span class='status'>Rejected</span>" +
                 "</td>";
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<button type='button' " +
-                "class='cls-btncomment btn-icon btn-round btn-danger mr-1'>" +
+                "class='cls-btncomment btn-icon btn-round btn-danger me-1'>" +
                 "<i class='fas fa-comment'></i>" +
                 "</button>" +
                 "</td>";
         }
 
+        // Not Applicable
         else if (item.stkStatusId === 6) {
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<span class='status'>Not Applicable</span>" +
                 "</td>";
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<button type='button' " +
-                "class='cls-btncomment btn-icon btn-round btn-secondary mr-1'>" +
+                "class='cls-btncomment btn-icon btn-round btn-secondary me-1'>" +
                 "<i class='fas fa-comment'></i>" +
                 "</button>" +
                 "</td>";
         }
 
+        // Pending
         else {
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<span class='status'>Pending</span>" +
                 "</td>";
 
             listItem +=
-                "<td class='align-middle'>" +
+                "<td class='align-middle text-center'>" +
                 "<button type='button' " +
-                "class='cls-btncomment btn-icon btn-round btn-danger mr-1'>" +
+                "class='cls-btncomment btn-icon btn-round btn-danger me-1'>" +
                 "<i class='fas fa-comment'></i>" +
                 "</button>" +
                 "</td>";
         }
-
 
         listItem += "</tr>";
 
         count++;
     }
 
+    // Destroy existing DataTable
     if ($.fn.DataTable.isDataTable("#Comment")) {
         $("#Comment").DataTable().clear().destroy();
     }
+
+    // Bind table records
     $("#DetailBody").html(listItem);
 
+    // Initialize DataTable
     initializeDataTable("#Comment");
 
-    const hasselectedtablerow = response.some(item => item.stkStatusId !== 1);
-        
+    // Existing Not Applicable column visibility logic
+    const hasselectedtablerow =
+        response.some(item => item.stkStatusId !== 1);
+
     const table = $("#Comment").DataTable();
 
-    table.column("#notapplicableHeader").visible(hasselectedtablerow);
+    table.column("#notapplicableHeader")
+        .visible(hasselectedtablerow, false);
 
+    // Recalculate column widths
+    table.columns.adjust().draw(false);
+
+    // Existing read comment logic
     IsReadComment(0, 0);
 
+    // Existing event binding
     bindProjectCommentEvents();
 }
 

@@ -109,8 +109,9 @@ function AttOnFWD() {
     $("#Reamarks").val("");
     $("#pdfFileInput").val("");
     $("#AttBody").append(listItem);
-    $(".btnFwdConfirm").off().on("click", async function () {
-        
+
+    $(".btnFwdConfirm").off().on("click", async function (e) {
+        e.preventDefault(); // stop default click
        
         const urlParams = new URLSearchParams(window.location.search);
         let psmid;
@@ -150,7 +151,7 @@ function sendPDFToServer(pdfpath, thumbprint) {
         }]),
         skipAntiForgery: true,
         success: function (response) {
-            
+            debugger;
             $('.uploadLoader').addClass('d-none')
             if (!response) {
                 Swal.fire({ icon: "error", title: "Oops...", text: "Certificate not Generated" });
@@ -168,6 +169,7 @@ function sendPDFToServer(pdfpath, thumbprint) {
                     },
                     buttonsStyling: false
                 }).then(async () => {  
+                    debugger;
                     try {
 
                         const base64String = response.Message.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/');

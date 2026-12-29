@@ -76,71 +76,112 @@
 							</div>
 
 							<div class="card-body">
-								<div class="form-row">
-									<div class="form-group col-md-6 ProjectsFwd FwdDropdown">
-										<strong><label for="inputEmail4" class="bold-text">1. To</label></strong>
-										<select class="form-control requiredField projfwd-w-100" tabindex="-1"
-												name="fwdoffrs" required id="ddlfwdFwdTo">
-											<option value="0">Select Fwd To</option>
-										</select>
-									</div>
+								<div class="row g-3">
 
-									<div class="form-group col-md-4 ProjectsFwdUnit d-none">
-										<strong><label for="SubStage" class="bold-text">1.1. Sent to Unit</label></strong>
-										<select class="form-control UnitSearchBox js-example-basic-single projfwd-w-100"
-												name="searchBox" id="searchBox" required>
-											<option value="0">Select Fwd To</option>
-										</select>
-									</div>
-
-									<div class="form-group col-md-4 ProjectsFwd ccwidth d-none">
-										<strong><label for="SubStage" class="bold-text">2. CC</label></strong>
-										<select class="form-control is-invalid js-example-basic-multiple projfwd-w-100"
-												multiple="multiple" name="fwdccoffrs" required id="ddlfwdCCTo">
-											<option value="0">Select Fwd To</option>
-										</select>
-									</div>
-
-									<div class="form-group col-md-6 ProjectsFwd">
-										<strong><label for="inputEmail4" class="bold-text">3. Select Stage</label></strong>
+									<!-- 1. To -->
+									<div class="form-group col-12 col-md-6 ProjectsFwd FwdDropdown">
+										<strong>
+											<label for="ddlfwdFwdTo" class="bold-text">1. To</label>
+										</strong>
 										<select class="form-control requiredField projfwd-w-100"
-												name="fwdoffrs" required id="ddlfwdStage">
+												tabindex="-1"
+												name="fwdoffrs"
+												required
+												id="ddlfwdFwdTo">
+											<option value="0">Select Fwd To</option>
+										</select>
+									</div>
+
+									<!-- 1.1. Sent to Unit -->
+									<div class="form-group col-12 col-md-6 ProjectsFwdUnit d-none">
+										<strong>
+											<label for="searchBox" class="bold-text">1.1. Sent to Unit</label>
+										</strong>
+										<select class="form-control UnitSearchBox js-example-basic-single projfwd-w-100"
+												name="searchBox"
+												id="searchBox"
+												required>
+											<option value="0">Select Fwd To</option>
+										</select>
+									</div>
+
+									<!-- 2. CC -->
+									<div class="form-group col-12 col-md-6 ProjectsFwd ccwidth d-none">
+										<strong>
+											<label for="ddlfwdCCTo" class="bold-text">2. CC</label>
+										</strong>
+										<select class="form-control is-invalid js-example-basic-multiple projfwd-w-100"
+												multiple="multiple"
+												name="fwdccoffrs"
+												required
+												id="ddlfwdCCTo">
+											<option value="0">Select Fwd To</option>
+										</select>
+									</div>
+
+									<!-- 3. Select Stage -->
+									<div class="form-group col-12 col-md-6 ProjectsFwd">
+										<strong>
+											<label for="ddlfwdStage" class="bold-text">3. Select Stage</label>
+										</strong>
+										<select class="form-control requiredField projfwd-w-100"
+												name="fwdoffrs"
+												required
+												id="ddlfwdStage">
 											<option value="0">Select Stage</option>
 										</select>
 									</div>
 
-									<div class="form-group col-md-6 ProjectsFwd">
-										<strong><label for="SubStage" class="bold-text">4. Select Sub Stage</label></strong>
+									<!-- 4. Select Sub Stage -->
+									<div class="form-group col-12 col-md-6 ProjectsFwd">
+										<strong>
+											<label for="ddlfwdSubStage" class="bold-text">4. Select Sub Stage</label>
+										</strong>
 										<select class="form-control requiredField projfwd-w-100"
-												name="fwdoffrs" required id="ddlfwdSubStage">
+												name="fwdoffrs"
+												required
+												id="ddlfwdSubStage">
 											<option value="0">Select Sub Stage</option>
 										</select>
 									</div>
 
-									<div class="form-group col-md-6 ProjectsFwd">
-										<strong><label for="SubStage" class="bold-text">5. Select Action</label></strong>
+									<!-- 5. Select Action -->
+									<div class="form-group col-12 col-md-6 ProjectsFwd">
+										<strong>
+											<label for="ddlfwdAction" class="bold-text">5. Select Action</label>
+										</strong>
 										<select class="form-control requiredField projfwd-w-100"
-												name="fwdoffrs" required id="ddlfwdAction">
+												name="fwdoffrs"
+												required
+												id="ddlfwdAction">
 											<option value="0">Select Action</option>
 										</select>
 									</div>
 
-									<div class="form-group col-md-6 ProjectsFwd">
-										<strong><label for="SubStage" class="bold-text">6. Remarks</label></strong>
+									<!-- 6. Remarks -->
+									<div class="form-group col-12 col-md-6 ProjectsFwd">
+										<strong>
+											<label for="txtRemarksfwd" class="bold-text">6. Remarks</label>
+										</strong>
 										<textarea class="form-control requiredField projfwd-remarks-w100 char-limit"
-												data-maxlength="500"
+												  data-maxlength="500"
 												  required
 												  placeholder="Max Char 500"
-												  id="txtRemarksfwd">
-</textarea>
-										<span class="charErrorMsg  paw-red-font d-none">
+												  id="txtRemarksfwd"></textarea>
+
+										<span class="charErrorMsg paw-red-font d-none">
 											Maximum 500 characters allowed.
 										</span>
 									</div>
-									
-									<div class="form-group col-md-4 ProjectsFwd">
-										<strong><label class="bold-text">7. Date of Fwd:</label></strong>
-										<input id="TimeStampToProjfwd" type="date" class="form-control requiredField projfwd-date-w200" />
+
+									<!-- 7. Date of Fwd -->
+									<div class="form-group col-12 col-md-6 ProjectsFwd">
+										<strong>
+											<label for="TimeStampToProjfwd" class="bold-text">7. Date of Fwd:</label>
+										</strong>
+										<input id="TimeStampToProjfwd"
+											   type="date"
+											   class="form-control requiredField projfwd-date-w200" />
 									</div>
 
 								</div>

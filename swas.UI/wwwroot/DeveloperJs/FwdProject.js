@@ -1,4 +1,5 @@
 ﻿let TimeStampForcheckdate = new Date();
+
 $(document).ready(function () {
 
     $("#searchBox").select2({
@@ -38,27 +39,31 @@ $(document).ready(function () {
 
     });
 
-    $("select[name='fwdoffrs']").change(function () {
+    $("#ddlfwdFwdTo").change(function () {
+
         let selectedText = $(this).find("option:selected").text().trim();
 
-        if ($("select[name='fwdoffrs']").val() === "More") {
-            $('.FwdDropdown').removeClass('col-md-6');
-            $('.FwdDropdown').addClass('col-md-3');
+        if ($(this).val() === "More") {
 
-            $('.ProjectsFwdUnit').removeClass('d-none');
+            $('.FwdDropdown')
+                .removeClass('col-md-6')
+                .addClass('col-md-3');
 
-            $("#searchBox").show().focus();
+            $('.ProjectsFwdUnit')
+                .removeClass('d-none col-md-6 col-md-4')
+                .addClass('col-md-3');
+
             if (selectedText === "More") {
-            mMsater(0, "searchBox", 12, 0)
+                mMsater(0, "searchBox", 12, 0);
             }
+
         } else {
-            $('.FwdDropdown').removeClass('col-md-3');
-            $('.FwdDropdown').addClass('col-md-6');
+
+            $('.FwdDropdown')
+                .removeClass('col-md-3')
+                .addClass('col-md-6');
+
             $('.ProjectsFwdUnit').addClass('d-none');
-
-
-            $("#searchBox").hide();
-
         }
     });
     $(document).on("click", ".btn-Undo",function () {
@@ -624,7 +629,7 @@ function adjustPreviewLayout() {
 
 
 function SaveFwdTo(CurrentPslmId, generatedPdf, allAttachments) {
-
+    debugger;
     const TimeStamps = getTimeStamp();
     if (!TimeStamps) return;
 
@@ -705,7 +710,7 @@ function buildFormData(
     generatedPdf,
     allAttachments) {
     try {
-
+        debugger;
         let formData = new FormData();
 
         // NEW: Temporary FormData for existing helper functions
@@ -732,7 +737,11 @@ function buildFormData(
             // EXISTING: Keep PDF files in FormData
             if (value instanceof Blob) {
 
-                formData.append(fieldName, value);
+                formData.append(
+                    `psmove.${fieldName}`,
+                    value,
+                    value.name || "generated.pdf"
+                );
 
                 continue;
             }
@@ -809,6 +818,11 @@ function buildFormData(
 
     } catch (error) {
 
+        console.error("buildFormData Error:", error);
+        console.error("Error Message:", error.message);
+        console.error("Stack Trace:", error.stack);
+
+
         Swal.fire({
             title: "Error!",
             text: "Unable to process forwarding request.",
@@ -845,12 +859,29 @@ function appendGeneratedPdf(generatedPdf, allAttachments) {
 
 // 🔹 ATTACHMENTS
 function appendAttachments(formData, allAttachments) {
+
     if (!allAttachments) return;
 
     allAttachments.forEach((att, i) => {
-        let safeName = sanitizeFilename(att.file.name || `attachment_${i + 1}`);
-        formData.append(`attachments[${i}].file`, att.file, safeName);
-        formData.append(`attachments[${i}].remarks`, att.remarks || "");
+
+        if (!(att.file instanceof Blob)) {
+            throw new Error("Invalid attachment file.");
+        }
+
+        let safeName = sanitizeFilename(
+            att.safeName || att.file.name || `attachment_${i + 1}.pdf`
+        );
+
+        formData.append(
+            `psmove.Attachments[${i}].File`,
+            att.file,
+            safeName
+        );
+
+        formData.append(
+            `psmove.Attachments[${i}].Remarks`,
+            att.remarks || ""
+        );
     });
 }
 
@@ -1418,7 +1449,6 @@ function GetThumbprint() {
         skipAntiForgery: true // this tells prefilter to skip adding the token
     }).then(function (response) {
         
-        console.log(response);
         if (response && response.length > 0 && response[0].Thumbprint) {
             return response[0].Thumbprint;
         } else {
