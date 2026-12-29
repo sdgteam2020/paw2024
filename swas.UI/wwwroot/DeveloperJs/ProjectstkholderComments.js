@@ -540,7 +540,7 @@ function bindProjectComments(response) {
 }
 
 function bindProjectCommentEvents() {
-
+   
     $("body")
         .off("click", ".cls-btncomment")
         .on("click", ".cls-btncomment", function () {
@@ -664,45 +664,13 @@ function bindProjectCommentEvents() {
                     .text(dateType);
 
 
-                const formattedDateTime =
-                    new Date(S.todayDateTime)
-                        .toISOString()
-                        .slice(0, 16);
-
+                const formattedDateTime = S.todayDateTime.slice(0, 16);
 
                 $("#CommentDateFwd")
-                    .attr(
-                        "type",
-                        "datetime-local"
-                    );
-
-
-                if (dateType) {
-
-                    $("#CommentDateFwd")
-                        .attr(
-                            "max",
-                            formattedDateTime
-                        )
-                        .prop(
-                            "disabled",
-                            false
-                        )
-                        .val(
-                            formattedDateTime
-                        );
-
-                } else {
-
-                    $("#CommentDateFwd")
-                        .prop(
-                            "disabled",
-                            true
-                        )
-                        .val(
-                            S.todayDateTime
-                        );
-                }
+                    .attr("type", "datetime-local")
+                    .attr("max", formattedDateTime)
+                    .prop("disabled", !dateType)
+                    .val(formattedDateTime);
             });
         });
 

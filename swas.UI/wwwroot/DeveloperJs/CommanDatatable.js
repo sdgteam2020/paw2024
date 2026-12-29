@@ -139,26 +139,6 @@ function initializeDataTable(tableSelector) {
                 }
             },
             {
-                extend: 'csv',
-                exportOptions: {
-                    columns: ':visible:not(:last-child)',
-                    format: {
-                        body: function (data, row, column, node) {
-                            if (typeof data === "string" && data.indexOf("<") >= 0) {
-                                let el = $("<div>" + data + "</div>");
-                                el.find(".noExport").remove();
-                                let cleanText = el.text().trim();
-                                cleanText = cleanExportText(cleanText);   // ← changed
-                                return column === 0 ? row + 1 : cleanText;
-                            }
-                            return column === 0
-                                ? row + 1
-                                : cleanExportText(String(data ?? ""));     // ← changed
-                        }
-                    }
-                }
-            },
-            {
                 extend: 'pdfHtml5',
                 text: 'PDF',
                 exportOptions: {
