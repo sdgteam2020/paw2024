@@ -770,7 +770,7 @@ namespace swas.BAL.Repository
             throw new NotImplementedException();
         }
 
-        public async Task<List<ProjLogView>> GetProjLogviewAsync(string startDate, string endDate)
+        public async Task<List<ProjLogView>> GetProjLogviewAsync(DateTime startDate, DateTime endDate)
         {
             List<ProjLogView> plvew;
 
@@ -786,8 +786,8 @@ namespace swas.BAL.Repository
                     using (SqlCommand cmd = new SqlCommand("usp_GetProjLogView", conn))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@StartDate", DateTime.Parse(startDate));
-                        cmd.Parameters.AddWithValue("@EndDate", DateTime.Parse(endDate));
+                        cmd.Parameters.Add("@StartDate", SqlDbType.Date).Value = startDate.Date;
+                        cmd.Parameters.Add("@EndDate", SqlDbType.Date).Value = endDate.Date;
 
                         await conn.OpenAsync();
                         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
