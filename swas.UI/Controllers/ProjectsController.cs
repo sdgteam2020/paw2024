@@ -2092,14 +2092,7 @@ namespace swas.UI.Controllers
                     Attachments = attachments
                 };
 
-                if (psmove.Attachments.Count == 0)
-                {
-                    return Json(new
-                    {
-                        type = 400,
-                        message = "Attachments are required."
-                    });
-                }
+              
 
                 // 1. Basic request validation
                 if (string.IsNullOrWhiteSpace(encryptedData))
@@ -4790,41 +4783,178 @@ namespace swas.UI.Controllers
         // ═════════════════════════════════════════════════════════════════════════
         // REMAINDER
         // ═════════════════════════════════════════════════════════════════════════
-
         [HttpPost]
         public async Task<IActionResult> SendRemainder(string ProjId, string Remarks)
         {
+            // =====================================================
+            // 1. SESSION VALIDATION
+            // =====================================================
+
             var Logins = GetSessionLogin();
+
             if (Logins == null)
                 return Json(0);
 
+            // =====================================================
+            // 2. REQUEST VALIDATION
+            // =====================================================
+
+            if (string.IsNullOrWhiteSpace(ProjId))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Project Id is required."
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(Remarks))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Remarks are required."
+                });
+            }
+
             var cryptoKey = Logins.CryptoKey;
+
+            if (string.IsNullOrWhiteSpace(cryptoKey))
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Invalid encryption key."
+                });
+            }
+
+            // =====================================================
+            // 3. DECRYPT REMARKS
+            // =====================================================
 
             try
             {
-                Remarks = CryptoHelper.SafeDecrypt(Remarks, cryptoKey).Trim('"');
+                Remarks = CryptoHelper.SafeDecrypt(Remarks, cryptoKey)
+                    ?.Trim('"')
+                    .Trim();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error decrypting Remarks in SendRemainder");
-                return StatusCode(500, new { success = false, message = "Error SendRemainder request." });
+                _logger.LogError(
+                    ex, "Error decrypting Remarks in SendRemainder");
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Error SendRemainder request."
+                });
             }
 
-            string decryptedValue = _dataProtector.Unprotect(ProjId);
-            int dataProjId = int.Parse(decryptedValue);
+            // =====================================================
+            // 4. VALIDATE DECRYPTED REMARKS
+            // =====================================================
 
-            var latestpsmid = _projStakeHolderMovRepository.GetLastRecProjectMov(dataProjId);
-            var latestpsmiddata = _dbContext.ProjStakeHolderMov.Find(latestpsmid);
+            if (string.IsNullOrWhiteSpace(Remarks))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Remarks are required."
+                });
+            }
 
-            if (latestpsmiddata == null) return Json(0);
+            if (Remarks.Length < 10)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Remarks must be at least 10 characters."
+                });
+            }
+
+            if (Remarks.Length > 500)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Remarks must not exceed 500 characters."
+                });
+            }
+
+            // =====================================================
+            // 5. DECRYPT AND VALIDATE PROJECT ID
+            // =====================================================
+
+            int dataProjId;
+
+            try
+            {
+                string decryptedValue = _dataProtector.Unprotect(ProjId);
+
+                if (!int.TryParse(decryptedValue, out dataProjId) ||
+                    dataProjId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Invalid Project Id."
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex, "Invalid Project Id in SendRemainder");
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid Project Id."
+                });
+            }
+
+            // =====================================================
+            // 6. GET LATEST PROJECT MOVEMENT
+            // =====================================================
+
+            var latestpsmid = _projStakeHolderMovRepository
+                .GetLastRecProjectMov(dataProjId);
+
+            var latestpsmiddata = _dbContext.ProjStakeHolderMov
+                .Find(latestpsmid);
+
+            if (latestpsmiddata == null)
+                return Json(0);
+
+            // =====================================================
+            // 7. EXISTING READ STATUS UPDATE
+            // =====================================================
 
             latestpsmiddata.IsRead = false;
+
             _dbContext.ProjStakeHolderMov.Update(latestpsmiddata);
 
+            // =====================================================
+            // 8. EXISTING REMINDER DETAILS
+            // =====================================================
+
             int fromUnitId = Logins.unitid ?? 0;
+
             int toUnitId = latestpsmiddata.ToUnitId;
+
             string userDetails = Helper1.LoginDetails(Logins);
-            int result = await _Remainder.AddRemainder(dataProjId, latestpsmid, fromUnitId, toUnitId, Remarks, userDetails);
+
+            // =====================================================
+            // 9. EXISTING SAVE REMINDER LOGIC
+            // =====================================================
+
+            int result = await _Remainder.AddRemainder(
+                dataProjId,
+                latestpsmid,
+                fromUnitId,
+                toUnitId,
+                Remarks,
+                userDetails);
 
             return Json(result);
         }

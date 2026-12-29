@@ -681,27 +681,66 @@ $(document).on('click', '.btnRemainder', function () {
    
     let projname = $(this).data('projname');
     Swal.fire({
-        title: `Project:${projname}`,
-        html: `Please Enter Remarks for Reminder`,
+        titleText: `Project: ${projname}`,
+
+        html: `
+        Please Enter Remarks for Reminder
+        <div id="reminderCharCount" class="text-end text-muted mt-2">
+            (Remaining: 500)
+        </div>
+    `,
+
         input: "textarea",
-        inputPlaceholder: "Enter remarks here...",
+        inputPlaceholder: "Enter remarks here... (Max Char 500)",
+
         inputAttributes: {
-            "aria-label": "Remarks"
+            "aria-label": "Remarks",
+            "maxlength": "500"
         },
+
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
         confirmButtonText: "Yes, Submit",
+
+        didOpen: () => {
+
+            const inputField = Swal.getInput();
+            const countSpan = document.getElementById("reminderCharCount");
+
+            inputField.addEventListener("input", function () {
+
+                const remaining = 500 - this.value.length;
+
+                countSpan.textContent = `(Remaining: ${remaining})`;
+
+                countSpan.classList.toggle("text-danger", remaining === 0);
+            });
+        },
+
         preConfirm: (remarks) => {
+
+            remarks = (remarks || "").trim();
+
             if (!remarks) {
                 Swal.showValidationMessage("Remarks are required.");
+                return false;
             }
+
             if (remarks.length < 10) {
-                Swal.showValidationMessage('Remarks Must be Atleast 10 characters');
+                Swal.showValidationMessage(
+                    "Remarks must be at least 10 characters."
+                );
+                return false;
             }
-            if (remarks.length > 200) {
-                Swal.showValidationMessage('Remarks Must not exceed 100 characters');
+
+            if (remarks.length > 500) {
+                Swal.showValidationMessage(
+                    "Remarks must not exceed 500 characters."
+                );
+                return false;
             }
+
             return remarks;
         }
     }).then((result) => {
@@ -1311,8 +1350,8 @@ $(document).on("change", "#ddlProjectProjdetailsType", function () {
 
 // TODO: set these to the real integer values of your C# ActionTypeEnum
 const ActionTypeEnum = {
-    Approved: 1,
-    RequestSent: 2,
+    RequestSent: 1,
+    Approved: 2,
     Rejected: 3
 };
 var currentProjectTab;

@@ -28,7 +28,11 @@
 <link rel="stylesheet" href="~/assets/dataTable/css/all.min.css" asp-append-version="true">
 
 
-@using (Html.BeginForm("AddOrEdit", "UnitDtls", FormMethod.Post, new { id = "addNewForm" }))
+@using (Html.BeginForm(
+    "AddOrEdit",
+    "UnitDtls",
+    FormMethod.Post,
+    new { id = "addNewForm" }))
 {
     <div class="row form-container">
         <div class="col-md-6">

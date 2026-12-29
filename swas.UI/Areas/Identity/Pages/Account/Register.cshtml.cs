@@ -646,107 +646,135 @@ namespace swas.Areas.Identity.Pages.Account
         [HttpPost]
 
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> OnPostAddOrEdit(UnitDtl UnitData)
         {
-            var ipAddress = HttpContext.Connection.RemoteIpAddress.MapToIPv4().ToString();
-            var currentDatetime = DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss");
+            // =====================================================
+            // 1. PREPARE WATERMARK
+            // =====================================================
+
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?
+                .MapToIPv4()
+                .ToString();
+
+            var currentDatetime = DateTime.Now
+                .ToString("dd-MM-yyyy HH:mm:ss");
+
             var watermarkText = $" {ipAddress}\n  {currentDatetime}";
 
             TempData["ipadd"] = watermarkText;
-            List<UnitDtl> udtl = new List<UnitDtl>();
 
+            // =====================================================
+            // 2. GET SESSION USER
+            // =====================================================
 
+            Login Logins = SessionHelper.GetObjectFromJson<Login>(
+                HttpContext.Session, "User");
 
-            Login Logins = SessionHelper.GetObjectFromJson<Login>(HttpContext.Session, "User");
-            if (Logins.IsNotNull())
+            bool isLoggedIn = Logins.IsNotNull();
+
+            // =====================================================
+            // 3. SET UPDATED USER DETAILS
+            // =====================================================
+
+            UnitData.UpdatedBy = isLoggedIn
+                ? Logins.ActualUserName + "(" + Logins.Unit + ")"
+                : HttpContext.Session.GetString("UserName");
+
+            UnitData.UpdatedDate = DateTime.Now;
+
+            // =====================================================
+            // 4. SAVE UNIT DETAILS
+            // =====================================================
+
+            int result = await _unitRepository.Save(UnitData);
+
+            var newunit = await _unitRepository
+                .GetUnitDtlwithname(UnitData.UnitName);
+
+            // =====================================================
+            // 5. PREPARE RESPONSE MESSAGE
+            // =====================================================
+
+            bool isSuccess = result == 1;
+
+            string message = isSuccess
+                ? "Unit successfully created!"
+                : "Unit Already Exist... Check SUS No or Unit Name!";
+
+            // =====================================================
+            // 6. LOAD EXISTING UNIT DETAILS
+            // =====================================================
+
+            List<UnitDtl> udtl = await _unitRepository.GetAllUnitAsync();
+
+            ViewData["corpsId"] = 0;
+
+            // =====================================================
+            // 7. PREPARE COMMAND DROPDOWN
+            // =====================================================
+
+            List<mCommand> cl = await _DdlRepostory.ddlCommand();
+
+            cl.Insert(0, new mCommand
             {
-                UnitData.UpdatedBy = Logins.ActualUserName + "(" + Logins.Unit + ")";
-                UnitData.UpdatedDate = DateTime.Now;
+                comdid = 0,
+                Command_Name = "--Select--"
+            });
 
+            ViewData["cl"] = cl.ToList();
 
-             
-                UnitData.UnitSusNo = UnitData.UnitSusNo;
-                int result = await _unitRepository.Save(UnitData);
+            // =====================================================
+            // 8. PREPARE TYPE DROPDOWN
+            // =====================================================
 
+            List<Types> ty = await _DdlRepostory.ddlType();
 
-                var newunit = await _unitRepository.GetUnitDtlwithname(UnitData.UnitName);
+            ty.Insert(0, new Types
+            {
+                Id = 0,
+                Name = "--Select--"
+            });
 
+            ViewData["ty"] = ty.ToList();
 
-                if (result == 1)
+            // =====================================================
+            // 9. RETURN JSON FOR AJAX REQUEST
+            // =====================================================
+
+            bool isAjaxRequest =
+                Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
+            if (isAjaxRequest)
+            {
+                return new JsonResult(new
                 {
-                    TempData["SuccessMessage"] = "Unit successfully created!";
-                }
-                else
-                {
-                    TempData["FailureMessage"] = "Unit Already Exist... Check SUS No or Unit Name!";
-                }
+                    status = isSuccess,
+                    message = message,
+                    data = newunit
+                });
+            }
 
-                udtl = await _unitRepository.GetAllUnitAsync();
+            // =====================================================
+            // 10. EXISTING NORMAL FORM SUBMISSION
+            // =====================================================
 
-                ViewData["corpsId"] = 0;
-                List<mCommand> cl = new List<mCommand>();
-                cl = await _DdlRepostory.ddlCommand();
-                cl.Insert(0, new mCommand { comdid = 0, Command_Name = "--Select--" });
-                ViewData["cl"] = cl.ToList();
-
-                List<Types> ty = new List<Types>();
-                ty = await _DdlRepostory.ddlType();
-                ty.Insert(0, new Types { Id = 0, Name = "--Select--" });
-                ViewData["ty"] = ty.ToList();
-
-                if (UnitData.Updatecde == 1)
-                {
-                    return Redirect("OnPostAsync");
-                }
-                else
-                {
-                    return LocalRedirect("~/Identity/Account/Register");
-                }
+            if (isSuccess)
+            {
+                TempData["SuccessMessage"] = message;
             }
             else
             {
-
-
-                UnitData.UpdatedBy = HttpContext.Session.GetString("UserName");
-                UnitData.UpdatedDate = DateTime.Now;
-
-                UnitData.UnitSusNo = UnitData.UnitSusNo;
-
-                int result = await _unitRepository.Save(UnitData);
-
-                var newunit = await _unitRepository.GetUnitDtlwithname(UnitData.UnitName);
-
-                if (result == 1)
-                {
-                    TempData["SuccessMessage"] = "Unit successfully created!";
-                }
-                else
-                {
-                    TempData["FailureMessage"] = "Unit Already Exist... Check SUS No or Unit Name!";
-                }
-
-                udtl = await _unitRepository.GetAllUnitAsync();
-
-                ViewData["corpsId"] = 0;
-                List<mCommand> cl = new List<mCommand>();
-                cl = await _DdlRepostory.ddlCommand();
-                cl.Insert(0, new mCommand { comdid = 0, Command_Name = "--Select--" });
-                ViewData["cl"] = cl.ToList();
-
-                List<Types> ty = new List<Types>();
-                ty = await _DdlRepostory.ddlType();
-                ty.Insert(0, new Types { Id = 0, Name = "--Select--" });
-                ViewData["ty"] = ty.ToList();
-
-                if (UnitData.Updatecde == 1)
-                {
-                    return LocalRedirect("~/Identity/Account/Register");
-                }
-                else
-                {
-                    return LocalRedirect("~/Identity/Account/Register");
-                }
+                TempData["FailureMessage"] = message;
             }
+
+            if (isLoggedIn && UnitData.Updatecde == 1)
+            {
+                return Redirect("OnPostAsync");
+            }
+
+            return LocalRedirect("~/Identity/Account/Register");
         }
 
         public async Task<IActionResult> OnPostCheckUserName()

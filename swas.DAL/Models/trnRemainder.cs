@@ -29,6 +29,7 @@ namespace swas.DAL.Models
         public string? UserDetails { get; set; }
         [MaxLength(500)]
         public string? ToUserDetails { get; set; }
+        [MaxLength(500)]
         public string? Remarks { get; set; }
 
     }

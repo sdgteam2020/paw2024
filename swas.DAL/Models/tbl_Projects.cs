@@ -200,7 +200,7 @@ namespace swas.DAL.Models
 
         // Not present in this form view as required — optional
         [Display(Name = "IT infra required")]
-        [StringLength(201, ErrorMessage = "IT Infra details cannot exceed 200 characters.")]
+        [StringLength(300, ErrorMessage = "IT Infra details cannot exceed 300 characters.")]
         public string? HQandITinfraReqd { get; set; }
 
         // Not present in this form view as required — optional
@@ -249,9 +249,9 @@ namespace swas.DAL.Models
 
         // Form: data_maxlength="200", required
         [Required(ErrorMessage = "Detailed justification is required.")]
-        [Column(TypeName = "varchar(601)")]
+        [Column(TypeName = "varchar(1800)")]
         [Display(Name = "Detailed justification")]
-        [StringLength(601, ErrorMessage = "Initial Remark cannot exceed 100 Words.")]
+        [StringLength(1800, ErrorMessage = "Initial Remark cannot exceed 100 Words.")]
         public string? InitialRemark { get; set; }
 
         // Form: TextAreaFor, data_maxlength="500", required
