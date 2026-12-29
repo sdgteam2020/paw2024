@@ -39,7 +39,7 @@ namespace swas.BAL.Interfaces
         Task<int> GetlaststageId(int? ProjId);
         Task<int> ReturnDuplProjMovAsync(Projmove psmove);
         Task<int> RetWithObsnMovAsync(Projmove psmove);
-        Task<List<ProjLogView>> GetProjLogviewAsync(string startDate, string endDate);
+        Task<List<ProjLogView>> GetProjLogviewAsync(DateTime startDate, DateTime endDate);
 
         string GetSponsorUnitName(int StakeHolderId);
 

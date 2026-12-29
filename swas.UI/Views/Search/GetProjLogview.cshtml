@@ -11,7 +11,7 @@
 
 
 
-<link href="~/css/getprojlogview.css" rel="stylesheet" />
+<link href="~/css/getprojlogview.css" rel="stylesheet" asp-append-version="true" />
   
 
 <div class="container-fluid mt-4">
@@ -32,18 +32,23 @@
                     <label for="fromDate">From Date</label>
                     <input name="fromDate"
                            id="fromDate"
-                           type="date"
-                           class="datePicker form-control"
+                           type="text"
+                           autocomplete="off"
+                           class="form-control"
                            value="@TempData["fromDate"]" />
+                    @Html.ValidationMessage("fromDate", "", new { @class = "text-danger small" })
                 </div>
+
 
                 <div class="col-lg-3 col-md-4 col-sm-12">
                     <label for="toDate">To Date</label>
                     <input name="toDate"
                            id="toDate"
-                           type="date"
-                           class="datePicker form-control"
+                           type="text"
+                           autocomplete="off"
+                           class="form-control"
                            value="@TempData["toDate"]" />
+                    @Html.ValidationMessage("toDate", "", new { @class = "text-danger small" })
                 </div>
 
                 <div class="col-lg-2 col-md-3 col-sm-12">
@@ -136,4 +141,4 @@
 
 </div>
 
-<script src="~/developerjs/getprojlogview.js"></script>
+<script src="~/developerjs/getprojlogview.js" asp-append-version="true"></script>

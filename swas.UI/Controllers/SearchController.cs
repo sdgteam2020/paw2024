@@ -226,32 +226,86 @@ namespace swas.UI.Controllers
             {
                 TempData["fromDate"] = fromDate;
                 TempData["toDate"] = toDate;
-                var ipAddress = HttpContext.Connection.RemoteIpAddress.MapToIPv4().ToString();
+
+                var ipAddress = HttpContext.Connection.RemoteIpAddress?
+                    .MapToIPv4().ToString();
+
                 var currentDatetime = DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss");
-                var watermarkText = $" {ipAddress}\n  {currentDatetime}";
 
-                TempData["ipadd"] = watermarkText;
-                List<ProjLogView> ProjLV = await _psmRepository.GetProjLogviewAsync(fromDate, toDate);
+                TempData["ipadd"] = $" {ipAddress}\n  {currentDatetime}";
 
-                if (ProjLV.IsNotNull())
+                // Initial page load without search parameters
+                if (HttpMethods.IsGet(Request.Method) &&
+                    string.IsNullOrWhiteSpace(fromDate) &&
+                    string.IsNullOrWhiteSpace(toDate))
                 {
-                    return View(ProjLV);
+                    return View(new List<ProjLogView>());
                 }
-                else
-                {
-                    List<ProjLogView> ProjLVs = new List<ProjLogView>();
-                    return View(ProjLVs);
-                }
+
+                // Mandatory field validation
+                if (string.IsNullOrWhiteSpace(fromDate))
+                    ModelState.AddModelError("fromDate", "From Date is required.");
+
+                if (string.IsNullOrWhiteSpace(toDate))
+                    ModelState.AddModelError("toDate", "To Date is required.");
+
+                if (!ModelState.IsValid)
+                    return View(new List<ProjLogView>());
+
+                // Date format validation
+                bool isFromDateValid = DateTime.TryParseExact(
+                    fromDate, "dd/MM/yyyy", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime startDate);
+
+                bool isToDateValid = DateTime.TryParseExact(
+                    toDate, "dd/MM/yyyy", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime endDate);
+
+                if (!isFromDateValid)
+                    ModelState.AddModelError("fromDate", "Invalid From Date.");
+
+                if (!isToDateValid)
+                    ModelState.AddModelError("toDate", "Invalid To Date.");
+
+                if (!ModelState.IsValid)
+                    return View(new List<ProjLogView>());
+
+                DateTime today = DateTime.Today;
+                DateTime minAllowedDate = today.AddMonths(-11);
+
+                // Date range validation
+                if (startDate.Date > endDate.Date)
+                    ModelState.AddModelError("fromDate", "From Date cannot be greater than To Date.");
+
+                // Future date validation
+                if (startDate.Date > today)
+                    ModelState.AddModelError("fromDate", "Future dates are not allowed.");
+
+                if (endDate.Date > today)
+                    ModelState.AddModelError("toDate", "Future dates are not allowed.");
+
+                // Maximum historical date validation
+                if (startDate.Date < minAllowedDate)
+                    ModelState.AddModelError("fromDate", "From Date cannot be older than 11 months.");
+
+                if (endDate.Date < minAllowedDate)
+                    ModelState.AddModelError("toDate", "To Date cannot be older than 11 months.");
+
+                if (!ModelState.IsValid)
+                    return View(new List<ProjLogView>());
+
+                List<ProjLogView> ProjLV =
+                    await _psmRepository.GetProjLogviewAsync(startDate.Date, endDate.Date);
+
+                return View(ProjLV ?? new List<ProjLogView>());
             }
             catch (Exception ex)
             {
-                int dynamicEventId = DateTime.UtcNow.Ticks.GetHashCode();
-                var eventId = new EventId(dynamicEventId, "GetProjLogview");
-                _logger.Log(LogLevel.Error, eventId, "An error occurred while on GetProjLogview in SearchController.", ex, (s, e) => $"{s} - {e?.Message}");
+                _logger.LogError(ex, "An error occurred in GetProjLogview in SearchController.");
 
                 return RedirectToAction("Error", "Home");
             }
-            
+
         }
 
     }
