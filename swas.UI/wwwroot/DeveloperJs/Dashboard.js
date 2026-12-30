@@ -860,7 +860,6 @@ function GetAllDashbaordCount() {
                 .off("click", ".send")
                 .on("click", ".send", function() {
 
-                    
 
                     var statusId =
                         parseInt($(this).data("status-id"));
