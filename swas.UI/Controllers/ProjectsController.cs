@@ -1716,17 +1716,7 @@ namespace swas.UI.Controllers
         {
             try
             {
-              
-
-                /*
-                ============================================================
-                NEW CODE
-                Adds the watermark as a Stamp annotation in append mode.
-                ============================================================
-                */
-
                 using var memoryStream = new MemoryStream();
-
                 using var reader = new PdfReader(filePath);
                 using var writer = new PdfWriter(memoryStream);
 
@@ -1736,123 +1726,98 @@ namespace swas.UI.Controllers
                     new StampingProperties().UseAppendMode());
 
                 string watermarkText =
-                    $"{ip} {DateTime.Now:yyyy-MM-dd HH:mm:ss}";
+                    $"IP: {ip} | {DateTime.Now:yyyy-MM-dd HH:mm:ss}";
 
                 PdfFont font = PdfFontFactory.CreateFont(
                     StandardFonts.TIMES_ROMAN);
 
-                const float fontSize = 80;
-                const float appearanceSize = 700;
+                const float appearanceSize = 700f;
+                const float maxFontSize = 80f;
 
-                /*
-                 * Create the visual watermark appearance.
-                 */
+                // Automatically adjust font size to prevent clipping.
+                float unitTextWidth = font.GetWidth(watermarkText, 1f);
+
+                float availableWidth = appearanceSize * 0.80f * (float)Math.Sqrt(2);
+
+                float fontSize = Math.Min(
+                    maxFontSize,
+                    availableWidth / (unitTextWidth + 1.5f));
+
+                float textWidth = font.GetWidth(watermarkText, fontSize);
+
                 var watermarkAppearance = new PdfFormXObject(
-                    new Rectangle(
-                        appearanceSize,
-                        appearanceSize));
+                    new Rectangle(appearanceSize, appearanceSize));
 
                 var appearanceCanvas = new PdfCanvas(
-                    watermarkAppearance,
-                    pdfDoc);
+                    watermarkAppearance, pdfDoc);
 
                 double angle = Math.PI / 4;
 
                 float cos = (float)Math.Cos(angle);
                 float sin = (float)Math.Sin(angle);
 
-                float textWidth = font.GetWidth(
-                    watermarkText,
-                    fontSize);
-
                 appearanceCanvas.SaveState();
 
+                // Watermark opacity.
                 appearanceCanvas.SetExtGState(
-                    new PdfExtGState()
-                        .SetFillOpacity(0.20f));
+                    new PdfExtGState().SetFillOpacity(0.20f));
 
-                appearanceCanvas.BeginText();
-
-                appearanceCanvas.SetFontAndSize(
-                    font,
-                    fontSize);
-
-                /*
-                 * Rotate the watermark by 45 degrees.
-                 */
+                // Rotate watermark by 45 degrees.
                 appearanceCanvas.ConcatMatrix(
-                    cos,
-                    sin,
-                    -sin,
-                    cos,
+                    cos, sin,
+                    -sin, cos,
                     appearanceSize / 2,
                     appearanceSize / 2);
 
+                appearanceCanvas.BeginText();
+
+                appearanceCanvas.SetFontAndSize(font, fontSize);
+
+                // Center watermark text.
                 appearanceCanvas.MoveText(
                     -textWidth / 2,
-                    0);
+                    -fontSize / 4);
 
-                appearanceCanvas.ShowText(
-                    watermarkText);
-
+                appearanceCanvas.ShowText(watermarkText);
                 appearanceCanvas.EndText();
-
                 appearanceCanvas.RestoreState();
 
-                /*
-                 * Add the watermark annotation on every page.
-                 */
+                // Add watermark to every PDF page.
                 for (int pageNumber = 1;
                      pageNumber <= pdfDoc.GetNumberOfPages();
                      pageNumber++)
                 {
                     PdfPage page = pdfDoc.GetPage(pageNumber);
 
-                    Rectangle pageSize = page.GetPageSize();
+                    Rectangle pageSize = page.GetCropBox();
 
-                    float annotationSize =
-                        Math.Min(
-                            pageSize.GetWidth(),
-                            pageSize.GetHeight()) * 0.70f;
+                    float annotationSize = Math.Min(
+                        pageSize.GetWidth(),
+                        pageSize.GetHeight()) * 0.85f;
 
-                    float x =
+                    float x = pageSize.GetX() +
                         (pageSize.GetWidth() - annotationSize) / 2;
 
-                    float y =
+                    float y = pageSize.GetY() +
                         (pageSize.GetHeight() - annotationSize) / 2;
 
                     var annotationRectangle = new Rectangle(
-                        x,
-                        y,
-                        annotationSize,
-                        annotationSize);
+                        x, y, annotationSize, annotationSize);
 
-                    var watermarkAnnotation =
-                        new PdfStampAnnotation(
-                            annotationRectangle);
+                    var watermarkAnnotation = new PdfStampAnnotation(
+                        annotationRectangle);
 
                     watermarkAnnotation.SetStampName(
                         new PdfName("IP_WATERMARK"));
 
-                    /*
-                     * Do not use SetContents().
-                     * It creates a message/comment box in the viewer.
-                     */
-
                     watermarkAnnotation.SetFlags(
                         PdfAnnotation.PRINT |
-                        PdfAnnotation.READ_ONLY |
-                        PdfAnnotation.NO_ZOOM |
-                        PdfAnnotation.NO_ROTATE);
+                        PdfAnnotation.READ_ONLY);
 
-                    /*
-                     * Attach the Form XObject directly.
-                     */
                     watermarkAnnotation.SetNormalAppearance(
                         watermarkAppearance.GetPdfObject());
 
-                    page.AddAnnotation(
-                        watermarkAnnotation);
+                    page.AddAnnotation(watermarkAnnotation);
                 }
 
                 pdfDoc.Close();
