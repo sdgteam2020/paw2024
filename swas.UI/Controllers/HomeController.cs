@@ -1959,6 +1959,7 @@ s.IsDashboard,
 
             return Json(data);
         }
+        [AuthorizePermission("AddWhiteListing")]
         public async Task<IActionResult> SaveWhiteList(trnWhiteListed whitelist)
         {
             var message = "";

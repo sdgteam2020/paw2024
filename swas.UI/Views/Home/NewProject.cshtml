@@ -8,7 +8,10 @@
     ViewData["Title"] = "Software Whitelisting Autoation Software";
     int sno = 0;
     Layout = "";
-
+    bool HasPermission(string permission)
+    {
+        return User.HasClaim("Permission", permission);
+    }
     var username = ViewBag.LoggedInUserName;
     var ip = ViewBag.ipadd;
     var flag = ViewBag.flag;
@@ -265,7 +268,7 @@
                 <div class="modal-body WhitelistedTablesss">
                     <table id="WhitelistedTable" class="table table-striped table-bordered datatablefordownload paw-table-scroll">
                         <thead class="paw-sticky-thead">
-                            @if (Logins?.unitid == 1)
+                            @if (HasPermission("AddWhiteListing"))
                             {
                                 <button class="btn btn-primary" id="AddWhite_proj">Add WhiteList</button>
                             }

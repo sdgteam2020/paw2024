@@ -42,46 +42,62 @@ namespace swas.BAL.Repository
 
         public async Task<List<SelectListItem>> GetTargetsAsync(string permissionFor)
         {
-            if (permissionFor == PermissionForType.Role)
+            try
             {
-                return await _roleManager.Roles
-                    .AsNoTracking()
-                    .OrderBy(x => x.Name)
-                    .Select(x => new SelectListItem
-                    {
-                        Value = x.Id,
-                        Text = x.Name
-                    })
-                    .ToListAsync();
-            }
+                if (permissionFor == PermissionForType.Role)
+                {
+                    return await _roleManager.Roles
+                        .AsNoTracking()
+                        .OrderBy(x => x.Name)
+                        .Select(x => new SelectListItem
+                        {
+                            Value = x.Id,
+                            Text = x.Name
+                        })
+                        .ToListAsync();
+                }
 
-            if (permissionFor == PermissionForType.User)
+                if (permissionFor == PermissionForType.User)
+                {
+                    return await _userManager.Users
+                        .AsNoTracking()
+                        .OrderBy(x => x.UserName)
+                        .Select(x => new SelectListItem
+                        {
+                            Value = x.Id,
+                            Text = x.UserName
+                        })
+                        .ToListAsync();
+                }
+
+                if (permissionFor == PermissionForType.Unit)
+                {
+                    var units = await _context.tbl_mUnitBranch
+    .AsNoTracking()
+    .IgnoreQueryFilters()
+    .Select(x => new
+    {
+        x.unitid,
+        x.UnitName
+    })
+    .ToListAsync();
+
+                    return units
+                        .OrderBy(x => x.UnitName)
+                        .Select(x => new SelectListItem
+                        {
+                            Value = x.unitid.ToString(),
+                            Text = x.UnitName
+                        })
+                        .ToList();
+                }
+
+                return new List<SelectListItem>();
+            }catch(Exception ex)
             {
-                return await _userManager.Users
-                    .AsNoTracking()
-                    .OrderBy(x => x.UserName)
-                    .Select(x => new SelectListItem
-                    {
-                        Value = x.Id,
-                        Text = x.UserName
-                    })
-                    .ToListAsync();
+                throw ex;
             }
-
-            if (permissionFor == PermissionForType.Unit)
-            {
-                return await _context.tbl_mUnitBranch
-                    .AsNoTracking()
-                    .OrderBy(x => x.UnitName)
-                    .Select(x => new SelectListItem
-                    {
-                        Value = x.unitid.ToString(),
-                        Text = x.UnitName
-                    })
-                    .ToListAsync();
-            }
-
-            return new List<SelectListItem>();
+         
         }
 
         public async Task<(bool success, string message, PermissionControlDTO? data)>
