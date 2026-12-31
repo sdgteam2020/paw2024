@@ -13,7 +13,7 @@ using ASPNetCoreIdentityCustomFields.Data;
 
 using Microsoft.AspNetCore.Identity;
 using swas.DAL;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.IO;

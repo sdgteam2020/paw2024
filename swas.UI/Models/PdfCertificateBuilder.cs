@@ -63,7 +63,7 @@ namespace swas.UI.Models
                 header.AddCell(new Cell()
                     .Add(new Paragraph($"{data.CertificateName ?? string.Empty} Certificate")
                         .SetFontSize(25)
-                        .SetBold())
+                         .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD)))
                     .SetBorder(Border.NO_BORDER)
                     .SetVerticalAlignment(VerticalAlignment.MIDDLE)
                     .SetTextAlignment(TextAlignment.CENTER));
@@ -75,7 +75,7 @@ namespace swas.UI.Models
                 document.Add(new Paragraph(
                     $"It is certified that {data.CertificateName ?? string.Empty} has been approved for ibid project. Details are as under:")
                     .SetFontSize(12)
-                    .SetBold()
+                     .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD))
                     .SetMarginBottom(10));
                 Table table = new Table(new float[] { 35, 5, 60 })
                     .UseAllAvailableWidth()
@@ -108,7 +108,7 @@ namespace swas.UI.Models
                     table.AddCell(new Cell(1, 3)
                    .Add(new Paragraph("Remarks from Issuing Authority")
                        .SetFontSize(11)
-                       .SetBold())
+                        .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD)))
                    .SetPadding(6)
                     .SetBorder(Border.NO_BORDER));
                 }
@@ -137,7 +137,7 @@ namespace swas.UI.Models
                         case "Header":
                             table.AddCell(new Cell(1, 3)
                                 .Add(new Paragraph(item.ContentTitle)
-                                .SetBold()
+                                 .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD))
                                 .SetFontSize(11))
                                 .SetBorder(Border.NO_BORDER));
                             break;
@@ -239,7 +239,7 @@ namespace swas.UI.Models
                 .SetTextAlignment(TextAlignment.LEFT)
                 .SetMargin(0);
 
-            if (bold) p.SetBold();
+            if (bold) p.SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD));
 
             return new Cell()
                 .Add(p)

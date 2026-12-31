@@ -1,17 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-	  <TargetFramework>net9.0</TargetFramework>
+	  <TargetFramework>net10.0</TargetFramework>
 
 	  <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
-	  <PackageReference Include="Dapper" Version="2.1.89" />
+	  <PackageReference Include="Dapper" Version="2.1.100" />
 	  <PackageReference Include="Grpc.Core" Version="2.46.6" />
-	  <PackageReference Include="itext7" Version="8.0.2" />
-	  <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="9.0.22" />
+	  <PackageReference Include="itext" Version="9.8.2" />
+	  <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
 	  <!--<PackageReference Include="System.Data.DataSetExtensions" Version="4.6.0" />-->
   </ItemGroup>
 

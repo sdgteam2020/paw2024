@@ -11,11 +11,9 @@
     using Microsoft.AspNetCore.Http.Features;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.CodeAnalysis.Options;
+
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.Extensions.FileProviders;
-    using Microsoft.Extensions.Hosting;
-    using Microsoft.Extensions.Hosting.Internal;
+ 
     using swas.BAL;
     using swas.BAL.DTO;
     using swas.BAL.Helpers;

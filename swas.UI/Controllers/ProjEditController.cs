@@ -13,16 +13,7 @@ using ASPNetCoreIdentityCustomFields.Data;
 
 using Microsoft.AspNetCore.Identity;
 using swas.DAL;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Http;
-using System.Net.NetworkInformation;
-using Humanizer;
-using System.Globalization;
-using System;
-using NuGet.Packaging.Signing;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using iText.Commons.Actions.Contexts;
+
 using Microsoft.AspNetCore.DataProtection;
 using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 using swas.Areas.Identity.Pages.Account;

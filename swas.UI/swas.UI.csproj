@@ -2,7 +2,7 @@
 
   <PropertyGroup>
 
-	  <TargetFramework>net9.0</TargetFramework>
+	  <TargetFramework>net10.0</TargetFramework>
 
 
 	  <Nullable>enable</Nullable>
@@ -32,35 +32,27 @@
 
   <ItemGroup>
 	  <!-- Third-party packages -->
-	  <PackageReference Include="Alphacloud.MessagePack.AspNetCore.Formatters" Version="4.1.0" />
-	  <PackageReference Include="bootstrap" Version="5.3.0" />
+	  <PackageReference Include="bootstrap" Version="5.3.9" />
 	  <PackageReference Include="BouncyCastle.NetCore" Version="2.2.1" />
 
-	  <PackageReference Include="Dapper" Version="2.1.89" />
+	  <PackageReference Include="Dapper" Version="2.1.100" />
 
 	  <PackageReference Include="Grpc.Core" Version="2.46.6" />
-	  <PackageReference Include="itext.bouncy-castle-adapter" Version="8.0.2" />
-	  <PackageReference Include="itext7" Version="8.0.2" />
-	  <PackageReference Include="itext7.bouncy-castle-adapter" Version="8.0.2" />
+
+	  <PackageReference Include="itext" Version="9.8.2" />
+	  <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
 
 	  <!-- Entity Framework Core 9 -->
-	  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.22" />
-	  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.22" />
-	  <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.22">
-		  <PrivateAssets>all</PrivateAssets>
-		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-	  </PackageReference>
-	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.22">
+	  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	  </PackageReference>
 
 	  <!-- Identity 9 -->
-	  <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.22" />
 
-	  <!-- Scaffolding (Optional, but useful) -->
-	  <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="9.0.0" />
-  </ItemGroup>
+	  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\swas.BAL\swas.BAL.csproj" />
